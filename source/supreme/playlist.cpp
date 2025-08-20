@@ -51,7 +51,7 @@ struct playButton_t
 	ButtonId id;
 };
 
-const static playButton_t btn[]={
+static const playButton_t btn[]={
 	{20,20,50,"List#1",BTN_LIST1},
 	{75,20,50,"List#2",BTN_LIST2},
 	{130,20,50,"List#3",BTN_LIST3},
@@ -63,7 +63,7 @@ const static playButton_t btn[]={
 	{280,300,80,"Move Dn",BTN_MOVEDN},
 	{280,380,80,"Exit",BTN_EXIT},
 };
-constexpr int NUM_PLAY_BTNS = SDL_arraysize(btn);
+constexpr int NUM_PLAY_BTNS = std::size(btn);
 
 static int listNum,listPos;
 static int msx,msy;

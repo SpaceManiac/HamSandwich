@@ -22,21 +22,24 @@ byte allSpecialClock;
 word starX[NUM_STARS],starY[NUM_STARS];
 byte starCol[NUM_STARS];
 
-Map::Map(FILE *f)
+Map::Map(SDL_RWops *f)
 {
-	fread(&width,1,sizeof(int),f);
-	fread(&height,1,sizeof(int),f);
+	SDL_RWread(f,&width,1,sizeof(int));
+	SDL_RWread(f,&height,1,sizeof(int));
 
-	fread(name,32,sizeof(char),f);
-	fread(badguy,MAX_MAPMONS,sizeof(mapBadguy_t),f);
+	SDL_RWread(f,name,32,sizeof(char));
+	static_assert(sizeof(mapBadguy_t) == 3);
+	SDL_RWread(f,badguy,MAX_MAPMONS,sizeof(mapBadguy_t));
 	//memset(special,0,sizeof(special_t)*MAX_SPECIAL);
-	fread(special,MAX_SPECIAL,sizeof(special_t),f);
-	fread(&song,1,1,f);
-	fread(&flags,1,1,f);
+	static_assert(sizeof(special_t) == 80);
+	SDL_RWread(f,special,MAX_SPECIAL,sizeof(special_t));
+	SDL_RWread(f,&song,1,1);
+	SDL_RWread(f,&flags,1,1);
 
 	map=(mapTile_t *)calloc(sizeof(mapTile_t)*width*height,1);
 
-	fread(map,width*height,sizeof(mapTile_t),f);
+	static_assert(sizeof(mapTile_t) == 10);
+	SDL_RWread(f,map,width*height,sizeof(mapTile_t));
 }
 
 Map::Map(int wid,int hei,const char *name)
@@ -72,17 +75,20 @@ Map::~Map(void)
 	free(map);
 }
 
-byte Map::Save(FILE *f)
+byte Map::Save(SDL_RWops *f)
 {
-	fwrite(&width,1,sizeof(int),f);
-	fwrite(&height,1,sizeof(int),f);
-	fwrite(name,32,sizeof(char),f);
-	fwrite(badguy,MAX_MAPMONS,sizeof(mapBadguy_t),f);
-	fwrite(special,MAX_SPECIAL,sizeof(special_t),f);
-	fwrite(&song,1,1,f);
-	fwrite(&flags,1,1,f);
+	SDL_RWwrite(f,&width,1,sizeof(int));
+	SDL_RWwrite(f,&height,1,sizeof(int));
+	SDL_RWwrite(f,name,32,sizeof(char));
+	static_assert(sizeof(mapBadguy_t) == 3);
+	SDL_RWwrite(f,badguy,MAX_MAPMONS,sizeof(mapBadguy_t));
+	static_assert(sizeof(special_t) == 80);
+	SDL_RWwrite(f,special,MAX_SPECIAL,sizeof(special_t));
+	SDL_RWwrite(f,&song,1,1);
+	SDL_RWwrite(f,&flags,1,1);
 
-	fwrite(map,width*height,sizeof(mapTile_t),f);
+	static_assert(sizeof(mapTile_t) == 10);
+	SDL_RWwrite(f,map,width*height,sizeof(mapTile_t));
 	return 1;
 }
 
@@ -1066,7 +1072,7 @@ void Map::ShowTags(int camX,int camY,int copyX,int copyY,int copyWid,int copyHei
 				sprintf(s,"%d",m->tag);
 				if(m->tag>0)
 					Print(i*TILE_WIDTH+2-camX,
-						  j*TILE_HEIGHT+6-camY,s,0,1);
+						  j*TILE_HEIGHT+12-camY,s,0,1);
 			}
 			scrY+=TILE_HEIGHT;
 		}
@@ -1150,26 +1156,26 @@ void Map::CopyChunk(int cx,int cy,int cwidth,int cheight,int dx,int dy)
 	AddMapGuys(this);
 }
 
-void Map::LoadFromProgress(FILE *f)
+void Map::LoadFromProgress(SDL_RWops *f)
 {
 	if(map)
 		free(map);
 
-	fread(&width,sizeof(int),1,f);
-	fread(&height,sizeof(int),1,f);
-	fread(&flags,sizeof(byte),1,f);
+	SDL_RWread(f,&width,sizeof(int),1);
+	SDL_RWread(f,&height,sizeof(int),1);
+	SDL_RWread(f,&flags,sizeof(byte),1);
 	map=(mapTile_t *)malloc(width*height*sizeof(mapTile_t));
-	fread(map,sizeof(mapTile_t),width*height,f);
-	fread(special,sizeof(special_t),MAX_SPECIAL,f);
+	SDL_RWread(f,map,sizeof(mapTile_t),width*height);
+	SDL_RWread(f,special,sizeof(special_t),MAX_SPECIAL);
 }
 
-void Map::SaveProgress(FILE *f)
+void Map::SaveProgress(SDL_RWops *f)
 {
-	fwrite(&width,sizeof(int),1,f);
-	fwrite(&height,sizeof(int),1,f);
-	fwrite(&flags,sizeof(byte),1,f);
-	fwrite(map,sizeof(mapTile_t),width*height,f);
-	fwrite(special,sizeof(special_t),MAX_SPECIAL,f);
+	SDL_RWwrite(f,&width,sizeof(int),1);
+	SDL_RWwrite(f,&height,sizeof(int),1);
+	SDL_RWwrite(f,&flags,sizeof(byte),1);
+	SDL_RWwrite(f,map,sizeof(mapTile_t),width*height);
+	SDL_RWwrite(f,special,sizeof(special_t),MAX_SPECIAL);
 }
 
 void ZapWall(Map *map,int x,int y,word newFloor)
@@ -1465,7 +1471,7 @@ void SpecialNeighborCheck(Map *map,special_t *spcl)
 	for(i=spcl->x-1;i<=spcl->x+1;i++)
 		for(j=spcl->y-1;j<=spcl->y+1;j++)
 		{
-			if(i!=spcl->x || j!=spcl->x)
+			if(i!=spcl->x || j!=spcl->y)
 				for(k=0;k<MAX_SPECIAL;k++)
 				{
 					if(map->special[k].x==i && map->special[k].y==j && (map->special[k].trigger&TRG_CHAIN))

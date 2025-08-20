@@ -56,7 +56,7 @@ enum class ButtonId
 	AddonPage,
 };
 
-struct profButton_t
+struct NetMenuButton
 {
 	int x,y;
 	int wid;
@@ -65,7 +65,7 @@ struct profButton_t
 	bool steamOnly = false;
 };
 
-static profButton_t btn[]={
+static const NetMenuButton btn[]={
 	{20,100,320,"More games by Hamumu", ButtonId::HamumuWebsite},
 	{20,160,320,"Get this game's source code", ButtonId::HamSandwich},
 	{20,220,320,"Join the LoonyChat on Discord", ButtonId::LoonyChat},
@@ -75,7 +75,7 @@ static profButton_t btn[]={
 
 #define SCORE_DOMAIN "hamumu.com"
 
-constexpr int NUM_NET_BTNS = SDL_arraysize(btn);
+constexpr int NUM_NET_BTNS = std::size(btn);
 
 static Mode mode;
 static bool webInited;
@@ -180,7 +180,7 @@ void NetError(byte err)
 char *CreateUploadString(void)
 {
 	int i;
-	char tmp[5];
+	char tmp[16];
 	static char upString[512];
 
 	strcpy(upString,"/supreme_score/put.php?s0=");

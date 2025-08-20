@@ -110,7 +110,7 @@ static const byte weaponToItem[] = {
 	ITM_FREEZERAY,
 	ITM_STOPWATCH,
 };
-static_assert(SDL_arraysize(weaponToItem) == MAX_WEAPONS, "Weapons need item specified for Classic HUD display");
+static_assert(std::size(weaponToItem) == MAX_WEAPONS, "Weapons need item specified for Classic HUD display");
 
 struct intface_t
 {
@@ -931,7 +931,7 @@ void UpdateInterface(Map *map)
 					intf[i].vDesired=0;
 				break;
 			case INTF_LOCK:
-				intf[i].vDesired = profile.progress.wpnLock;
+				intf[i].vDesired = bool(profile.progress.wpnLock) ^ bool(GetControls() & CONTROL_B3);
 				break;
 			case INTF_BRAINS:
 				int b;
@@ -1022,7 +1022,7 @@ static void RenderInterfaceOld(MGLDraw *mgl)
 
 	int i;
 	static byte flip = 0;
-	char s[6];
+	char s[16];
 
 	flip++;
 

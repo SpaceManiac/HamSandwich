@@ -3216,8 +3216,8 @@ void FireMe(bullet_t *me,int x,int y,byte facing,byte type,byte friendly)
 			me->anim=0;
 			me->timer=50;
 			me->z=FIXAMT*15;
-			me->dx=Cosine(me->facing*32)*14;
-			me->dy=Sine(me->facing*32)*14;
+			me->dx=Cosine(me->facing)*14;
+			me->dy=Sine(me->facing)*14;
 			me->dz=0;
 			break;
 		case BLT_EVILHAMMER:
@@ -4141,7 +4141,7 @@ byte GetBulletAttackType(void)
 }
 
 // TORPEDO, LASER
-static const byte bulletFacingType[NUM_BULLETS] = {
+static const byte bulletFacingType[] = {
 	0,  	// BLT_NONE    0
 	7,  	// BLT_HAMMER  1
 	7,  	// BLT_HAMMER2 2	// this is a hammer with reflection
@@ -4195,7 +4195,7 @@ static const byte bulletFacingType[NUM_BULLETS] = {
 	255,  	// BLT_FREEZE	50
 	0,  	// BLT_BUBBLEPOP 51	// a bubble that is popping, just visual effect
 	0,  	// BLT_LILBOOM2 52		// a harmless lilboom
-	7,  	// BLT_CHEESEHAMMER 53	// enhanced hammers
+	255,  	// BLT_CHEESEHAMMER 53	// enhanced hammers
 	255,  	// BLT_FREEZE2	54		// a freeze bullet that drops like acid bullets and splats
 	7,  	// BLT_LUNA	55		// lunachick's bullets
 	7,  	// BLT_LUNA2	56		// lunachick's bullets with wall-bounce power
@@ -4212,13 +4212,14 @@ static const byte bulletFacingType[NUM_BULLETS] = {
 	0,		// BLT_BLACKHOLE 67	// black hole existing
 	7,		// turret laser
 	255,	// BLT_IGNITE	// flamebringer shot that ignites the target hit
-	7,		// BLT_GASBLAST 68
+	7,		// BLT_GASBLAST 70
 	0,		// BLT_FLAMEWALL
-	255,
-	255,
-	0,
+	255,    // BLT_BIGSHOT
+	255,    // BLT_EARTHSPIKE
+	0,      // BLT_MEGABOOM
 	255,	// BLT_WIND
-	255,
+	255,    // BLT_CLAW
+	0,      // BLT_SWAMPGAS
 	255,	// BLT_ICESHARD
 	0,		// BLT_EVILFACE
 	255,	// BLT_LIFEBLIP
@@ -4228,6 +4229,7 @@ static const byte bulletFacingType[NUM_BULLETS] = {
 	0,		// BLT_COMET
 	0,		// BLT_COMETBOOM
 };
+static_assert(std::size(bulletFacingType) == NUM_BULLETS, "Must give new bullets a facing type");
 
 byte BulletFacingType(byte type)
 {
@@ -4323,7 +4325,7 @@ static const char bulletName[][20] = {
 	"Comet",
 	"Comet Boom",
 };
-static_assert(SDL_arraysize(bulletName) == NUM_BULLETS, "Must give new bullets a name");
+static_assert(std::size(bulletName) == NUM_BULLETS, "Must give new bullets a name");
 
 const char* BulletName(int type)
 {

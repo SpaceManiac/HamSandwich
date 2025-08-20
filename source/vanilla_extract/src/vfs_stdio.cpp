@@ -5,6 +5,14 @@
 #include <SDL_rwops.h>
 #include <SDL_log.h>
 
+#if __has_include(<filesystem>)
+#include <filesystem>
+namespace filesystem = std::filesystem;
+#else
+#include <experimental/filesystem>
+namespace filesystem = std::experimental::filesystem::v1;
+#endif
+
 #ifndef _MSC_VER
 #include <unistd.h>
 #endif
@@ -16,7 +24,7 @@
 
 #define platform_mkdir(path) _mkdir(path)
 #else
-#define platform_mkdir(path) mkdir(path, 0777)
+#define platform_mkdir(path) mkdir(path, 0755)
 #endif
 
 static int mkdir_one(const char *path)
@@ -26,13 +34,12 @@ static int mkdir_one(const char *path)
 	return 0;
 }
 
-int vanilla::mkdir_parents(std::string_view path)
+bool vanilla::mkdir_parents(std::string_view path)
 {
 	std::string copypath { path };
 	char *start = copypath.data();
 
-	int status = 0;
-	while (status == 0)
+	while (true)
 	{
 		size_t span = strcspn(start, "/\\");
 		if (span == strlen(start))
@@ -42,16 +49,17 @@ int vanilla::mkdir_parents(std::string_view path)
 		{
 			// skip the root directory and double-slashes
 			*next = '\0';
-			status = mkdir_one(copypath.c_str());
+			int status = mkdir_one(copypath.c_str());
+			if (status != 0)
+			{
+				SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "mkdir_parents(\"%.*s\"): mkdir(\"%s\"): %s", (int)path.size(), path.data(), copypath.c_str(), strerror(errno));
+				return false;
+			}
 			*next = '/';
 		}
 		start = next + 1;
 	}
-
-	if (status != 0)
-		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "mkdir_parents(%s): %s", copypath.c_str(), strerror(errno));
-
-	return status;
+	return true;
 }
 
 // ----------------------------------------------------------------------------
@@ -62,12 +70,11 @@ class StdioVfs : public vanilla::WriteVfs
 	owned::FILE open_stdio_internal(const char* filename, const char* mode, bool write);
 public:
 	explicit StdioVfs(std::string&& prefix) : prefix(prefix) {}
-	owned::FILE open_stdio(const char* filename) override;
 	owned::SDL_RWops open_sdl(const char* filename) override;
-	owned::FILE open_write_stdio(const char* filename) override;
 	owned::SDL_RWops open_write_sdl(const char* filename) override;
-	bool list_dir(const char* directory, std::set<std::string, vanilla::CaseInsensitive>& output) override;
+	bool list_dir(const char* directory, std::set<std::string, vanilla::CaseInsensitive>* output) override;
 	bool delete_file(const char* filename) override;
+	bool rename(const char* from, const char* to)  override;
 };
 
 std::unique_ptr<vanilla::WriteVfs> vanilla::open_stdio(std::string_view prefix)
@@ -94,7 +101,7 @@ owned::FILE StdioVfs::open_stdio_internal(const char* file, const char* mode, bo
 		buffer[i] = '\0';
 
 		std::set<std::string, vanilla::CaseInsensitive> temp;
-		list_dir(&buffer.c_str()[prefix.length() + 1], temp);
+		list_dir(&buffer.c_str()[prefix.length() + 1], &temp);
 
 		for (const auto& name : temp)
 		{
@@ -114,16 +121,6 @@ owned::FILE StdioVfs::open_stdio_internal(const char* file, const char* mode, bo
 		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "fopen(%s, %s): %s", buffer.c_str(), mode, strerror(errno));
 	}
 	return fp;
-}
-
-owned::FILE StdioVfs::open_write_stdio(const char* file)
-{
-	return open_stdio_internal(file, "wb", true);
-}
-
-owned::FILE StdioVfs::open_stdio(const char* file)
-{
-	return open_stdio_internal(file, "rb", false);
 }
 
 #if defined(_WIN32)
@@ -151,13 +148,13 @@ owned::SDL_RWops StdioVfs::open_write_sdl(const char* filename)
 
 owned::SDL_RWops StdioVfs::open_sdl(const char* filename)
 {
-	owned::FILE fp = open_stdio(filename);
+	owned::FILE fp = open_stdio_internal(filename, "rb", false);
 	return fp ? owned::SDL_RWFromFP(std::move(fp)) : nullptr;
 }
 
 owned::SDL_RWops StdioVfs::open_write_sdl(const char* filename)
 {
-	owned::FILE fp = open_write_stdio(filename);
+	owned::FILE fp = open_stdio_internal(filename, "wb", true);
 	return fp ? owned::SDL_RWFromFP(std::move(fp)) : nullptr;
 }
 
@@ -166,7 +163,7 @@ owned::SDL_RWops StdioVfs::open_write_sdl(const char* filename)
 #ifdef __GNUC__
 #include <dirent.h>
 
-bool StdioVfs::list_dir(const char* directory, std::set<std::string, vanilla::CaseInsensitive>& output)
+bool StdioVfs::list_dir(const char* directory, std::set<std::string, vanilla::CaseInsensitive>* output)
 {
 	std::string buffer = prefix;
 	buffer.append("/");
@@ -176,7 +173,7 @@ bool StdioVfs::list_dir(const char* directory, std::set<std::string, vanilla::Ca
 		return false;
 
 	while (struct dirent *dp = readdir(dir))
-		output.insert(dp->d_name);
+		output->insert(dp->d_name);
 
 	closedir(dir);
 	return true;
@@ -185,7 +182,7 @@ bool StdioVfs::list_dir(const char* directory, std::set<std::string, vanilla::Ca
 #elif defined(_MSC_VER)
 #include <io.h>
 
-bool StdioVfs::list_dir(const char* directory, std::set<std::string, vanilla::CaseInsensitive>& output)
+bool StdioVfs::list_dir(const char* directory, std::set<std::string, vanilla::CaseInsensitive>* output)
 {
 	std::string buffer = prefix;
 	buffer.append("/");
@@ -199,7 +196,7 @@ bool StdioVfs::list_dir(const char* directory, std::set<std::string, vanilla::Ca
 
 	do
 	{
-		output.insert(finddata.name);
+		output->insert(finddata.name);
 	} while (_findnext(hFile, &finddata) == 0);
 
 	_findclose(hFile);
@@ -231,4 +228,23 @@ bool StdioVfs::delete_file(const char* file)
 		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "unlink(%s): %s", buffer.c_str(), strerror(errno));
 		return false;
 	}
+}
+
+bool StdioVfs::rename(const char* from, const char* to)
+{
+	std::string from2 = prefix;
+	from2.append("/");
+	from2.append(from);
+	std::string to2 = prefix;
+	to2.append("/");
+	to2.append(to);
+
+	std::error_code fs_error;
+	filesystem::rename(from2, to2, fs_error);
+	if (fs_error)
+	{
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "rename(%s, %s): %s\n", from2.c_str(), to2.c_str(), fs_error.message().c_str());
+		return false;
+	}
+	return true;
 }

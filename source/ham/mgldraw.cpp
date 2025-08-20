@@ -1,4 +1,7 @@
 #include "mgldraw.h"
+#include <time.h>
+#include <random>
+#include <algorithm>
 #include "clock.h"
 #include "jamulsound.h"
 #include "hammusic.h"
@@ -8,9 +11,7 @@
 #include "extern.h"
 #include "ico.h"
 #include "openurl.h"
-#include <time.h>
-#include <random>
-#include <algorithm>
+#include "string_extras.h"
 
 #include <SDL_image.h>
 #ifdef _WIN32
@@ -22,9 +23,7 @@
 #endif  // __EMSCRIPTEN__
 
 // in control.cpp
-void ControlKeyDown(byte scancode);
-void ControlKeyUp(byte scancode);
-void ControlHandleNewGamepad(int which);
+void ControlHandleEvent(const SDL_Event &event);
 
 static const RGB BLACK = {0, 0, 0, 0};
 
@@ -130,17 +129,18 @@ MGLDraw::MGLDraw(const char *name, int xRes, int yRes, bool windowed)
 	SDL_GetRendererInfo(renderer, &info);
 	LogDebug("renderer: %s", info.name);
 
-	char flagbuf[64] = "  flags:";
+	char flagbuf[64];
+	span<char> dst = ham_strcpy(flagbuf, "  flags:");
 	if (info.flags & SDL_RENDERER_SOFTWARE)
-		strcat(flagbuf, " software");
+		dst = ham_strcpy(dst, " software");
 	if (info.flags & SDL_RENDERER_ACCELERATED)
-		strcat(flagbuf, " accelerated");
+		dst = ham_strcpy(dst, " accelerated");
 	if (info.flags & SDL_RENDERER_PRESENTVSYNC)
-		strcat(flagbuf, " vsync");
+		dst = ham_strcpy(dst, " vsync");
 	if (info.flags & SDL_RENDERER_TARGETTEXTURE)
-		strcat(flagbuf, " ttex");
+		dst = ham_strcpy(dst, " ttex");
 	if (!info.flags)
-		strcat(flagbuf, " 0");
+		dst = ham_strcpy(dst, " 0");
 	LogDebug("%s", flagbuf);
 	LogDebug("  texture: (%d, %d)", info.max_texture_width, info.max_texture_height);
 	LogDebug("  formats (%d):", info.num_texture_formats);
@@ -160,6 +160,7 @@ MGLDraw::MGLDraw(const char *name, int xRes, int yRes, bool windowed)
 	SDL_SetWindowTitle(window, name);
 	SDL_ShowCursor(SDL_DISABLE);
 	SDL_ShowWindow(window);
+	SDL_SetWindowResizable(window, SDL_TRUE);  // Set after showing so i3 treats it as non-resizable to start.
 
 	scrn = std::make_unique<byte[]>(xRes * yRes);
 	buffer = std::make_unique<RGB[]>(xRes * yRes);
@@ -263,10 +264,12 @@ void MGLDraw::SetWindowed(bool newWindowed)
 #ifndef __EMSCRIPTEN__
 	if (windowed)
 	{
-		SDL_SetWindowFullscreen(window, 0);
-
 		int px, py;
 		SDL_GetWindowPosition(window, &px, &py);
+
+		SDL_SetWindowFullscreen(window, 0);
+		SDL_SetWindowResizable(window, SDL_TRUE);  // Set now in case we started fullscreen.
+
 		px -= (xRes - winWidth) / 2;
 		py -= (yRes - winHeight) / 2;
 		px = std::max(0, px);
@@ -410,10 +413,15 @@ TASK(void) MGLDraw::FinishFlip(void)
 	SDL_Event e;
 	while(SDL_PollEvent(&e))
 	{
-		if (e.type == SDL_KEYDOWN)
+		if (e.type == SDL_KEYDOWN || e.type == SDL_KEYUP)
 		{
 			TranslateKey(&e.key.keysym);
-			ControlKeyDown(e.key.keysym.scancode);
+		}
+
+		ControlHandleEvent(e);
+
+		if (e.type == SDL_KEYDOWN)
+		{
 			lastRawCode = e.key.keysym.scancode;
 			if (!(e.key.keysym.sym & ~0xff))
 			{
@@ -423,7 +431,48 @@ TASK(void) MGLDraw::FinishFlip(void)
 			if (e.key.keysym.scancode == SDL_SCANCODE_F11)
 			{
 #ifndef __EMSCRIPTEN__
-				SetWindowed(!windowed);
+				if (windowed)
+				{
+					// increase scale by 1
+					int scale = std::min(winWidth / xRes, winHeight / yRes) + 1;
+					int newWidth = xRes * scale, newHeight = yRes * scale;
+					// compare to desktop size
+					SDL_DisplayMode mode;
+					int index = SDL_GetWindowDisplayIndex(window);
+					if (index < 0)
+					{
+						LogError("SDL_GetWindowDisplayIndex: %s", SDL_GetError());
+						SetWindowed(false);
+					}
+					else if (SDL_GetDesktopDisplayMode(index, &mode) < 0)
+					{
+						LogError("SDL_GetDesktopDisplayMode: %s", SDL_GetError());
+						SetWindowed(false);
+					}
+					else if (newWidth >= mode.w || newHeight >= mode.h)
+					{
+						// too big, go to fullscreen
+						SetWindowed(false);
+					}
+					else
+					{
+						// bump up window size
+						int px, py;
+						SDL_GetWindowPosition(window, &px, &py);
+						px -= (newWidth - winWidth) / 2;
+						py -= (newHeight - winHeight) / 2;
+						px = std::max(0, px);
+						py = std::max(0, py);
+						SDL_SetWindowPosition(window, px, py);
+
+						SDL_SetWindowSize(window, newWidth, newHeight);
+					}
+				}
+				else
+				{
+					// just go to exact window size
+					SetWindowed(true);
+				}
 #else  // __EMSCRIPTEN__
 				EM_ASM(
 					Module.requestFullscreen();
@@ -447,7 +496,7 @@ TASK(void) MGLDraw::FinishFlip(void)
 				tm* clock = localtime(&timeobj);
 
 				char fname[128];
-				sprintf(fname, "Screenshot %04d-%02d-%02d %02d-%02d-%02d.bmp", 1900 + clock->tm_year, 1 + clock->tm_mon, clock->tm_mday, clock->tm_hour, clock->tm_min, clock->tm_sec);
+				ham_sprintf(fname, "Screenshot %04d-%02d-%02d %02d-%02d-%02d.bmp", 1900 + clock->tm_year, 1 + clock->tm_mon, clock->tm_mday, clock->tm_hour, clock->tm_min, clock->tm_sec);
 				SaveBMP(fname);
 			}
 		}
@@ -463,11 +512,6 @@ TASK(void) MGLDraw::FinishFlip(void)
 #endif
 				lastKeyPressed = e.text.text[0];
 			}
-		}
-		else if (e.type == SDL_KEYUP)
-		{
-			TranslateKey(&e.key.keysym);
-			ControlKeyUp(e.key.keysym.scancode);
 		}
 		else if (e.type == SDL_MOUSEMOTION)
 		{
@@ -518,10 +562,6 @@ TASK(void) MGLDraw::FinishFlip(void)
 		{
 			readyToQuit = 1;
 		}
-		else if (e.type == SDL_CONTROLLERDEVICEADDED)
-		{
-			ControlHandleNewGamepad(e.cdevice.which);
-		}
 		else if (e.type == SDL_CONTROLLERDEVICEREMOVED)
 		{
 			idle = true;
@@ -543,6 +583,14 @@ TASK(void) MGLDraw::FinishFlip(void)
 			{
 				winWidth = e.window.data1;
 				winHeight = e.window.data2;
+			}
+			else if (e.window.event == SDL_WINDOWEVENT_EXPOSED)
+			{
+				// On some platforms (Linux i3) we don't get SIZE_CHANGED when
+				// we go fullscreen, but we do get an EXPOSED, and this works.
+				SDL_GetWindowSize(window, &winWidth, &winHeight);
+				SDL_Rect rect = { 0, 0, winWidth, winHeight };
+				SDL_RenderSetViewport(renderer, &rect);
 			}
 		}
 
@@ -1057,7 +1105,7 @@ bool MGLDraw::LoadBMP(const char *name)
 
 bool MGLDraw::LoadBMP(const char *name, PALETTE pal)
 {
-	owned::SDL_RWops rw = AssetOpen_SDL_Owned(name);
+	owned::SDL_RWops rw = AppdataOpen(name);
 	if (!rw) {
 		// Asset stack printed error already
 		return false;
@@ -1081,12 +1129,14 @@ bool MGLDraw::LoadBMP(const char *name, PALETTE pal)
 	}
 
 	if(pal && b->format->palette)
+	{
 		for(int i = 0; i < 256 && i < b->format->palette->ncolors; i++)
 		{
 			pal[i].r = b->format->palette->colors[i].r;
 			pal[i].g = b->format->palette->colors[i].g;
 			pal[i].b = b->format->palette->colors[i].b;
 		}
+	}
 
 	if (b->format->BitsPerPixel != 8)
 	{
@@ -1132,14 +1182,15 @@ bool MGLDraw::SaveBMP(const char *name)
 	SDL_Surface* surface = SDL_CreateRGBSurface(0, xRes, yRes, 8, 0, 0, 0, 0);
 #endif
 	SDL_LockSurface(surface);
+	uint8_t* pixels = (uint8_t*)surface->pixels;
 	for (int y = 0; y < yRes; ++y)
-		memcpy(&((uint8_t*)surface->pixels)[y * surface->pitch], &scrn[y * pitch], xRes);
+		memcpy(&pixels[y * surface->pitch], &scrn[y * pitch], xRes);
 	SDL_UnlockSurface(surface);
 	for (int i = 0; i < 256; ++i)
 	{
 		surface->format->palette->colors[i] = { thePal[i].r, thePal[i].g, thePal[i].b, thePal[i].a };
 	}
-	SDL_SaveBMP_RW(surface, AppdataOpen_Write_SDL(name).release(), SDL_TRUE);
+	SDL_SaveBMP_RW(surface, AppdataOpen_Write(name).release(), SDL_TRUE);
 	SDL_FreeSurface(surface);
 	return true;
 }
@@ -1152,8 +1203,9 @@ bool MGLDraw::SavePNG(const char* name)
 	SDL_Surface* surface = SDL_CreateRGBSurface(0, xRes, yRes, 8, 0, 0, 0, 0);
 #endif
 	SDL_LockSurface(surface);
+	uint8_t* pixels = (uint8_t*)surface->pixels;
 	for (int y = 0; y < yRes; ++y)
-		memcpy(&((uint8_t*)surface->pixels)[y * surface->pitch], &scrn[y * pitch], xRes);
+		memcpy(&pixels[y * surface->pitch], &scrn[y * pitch], xRes);
 	SDL_UnlockSurface(surface);
 	for (int i = 0; i < 256; ++i)
 	{
@@ -1228,7 +1280,7 @@ void MGLDraw::StopTextInput()
 
 void FatalError(const char *msg)
 {
-	fprintf(stderr, "FATAL: %s\n", msg);
+	LogError("FATAL: %s", msg);
 	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Fatal Error", msg, nullptr);
 	if (_globalMGLDraw)
 		_globalMGLDraw->Quit();

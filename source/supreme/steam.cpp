@@ -9,12 +9,14 @@ void SteamManager::OpenURLOverlay(const char *url)
 }
 
 #ifdef HAS_STEAM_API
-#include <steam/steam_api.h>
+#include <stdlib.h>
+#include <inttypes.h>
 #include <vector>
 #include <string>
 #include <map>
-#include <inttypes.h>
 #include <sstream>
+#include <algorithm>
+#include <steam/steam_api.h>
 #include "appdata.h"
 #include "vanilla_extract.h"
 #include "game.h"
@@ -24,6 +26,8 @@ void SteamManager::OpenURLOverlay(const char *url)
 #include "theater.h"
 #include "hiscore.h"
 #include "progress.h"
+#include "string_extras.h"
+#include "steam_utils.inl"
 
 // Matches Unpack* in leaderboard.cpp
 static int32_t PackWorldProgress(worldData_t* worldProgress)
@@ -135,8 +139,6 @@ static std::map<std::string, int32_t> GetStats()
 class SteamManagerImpl : public SteamManager
 {
 public:
-	std::vector<PublishedFileId_t> subscribedItemIds;
-
 	~SteamManagerImpl()
 	{
 		SteamAPI_Shutdown();
@@ -222,7 +224,7 @@ public:
 
 	// ------------------------------------------------------------------------
 	// Achievements & statistics
-	const static word STATS_STORE_COOLDOWN = 2 * 60 * 30;  // 2 minutes
+	static const word STATS_STORE_COOLDOWN = 2 * 60 * 30;  // 2 minutes
 	bool steam_stats_ready = false;
 	bool game_profile_ready = false;
 	bool stats_need_store = false;
@@ -286,7 +288,7 @@ public:
 		}
 
 		char name[64];
-		sprintf(name, "goal_%d", goal);
+		ham_sprintf(name, "goal_%d", goal);
 
 		bool steamAchieved;
 		if (SteamUserStats()->GetAchievement(name, &steamAchieved) && !steamAchieved)
@@ -321,6 +323,7 @@ public:
 	// ------------------------------------------------------------------------
 	// Workshop download
 	std::string workshopStatus;
+	std::vector<PublishedFileId_t> subscribedItemIds;
 
 	const char* DescribeWorkshopStatus() override
 	{
@@ -329,10 +332,10 @@ public:
 
 	void MountWorkshopContent()
 	{
-		vanilla::VfsStack& vfs_stack = AppdataVfs();
+		vanilla::VfsStack* vfs_stack = Vfs();
 
 		// Unmount all existing Workshop content and remount it in the loop below.
-		erase_if(vfs_stack.mounts, [](const vanilla::Mount& mount) { return mount.meta.steamWorkshopId != 0; });
+		erase_if(vfs_stack->mounts, [](const vanilla::Mount& mount) { return mount.meta.steamWorkshopId != 0; });
 
 		uint32_t subscribedCount = SteamUGC()->GetNumSubscribedItems();
 		subscribedItemIds.resize(subscribedCount);
@@ -363,10 +366,10 @@ public:
 			else if ((state & k_EItemStateInstalled) && (state & k_EItemStateSubscribed) && !(state & k_EItemStateDownloadPending))
 			{
 				char dirname[1024];
-				if (SteamUGC()->GetItemInstallInfo(fileId, nullptr, dirname, SDL_arraysize(dirname), nullptr))
+				if (SteamUGC()->GetItemInstallInfo(fileId, nullptr, dirname, std::size(dirname), nullptr))
 				{
 					SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "workshop: %s", dirname);
-					vfs_stack.push_back(vanilla::open_stdio(dirname), "", { vanilla::VfsSourceKind::Addon, fileId });
+					vfs_stack->push_back(vanilla::open_stdio(dirname), "", { vanilla::VfsSourceKind::Addon, fileId });
 				}
 				else
 				{
@@ -396,17 +399,21 @@ public:
 	STEAM_CALLBACK(SteamManagerImpl, on_subscriptions_change, UserSubscribedItemsListChanged_t)
 	{
 		SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "subscriptions changed for %u", pParam->m_nAppID);
-		// TODO: check that it's our appid?
-		MountWorkshopContent();
+		if (pParam->m_nAppID == SteamUtils()->GetAppID())
+		{
+			MountWorkshopContent();
+		}
 	}
 
 	STEAM_CALLBACK(SteamManagerImpl, on_item_downloaded, DownloadItemResult_t)
 	{
-		// TODO: check that it's our appid?
 		if (pParam->m_eResult == k_EResultOK)
 		{
 			SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "workshop download %llu succeeded", pParam->m_nPublishedFileId);
-			MountWorkshopContent();
+			if (pParam->m_unAppID == SteamUtils()->GetAppID())
+			{
+				MountWorkshopContent();
+			}
 		}
 		else
 		{
@@ -422,7 +429,7 @@ public:
 	{
 		// nullptr = use whatever the last thing was (for unpausing)
 		vanilla::VfsMeta meta;
-		if (fullFilename && AppdataVfs().query_bottom(fullFilename, &meta))
+		if (fullFilename && Vfs()->query_bottom(fullFilename, &meta))
 		{
 			playtimeTrackingId = meta.steamWorkshopId;
 		}
@@ -469,90 +476,6 @@ public:
 
 	// ------------------------------------------------------------------------
 	// Per-world score leaderboard upload
-	class LeaderboardUploadJob
-	{
-	protected:
-		int32_t score = 0;
-		ELeaderboardSortMethod sortMethod = k_ELeaderboardSortMethodDescending;
-		ELeaderboardDisplayType displayType = k_ELeaderboardDisplayTypeNumeric;
-		ELeaderboardUploadScoreMethod uploadScoreMethod = k_ELeaderboardUploadScoreMethodKeepBest;
-	private:
-		int32_t extraData[k_cLeaderboardDetailsMax];
-		int extraDataCount = 0;
-
-		CCallResult<LeaderboardUploadJob, LeaderboardFindResult_t> findLeaderboardCall;
-		CCallResult<LeaderboardUploadJob, LeaderboardScoreUploaded_t> uploadScoreCall;
-
-	protected:
-		LeaderboardUploadJob() {}
-
-		// Try to add a detail. Returns false if you're out of space.
-		bool AddDetail(int32_t detail)
-		{
-			if (extraDataCount < k_cLeaderboardDetailsMax)
-			{
-				extraData[extraDataCount] = detail;
-				++extraDataCount;
-				return true;
-			}
-			return false;
-		}
-
-	public:
-		static void Send(const char* leaderboardId, std::unique_ptr<LeaderboardUploadJob> job)
-		{
-			// std::unique_ptr type enforces that we can call .release() and `delete` it later.
-			job.release()->Send2(leaderboardId);
-		}
-
-	private:
-		// Safety: `this` must be on the heap and this object is now responsible for `delete`ing itself.
-		void Send2(const char* leaderboardId)
-		{
-			SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "FindOrCreateLeaderboard(%s)", leaderboardId);
-			findLeaderboardCall.Set(SteamUserStats()->FindOrCreateLeaderboard(
-				leaderboardId,
-				sortMethod,
-				displayType
-			), this, &LeaderboardUploadJob::FindLeaderboardCallback);
-		}
-
-		void FindLeaderboardCallback(LeaderboardFindResult_t* result, bool ioError)
-		{
-			if (!ioError && result->m_bLeaderboardFound && result->m_hSteamLeaderboard)
-			{
-				SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "UploadLeaderboardScore(%llu, %d, ...[%d])",
-					result->m_hSteamLeaderboard, score, extraDataCount);
-				uploadScoreCall.Set(SteamUserStats()->UploadLeaderboardScore(
-					result->m_hSteamLeaderboard,
-					uploadScoreMethod,
-					score,
-					extraData,
-					extraDataCount
-				), this, &LeaderboardUploadJob::UploadScoreCallback);
-			}
-			else
-			{
-				SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "FindOrCreateLeaderboard failed");
-				delete this;  // living on the edge
-			}
-		}
-
-		void UploadScoreCallback(LeaderboardScoreUploaded_t* result, bool ioError)
-		{
-			if (!ioError && result->m_bSuccess)
-			{
-				SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "UploadLeaderboardScore OK: changed=%d, rank %d -> %d",
-					result->m_bScoreChanged, result->m_nGlobalRankPrevious, result->m_nGlobalRankNew);
-			}
-			else
-			{
-				SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "UploadLeaderboardScore failed");
-			}
-			delete this;
-		}
-	};
-
 	struct UploadWorldScoreJob : public LeaderboardUploadJob
 	{
 		UploadWorldScoreJob(world_t* world, worldData_t* worldProgress)
@@ -645,7 +568,7 @@ public:
 
 	struct UploadArcadeScoreJob : public LeaderboardUploadJob
 	{
-		UploadArcadeScoreJob(int32_t score)
+		explicit UploadArcadeScoreJob(int32_t score)
 		{
 			this->score = score;
 		}
@@ -747,9 +670,19 @@ public:
 
 static std::unique_ptr<SteamManager> gSteamManager = nullptr;
 
-SteamManager* SteamManager::Init()
+SteamManager* SteamManager::Init(const char* appId)
 {
 #ifdef HAS_STEAM_API
+	if (appId && !getenv("SteamAppId"))
+	{
+		// setenv is wildly non-threadsafe, so do this before spawning threads
+#ifdef _WIN32
+		_putenv_s("SteamAppId", appId);
+#else
+		setenv("SteamAppId", appId, 0);
+#endif
+	}
+
 	if (SteamAPI_Init())
 	{
 		gSteamManager = std::make_unique<SteamManagerImpl>();

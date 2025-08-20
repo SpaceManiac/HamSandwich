@@ -1,10 +1,16 @@
 #include "jamulfont.h"
+#include <stdio.h>
+#include <string.h>
+#include <algorithm>
+#include <string>
 #include "mgldraw.h"
 #include "appdata.h"
 #include "owned_sdl.h"
 #include "recolor.h"
-#include <stdio.h>
-#include <algorithm>
+
+#ifdef _MSC_VER
+#define strtok_r strtok_s
+#endif
 
 // Size of the header in .jft files, fixed by the format.
 constexpr int MFONT_SIZE_TOTAL = 528;
@@ -43,7 +49,7 @@ void FontFree(mfont_t *font)
 
 FontError FontLoad(const char *fname, mfont_t *font)
 {
-	owned::SDL_RWops f = AssetOpen_SDL_Owned(fname);
+	owned::SDL_RWops f = AppdataOpen(fname);
 	if (!f)
 		return FONT_FILENOTFOUND;
 	return FontLoad(f.get(), font);
@@ -80,22 +86,20 @@ FontError FontLoad(SDL_RWops* f, mfont_t* font)
 
 FontError FontSave(const char *fname, const mfont_t *font)
 {
-	FILE *f;
-
-	f = AssetOpen_Write(fname);
+	auto f = AppdataOpen_Write(fname);
 	if (!f)
 		return FONT_FILENOTFOUND;
 
-	if (fwrite(font, MFONT_SIZE_READ, 1, f) != 1)
+	if (SDL_RWwrite(f, font, MFONT_SIZE_READ, 1) != 1)
 		return FONT_INVALIDFILE;
 
-	if (fseek(f, MFONT_SIZE_TOTAL, RW_SEEK_SET) != 0)
+	if (SDL_RWseek(f, MFONT_SIZE_TOTAL, RW_SEEK_SET) != 0)
 		return FONT_INVALIDFILE;
 
-	if (fwrite(font->data, font->dataSize, 1, f) != 1)
+	if (SDL_RWwrite(f, font->data, font->dataSize, 1) != 1)
 		return FONT_INVALIDFILE;
 
-	fclose(f);
+	f.reset();
 	AppdataSync();
 	return FONT_OK;
 }
@@ -559,7 +563,7 @@ static void FontPrintCharGlowLimited(int x, int y, int maxX, dword c, const mfon
 	}
 }
 
-static byte CharWidth(dword c, const mfont_t *font)
+byte CharWidth(dword c, const mfont_t *font)
 {
 	if (c == '\n')
 		return 0;
@@ -619,47 +623,47 @@ void FontPrintStringDarkAdj(int x,int y, std::string_view s,int dark,const mfont
 
 void FontPrintStringBright(int x, int y, std::string_view s, const mfont_t *font, char bright)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharBright(x, y, s[i], bright, font);
-		x += CharWidth(s[i], font) + font->gapSize;
+		FontPrintCharBright(x, y, ch, bright, font);
+		x += CharWidth(ch, font) + font->gapSize;
 	}
 }
 
 void FontPrintStringSolid(int x, int y, std::string_view s, const mfont_t *font, byte color)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharSolid(x, y, s[i], font, color);
-		x += CharWidth(s[i], font) + font->gapSize;
+		FontPrintCharSolid(x, y, ch, font, color);
+		x += CharWidth(ch, font) + font->gapSize;
 	}
 }
 
 void FontPrintStringGlow(int x, int y, std::string_view s, const mfont_t *font, char bright)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharGlow(x, y, s[i], bright, font);
-		x+=CharWidth(s[i],font)+font->gapSize;
+		FontPrintCharGlow(x, y, ch, bright, font);
+		x+=CharWidth(ch,font)+font->gapSize;
 	}
 }
 
 void FontPrintStringBrightGlow(int x, int y, std::string_view s, char brt, const mfont_t *font)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharBrightGlow(x,y,s[i],brt,font);
-		x+=CharWidth(s[i],font)+font->gapSize;
+		FontPrintCharBrightGlow(x,y,ch,brt,font);
+		x+=CharWidth(ch,font)+font->gapSize;
 	}
 }
 
 void FontPrintStringDropShadow(int x, int y, std::string_view s, const mfont_t *font, byte shadowColor, byte shadowOffset)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharSolid(x + shadowOffset, y + shadowOffset, s[i], font, shadowColor);
-		FontPrintChar(x, y, s[i], font);
-		x += CharWidth(s[i], font) + font->gapSize;
+		FontPrintCharSolid(x + shadowOffset, y + shadowOffset, ch, font, shadowColor);
+		FontPrintChar(x, y, ch, font);
+		x += CharWidth(ch, font) + font->gapSize;
 	}
 }
 
@@ -683,13 +687,13 @@ void FontPrintStringCursorLit(int x,int y,byte pos,byte blink,std::string_view s
 void FontPrintRectBlack(int x,int y,int x2,int y2, std::string_view s,int height,int bright,const mfont_t *font)
 {
 	int tx,ty,len;
-	char *tok;
+	char *tok, *save = nullptr;
 
 	std::string tmp { s };
 
 	tx=x+2;
 	ty=y+2;
-	tok=strtok(tmp.data()," \n\t");
+	tok=strtok_r(tmp.data()," \n\t", &save);
 	while(tok)
 	{
 		if(tok[0]=='^')
@@ -719,7 +723,7 @@ void FontPrintRectBlack(int x,int y,int x2,int y2, std::string_view s,int height
 			tx+=len;
 			tx+=font->spaceSize;
 		}
-		tok=strtok(NULL," \n\t");
+		tok=strtok_r(NULL, " \n\t", &save);
 		if(bright>32)
 		{
 			return;
@@ -730,13 +734,13 @@ void FontPrintRectBlack(int x,int y,int x2,int y2, std::string_view s,int height
 void FontPrintRectBlack2(int x,int y,int x2,int y2, std::string_view s,int height,const mfont_t *font)
 {
 	int tx,ty,len;
-	char *tok;
+	char *tok, *save = nullptr;
 
 	std::string tmp { s };
 
 	tx=x+2;
 	ty=y+2;
-	tok=strtok(tmp.data()," \n\t");
+	tok=strtok_r(tmp.data()," \n\t",&save);
 	while(tok)
 	{
 		if(tok[0]=='^')
@@ -765,7 +769,7 @@ void FontPrintRectBlack2(int x,int y,int x2,int y2, std::string_view s,int heigh
 			tx+=len;
 			tx+=font->spaceSize;
 		}
-		tok=strtok(NULL," \n\t");
+		tok=strtok_r(NULL," \n\t",&save);
 	}
 }
 
@@ -837,12 +841,12 @@ TASK(bool) FontInputText(std::string_view prompt, char *buffer, int len, void (*
 
 void FontPrintStringLimit(int x,int y,int maxX,std::string_view s,const mfont_t *font)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		if(x+CharWidth(s[i],font)<maxX)
+		if(x+CharWidth(ch,font)<maxX)
 		{
-			FontPrintChar(x,y,s[i],font);
-			x+=CharWidth(s[i],font)+font->gapSize;
+			FontPrintChar(x,y,ch,font);
+			x+=CharWidth(ch,font)+font->gapSize;
 		}
 		else
 			break;
@@ -851,12 +855,12 @@ void FontPrintStringLimit(int x,int y,int maxX,std::string_view s,const mfont_t 
 
 void FontPrintStringSolidLimit(int x,int y,int maxX,std::string_view s,const mfont_t *font,byte color)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		if(x+CharWidth(s[i],font)<maxX)
+		if(x+CharWidth(ch,font)<maxX)
 		{
-			FontPrintCharSolid(x,y,s[i],font,color);
-			x+=CharWidth(s[i],font)+font->gapSize;
+			FontPrintCharSolid(x,y,ch,font,color);
+			x+=CharWidth(ch,font)+font->gapSize;
 		}
 		else break;
 	}
@@ -864,12 +868,12 @@ void FontPrintStringSolidLimit(int x,int y,int maxX,std::string_view s,const mfo
 
 void FontPrintStringBrightLimit(int x,int y,int maxX,std::string_view s,const mfont_t *font,char bright)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		if(x+CharWidth(s[i],font)<maxX)
+		if(x+CharWidth(ch,font)<maxX)
 		{
-			FontPrintCharBright(x,y,s[i],bright,font);
-			x+=CharWidth(s[i],font)+font->gapSize;
+			FontPrintCharBright(x,y,ch,bright,font);
+			x+=CharWidth(ch,font)+font->gapSize;
 		}
 		else
 			break;
@@ -879,13 +883,13 @@ void FontPrintStringBrightLimit(int x,int y,int maxX,std::string_view s,const mf
 void FontPrintStringRect(int x,int y,int x2,int y2,std::string_view s,int height,const mfont_t *font)
 {
 	int tx,ty;
-	char *tok;
+	char *tok, *save = nullptr;
 
 	std::string tmp { s };
 
 	tx=x+2;
 	ty=y+2;
-	tok=strtok(tmp.data()," \n\t");
+	tok=strtok_r(tmp.data()," \n\t",&save);
 	while(tok)
 	{
 		if(tok[0]=='^')
@@ -916,20 +920,20 @@ void FontPrintStringRect(int x,int y,int x2,int y2,std::string_view s,int height
 			}
 			tx+=CharWidth(' ',font)+font->gapSize;
 		}
-		tok=strtok(NULL," \n\t");
+		tok=strtok_r(NULL," \n\t",&save);
 	}
 }
 
 void FontPrintStringGlowRect(int x,int y,int x2,int y2,std::string_view s,int height,char bright,const mfont_t *font)
 {
 	int tx,ty;
-	char *tok;
+	char *tok, *save = nullptr;
 
 	std::string tmp { s };
 
 	tx=x+2;
 	ty=y+2;
-	tok=strtok(tmp.data()," \n\t");
+	tok=strtok_r(tmp.data()," \n\t",&save);
 	while(tok)
 	{
 		if(tok[0]=='^')
@@ -960,56 +964,56 @@ void FontPrintStringGlowRect(int x,int y,int x2,int y2,std::string_view s,int he
 			}
 			tx+=CharWidth(' ',font)+font->gapSize;
 		}
-		tok=strtok(NULL," \n\t");
+		tok=strtok_r(NULL," \n\t",&save);
 	}
 }
 
 void FontPrintStringGlowLimited(int x,int y,int maxX,std::string_view s,const mfont_t *font,char bright)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharGlowLimited(x,y,maxX,s[i],font,bright);
-		x+=CharWidth(s[i],font)+font->gapSize;
+		FontPrintCharGlowLimited(x,y,maxX,ch,font,bright);
+		x+=CharWidth(ch,font)+font->gapSize;
 	}
 }
 
 void FontPrintStringProgressiveGlow(int x,int y,std::string_view s,const mfont_t *font,int bright)
 {
-	int br=bright+s.size()*4;
-	for (size_t i = 0; i < s.size(); ++i)
+	int br = bright + s.size() * 4;
+	for (char ch : s)
 	{
 		if(br<0)
-			FontPrintCharGlow(x,y,s[i],br,font);
+			FontPrintCharGlow(x,y,ch,br,font);
 		else if(br<20)
-			FontPrintCharGlow(x,y,s[i],br,font);
+			FontPrintCharGlow(x,y,ch,br,font);
 		else if(br<40)
-			FontPrintCharGlow(x,y,s[i],40-br,font);
+			FontPrintCharGlow(x,y,ch,40-br,font);
 		else
-			FontPrintCharGlow(x,y,s[i],0,font);
-		x+=CharWidth(s[i],font)+font->gapSize;
+			FontPrintCharGlow(x,y,ch,0,font);
+		x+=CharWidth(ch,font)+font->gapSize;
 		br-=4;
 	}
 }
 
 void FontPrintStringUnGlow(int x,int y,std::string_view s,const mfont_t *font)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharUnGlow(x,y,s[i],font);
-		x+=CharWidth(s[i],font)+font->gapSize;
+		FontPrintCharUnGlow(x,y,ch,font);
+		x+=CharWidth(ch,font)+font->gapSize;
 	}
 }
 
 void FontPrintStringUnGlowRect(int x,int y,int x2,int y2,std::string_view s,int height,const mfont_t *font)
 {
 	int tx,ty;
-	char *tok;
+	char *tok, *save = nullptr;
 
 	std::string tmp { s };
 
 	tx=x+2;
 	ty=y+2;
-	tok=strtok(tmp.data()," \n\t");
+	tok=strtok_r(tmp.data()," \n\t",&save);
 	while(tok)
 	{
 		if(tok[0]=='^')
@@ -1040,37 +1044,37 @@ void FontPrintStringUnGlowRect(int x,int y,int x2,int y2,std::string_view s,int 
 			}
 			tx+=CharWidth(' ',font)+font->gapSize;
 		}
-		tok=strtok(NULL," \n\t");
+		tok=strtok_r(NULL," \n\t",&save);
 	}
 }
 
 void FontPrintStringUnGlowLimited(int x,int y,int maxX,std::string_view s,const mfont_t *font)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharUnGlowLimited(x,y,maxX,s[i],font);
-		x+=CharWidth(s[i],font)+font->gapSize;
+		FontPrintCharUnGlowLimited(x,y,maxX,ch,font);
+		x+=CharWidth(ch,font)+font->gapSize;
 	}
 }
 
 void FontPrintStringAngleUnGlow(int x,int y,std::string_view s,const mfont_t *font)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharUnGlow(x,y,s[i],font);
-		x+=CharWidth(s[i],font)+font->gapSize;
+		FontPrintCharUnGlow(x,y,ch,font);
+		x+=CharWidth(ch,font)+font->gapSize;
 		y-=2;
 	}
 }
 
 void FontPrintStringAngle2(int x,int y,std::string_view s,const mfont_t *font)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharUnGlow(x,y,s[i],font);
-		FontPrintCharGlow(x-2,y-2,s[i],-10,font);
-		x+=CharWidth(s[i],font)+font->gapSize;
-		y-=(CharWidth(s[i],font)+font->gapSize)/2;
+		FontPrintCharUnGlow(x,y,ch,font);
+		FontPrintCharGlow(x-2,y-2,ch,-10,font);
+		x+=CharWidth(ch,font)+font->gapSize;
+		y-=(CharWidth(ch,font)+font->gapSize)/2;
 	}
 }
 
@@ -1119,10 +1123,10 @@ void FontPrintCharUnGlowSideways(int x, int y, int minY,dword c, const mfont_t *
 
 void FontPrintStringUnGlowSideways(int x,int y,int minY,std::string_view s,const mfont_t *font)
 {
-	for (size_t i = 0; i < s.size(); ++i)
+	for (char ch : s)
 	{
-		FontPrintCharUnGlowSideways(x,y,minY,s[i],font);
-		y-=(CharWidth(s[i],font)+font->gapSize);
+		FontPrintCharUnGlowSideways(x,y,minY,ch,font);
+		y-=(CharWidth(ch,font)+font->gapSize);
 	}
 }
 

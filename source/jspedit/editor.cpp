@@ -1,13 +1,16 @@
 #include "editor.h"
+#include <sstream>
+#include <memory>
+#include <vector>
+#include <string>
+#include <utility>
+#include <SDL_image.h>
+#include <tinyfiledialogs.h>
 #include "globals.h"
 #include "jspfile.h"
 #include "fontawesome.h"
 #include "gui.h"
 #include "lunaticpal.h"
-#include <iostream>
-#include <sstream>
-#include <SDL_image.h>
-#include <tinyfiledialogs.h>
 
 using namespace std;
 
@@ -27,9 +30,9 @@ struct FileTypeInfo {
 const char* const JSP_EXTS[] = { "*.jsp" };
 const char* const PNG_EXTS[] = { "*.png" };
 const char* const IMAGE_EXTS[] = { "*.png", "*.bmp", "*.tga", "*.pcx", "*.jpg", "*.jpeg", "*.tif", "*.tiff" };
-const FileTypeInfo JSP = { "JSP files", SDL_arraysize(JSP_EXTS), JSP_EXTS };
-const FileTypeInfo PNG = { "PNG files", SDL_arraysize(PNG_EXTS), PNG_EXTS };
-const FileTypeInfo IMAGES = { "Image files", SDL_arraysize(IMAGE_EXTS), IMAGE_EXTS };
+const FileTypeInfo JSP = { "JSP files", std::size(JSP_EXTS), JSP_EXTS };
+const FileTypeInfo PNG = { "PNG files", std::size(PNG_EXTS), PNG_EXTS };
+const FileTypeInfo IMAGES = { "Image files", std::size(IMAGE_EXTS), IMAGE_EXTS };
 
 bool open(const char* title, FileTypeInfo fileType, std::string *buf) {
 	char* chosen = tinyfd_openFileDialog(title, nullptr, fileType.numPatterns, fileType.patterns, fileType.description, false);
@@ -72,7 +75,7 @@ bool showOkCancel(const char* head, bool def) {
         window,
         "JspEdit",
         head,
-        SDL_arraysize(buttons),
+        std::size(buttons),
         buttons,
         nullptr,
     };
@@ -203,14 +206,14 @@ void Editor::load(string fname) {
     newFile.curSprite = 0;
     newFile.unsaved = false;
 
-    cout << "Editor::load " << fname << endl;
+    printf("Editor::load %s\n", fname.c_str());
     working("Loading, please wait...");
     if (newFile.jsp.load(fname)) {
-        cout << "Success" << endl;
+        printf("Success\n");
         curFile = files.size();
         files.push_back(newFile);
     } else {
-        cout << "Failure: " << newFile.jsp.error << endl;
+        printf("Failure: %s\n", newFile.jsp.error.c_str());
         dialog::error("Failed to load:", newFile.jsp.error.c_str());
     }
 }
@@ -227,15 +230,15 @@ void Editor::save() {
         return;
     }
 
-    cout << "Editor::save " << file.fname << endl;
+    printf("Editor::save %s\n", file.fname.c_str());
     working("Saving, please wait...");
 
     // perform save
     if (file.jsp.save(file.fname)) {
         file.unsaved = false;
-        cout << "Success" << endl;
+        printf("Success\n");
     } else {
-        cout << "Failure: " << file.jsp.error << endl;
+        printf("Failure: %s\n", file.jsp.error.c_str());
         dialog::error("Failed to save:", file.jsp.error.c_str());
     }
 }
@@ -430,7 +433,7 @@ void Editor::convertAlpha() {
 void Editor::working(const std::string& text) {
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 196);
     SDL_RenderFillRect(renderer, NULL);
-    DrawText(renderer, gFont, DISPLAY_WIDTH / 2, DISPLAY_HEIGHT / 2 - 50, ALIGN_CENTER, { 0, 0, 0, 255 }, text.c_str());
+    DrawText(renderer, DISPLAY_WIDTH / 2, DISPLAY_HEIGHT / 2 - 50, ALIGN_CENTER, { 0, 0, 0, 255 }, text.c_str());
     SDL_RenderPresent(renderer);
 }
 
@@ -524,19 +527,19 @@ void Editor::render() {
     if (FileInfo* file = getCurFile()) {
         JspFrame* frame = file->getCurFrame();
 
-        DrawText(renderer, gFont, 5, 65, ALIGN_LEFT, black, file->calcShortname().c_str());
+        DrawText(renderer, 5, 65, ALIGN_LEFT, black, file->calcShortname().c_str());
 
         vector<JspFrame> &frames = file->jsp.frames;
         std::ostringstream s;
         s << "Sprite count: " << frames.size();
-        DrawText(renderer, gFont, 5, 85, ALIGN_LEFT, black, s.str().c_str());
+        DrawText(renderer, 5, 85, ALIGN_LEFT, black, s.str().c_str());
         if (frame) {
             s.str(""); s << file->curSprite;
-            DrawText(renderer, gFont, 88, 110, ALIGN_CENTER, black, s.str().c_str());
+            DrawText(renderer, 88, 110, ALIGN_CENTER, black, s.str().c_str());
             s.str(""); s << "Size: (" << frame->surface->w << ", " << frame->surface->h << ")";
-            DrawText(renderer, gFont, 5, 135, ALIGN_LEFT, black, s.str().c_str());
+            DrawText(renderer, 5, 135, ALIGN_LEFT, black, s.str().c_str());
             s.str(""); s << "Origin: (" << frame->ofsX << ", " << frame->ofsY << ")";
-            DrawText(renderer, gFont, 5, 155, ALIGN_LEFT, black, s.str().c_str());
+            DrawText(renderer, 5, 155, ALIGN_LEFT, black, s.str().c_str());
         }
 
         x = 10; g = 34; y = 110;
@@ -834,7 +837,7 @@ const char* start_fname = nullptr;
 
 void loadOnStartup(const char* fname) {
     start_fname = fname;
-    cout << "loadOnStartup " << fname << endl;
+    printf("loadOnStartup %s\n", fname);
 }
 
 void main() {

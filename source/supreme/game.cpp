@@ -90,28 +90,25 @@ void LunaticExit(void)
 bool VerifyLevel(Map *map)
 {
 	dword chk,cmp;
-	FILE *f;
 
 	chk=ChecksumMap(map);
 
 	debugVerified = 0;
-	f=AssetOpen("worlds/levels.dat");
+	auto f = AppdataOpen("worlds/levels.dat");
 	if(!f)
-		return 0;
+		return false;
 
 	dword index = 0;
-	while(fread(&cmp,sizeof(dword),1,f))
+	while(SDL_RWread(f,&cmp,sizeof(dword),1))
 	{
 		++index;
 		if(cmp==chk)
 		{
-			fclose(f);
 			debugVerified = index;
-			return 1;
+			return true;
 		}
 	}
-	fclose(f);
-	return 0;
+	return false;
 }
 
 byte InitLevel(byte map)
@@ -730,6 +727,7 @@ TASK(byte) PlayWorld(MGLDraw *mgl,const char *fname)
 	InitPlayer(GetWorldProgress(fname)->levelOn,fname);
 	if(!LoadWorld(&curWorld,fullName))
 		CO_RETURN 1;
+	CalculateItemRenderExtents();
 
 	player.pendingLeaderboardUpload = false;
 	float oldPercentage = player.worldProg->percentage;

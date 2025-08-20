@@ -56,7 +56,7 @@ void ExitMonsters(void)
 	}
 }
 
-monsterType_t *GetMonsterType(dword type)
+const monsterType_t *GetMonsterType(dword type)
 {
 	return &monsType[type];
 }
@@ -88,7 +88,7 @@ byte MonsterSize(dword type)
 	return monsType[type].size;
 }
 
-byte *MonsterAnim(dword type,byte anim)
+const byte *MonsterAnim(dword type,byte anim)
 {
 	return monsType[type].anim[anim];
 }
@@ -143,11 +143,6 @@ char *MonsterName(short type)
 	return tmp;
 }
 
-void SetMonsterFlags(dword type,word flags)
-{
-	monsType[type].flags=flags;
-}
-
 void LoadMySprite(dword type)
 {
 	int v;
@@ -174,7 +169,7 @@ void LoadMySprite(dword type)
 	}
 }
 
-sprite_t *GetMonsterSprite(dword type,byte seq,byte frm,byte facing)
+const sprite_t *GetMonsterSprite(dword type,byte seq,byte frm,byte facing)
 {
 	int v;
 
@@ -213,7 +208,7 @@ sprite_t *GetMonsterSprite(dword type,byte seq,byte frm,byte facing)
 
 	v=monsType[type].anim[seq][frm];
 
-	if(v==254)
+	if(v==FRAME_INVIS)
 		return NULL;	// 254 means no sprite for this frame
 
 	if(!(monsType[type].flags&MF_ONEFACE))
@@ -233,46 +228,19 @@ sprite_t *GetMonsterSprite(dword type,byte seq,byte frm,byte facing)
 	return monsType[type].spr->GetSprite(v);
 }
 
-void MonsterDraw(int x,int y,int z,dword type,dword aiType,byte seq,byte frm,byte facing,char bright,byte ouch,byte poison,byte frozen,sprite_set_t* set)
+void MonsterDraw(
+	int x, int y, int z,
+	dword type, bool isBouapha,
+	byte seq, byte frm, byte facing,
+	char bright,
+	byte ouch, byte poison, byte frozen,
+	byte fromCol, byte toCol, uint8_t brtChg,
+	const sprite_set_t* set
+)
 {
-	sprite_t *curSpr;
+	const sprite_t *curSpr;
 	int v;
-	byte shld,isBouapha;
-
-	if(aiType==MONS_BOUAPHA)
-	{
-		if(player.weapon==WPN_PWRARMOR)
-			type=MONS_PWRBOUAPHA;
-		else if(player.weapon==WPN_MINISUB)
-			type=MONS_MINISUB;
-		else if(type==MONS_BOUAPHA)
-		{
-			if(player.playAs==PLAY_LUNATIC)
-				type=MONS_DRL;
-			else if(player.playAs==PLAY_HAPPY)
-				type=MONS_STICKMAN;
-			else if(player.playAs==PLAY_MECHA)
-				type=MONS_PLAYMECHA;
-			else if(player.playAs==PLAY_SHROOM)
-				type=MONS_PLAYSHROOM;
-			else if(player.playAs==PLAY_LUNACHIK)
-				type=MONS_LUNACHICK;
-			else 
-			{
-				if(player.playAs==PLAY_MYSTIC)
-				{
-					if(player.cheesePower)
-						type=MONS_MYSTICSWORD;
-					else
-						type=MONS_MYSTIC;
-				}
-			}
-		}
-
-		isBouapha=1;
-	}
-	else
-		isBouapha=0;
+	byte shld;
 
 	// load if not loaded
 	LoadMySprite(type);
@@ -282,7 +250,11 @@ void MonsterDraw(int x,int y,int z,dword type,dword aiType,byte seq,byte frm,byt
 
 	v=monsType[type].anim[seq][frm];
 
-	if(v==254 || v==255)
+	// Suckers and Blowers are visible in the editor.
+	if (type >= MONS_SUCKER1 && type <= MONS_BLOWER4 && editing && seq == ANIM_IDLE && frm == 0)
+		v = 0;
+
+	if(v==FRAME_INVIS || v==FRAME_END)
 		return;	// don't draw this frame
 
 	if(!(monsType[type].flags&MF_ONEFACE))
@@ -357,18 +329,23 @@ void MonsterDraw(int x,int y,int z,dword type,dword aiType,byte seq,byte frm,byt
 			SprDraw(x>>FIXSHIFT,y>>FIXSHIFT,z>>FIXSHIFT,1,bright,curSpr,DISPLAY_DRAWME);
 		else if(!(monsType[type].flags&(MF_GHOST|MF_GLOW)))
 		{
-			if(monsType[type].fromCol==255)
-				SprDraw(x>>FIXSHIFT,y>>FIXSHIFT,z>>FIXSHIFT,255,bright+monsType[type].brtChg,curSpr,DISPLAY_DRAWME);
+			if (fromCol == 255)
+			{
+				fromCol = monsType[type].fromCol;
+				toCol = monsType[type].toCol;
+			}
+			if (fromCol == 255)
+				SprDraw(x>>FIXSHIFT,y>>FIXSHIFT,z>>FIXSHIFT,255,bright+brtChg,curSpr,DISPLAY_DRAWME);
 			else
 			{
-				SprDrawOff(x>>FIXSHIFT,y>>FIXSHIFT,z>>FIXSHIFT,monsType[type].fromCol,monsType[type].toCol,
-					bright+monsType[type].brtChg,curSpr,DISPLAY_DRAWME);
+				SprDrawOff(x>>FIXSHIFT,y>>FIXSHIFT,z>>FIXSHIFT,fromCol,toCol,
+					bright+brtChg,curSpr,DISPLAY_DRAWME);
 			}
 		}
 		else if(monsType[type].flags&MF_GHOST)
-			SprDraw(x>>FIXSHIFT,y>>FIXSHIFT,z>>FIXSHIFT,255,bright+monsType[type].brtChg,curSpr,DISPLAY_DRAWME|DISPLAY_GHOST);
+			SprDraw(x>>FIXSHIFT,y>>FIXSHIFT,z>>FIXSHIFT,255,bright+brtChg,curSpr,DISPLAY_DRAWME|DISPLAY_GHOST);
 		else if(monsType[type].flags&MF_GLOW)
-			SprDraw(x>>FIXSHIFT,y>>FIXSHIFT,z>>FIXSHIFT,255,bright+monsType[type].brtChg,curSpr,DISPLAY_DRAWME|DISPLAY_GLOW);
+			SprDraw(x>>FIXSHIFT,y>>FIXSHIFT,z>>FIXSHIFT,255,bright+brtChg,curSpr,DISPLAY_DRAWME|DISPLAY_GLOW);
 	}
 	else
 	{
@@ -393,6 +370,10 @@ void InstaRenderMonster(int x,int y,dword type,char bright,MGLDraw *mgl)
 	v=monsType[type].anim[ANIM_IDLE][0];
 	if(!(monsType[type].flags&MF_ONEFACE))
 		v+=2*monsType[type].framesPerDir;
+
+	// Suckers and Blowers are visible in the editor.
+	if (type >= MONS_SUCKER1 && type <= MONS_BLOWER4 && editing /* seq == ANIM_IDLE && frame == 0 are implied */)
+		v = 0;
 
 	curSpr=monsType[type].spr->GetSprite(v);
 	if(!curSpr)

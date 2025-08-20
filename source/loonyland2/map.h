@@ -70,7 +70,6 @@
 #define UPDATE_FADE		2
 #define UPDATE_FADEIN	3
 
-#pragma pack(push, 4)
 typedef struct special_t
 {
 	dword trigger;
@@ -109,10 +108,10 @@ class Map
 	public:
 		Map(int wid,int hei,const char *name);
 		Map(Map *m);
-		Map(FILE *f);
+		Map(SDL_RWops *f);
 		~Map(void);
 
-		byte Save(FILE *f);
+		byte Save(SDL_RWops *f);
 		void Init(world_t *wrld);
 		void Render(world_t *world,int camX,int camY,byte flags);
 		void ShowTags(int camX,int camY,int copyX,int copyY,int copyWid,int copyHei);
@@ -132,8 +131,8 @@ class Map
 		void SmoothLights(void);
 		void Resize(int wid,int hei);
 		void CopyChunk(int cx,int cy,int cwidth,int cheight,int dx,int dy);
-		void SaveProgress(FILE *f);
-		void LoadFromProgress(FILE *f);
+		void SaveProgress(SDL_RWops *f);
+		void LoadFromProgress(SDL_RWops *f);
 		void ChopTree(int x,int y,byte fx);
 
 		int width,height;
@@ -147,7 +146,6 @@ class Map
 	private:
 		void LOSPoints(int x,int y,int curx,int cury,int *p1x,int *p1y,int *p2x,int *p2y);
 };
-#pragma pack(pop)
 
 byte PlaceItemCallback(int x,int y,int cx,int cy,int value,Map *map);
 byte TorchCallback(int x,int y,int cx,int cy,int value,Map *map);
