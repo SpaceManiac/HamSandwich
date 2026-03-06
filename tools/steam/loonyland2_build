@@ -1,0 +1,53 @@
+#!/bin/bash
+set -euo pipefail
+
+# Clean the installation directory just in case
+if test -d build/dist/loonyland2; then
+	rm -r build/dist/loonyland2
+fi
+
+# Require Steamworks SDK
+if ! test -f external/steamworks_sdk/Readme.txt; then
+	echo "ERROR: Steam release requires Steamworks SDK to be present"
+	exit 1
+fi
+
+# Pre-extract LL2CEinstall.exe
+7z x installers/LL2CEinstall.exe -o"build/dist/loonyland2/ll2ce" \
+	-x"!\$PLUGINSDIR" -x'!*.exe' -x'!*.dll' -x'!profiles'
+
+for platform in itch-linux itch-windows; do
+	rsync --mkpath --archive build/dist/loonyland2/ll2ce/ build/dist/loonyland2/$platform/installers/LL2CEinstall.exe/
+done
+
+# Linux executables
+echo "==== Linux build ===="
+./container bash -c "
+	set -euo pipefail
+	cmake --preset linux-x86_64-release
+	# Steam
+	cmake --build build/cmake-linux-x86_64-release --target loonyland2
+	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/steam-linux --component generic/executables
+	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/steam-linux --component loonyland2/executables
+	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/steam-assets --component loonyland2/assets
+	# Itch
+	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/itch-linux --component generic/executables
+	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/itch-linux --component loonyland2/executables
+	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/itch-linux --component loonyland2/assets
+"
+
+# Windows executables
+echo "==== Windows build ===="
+tools/windows-cross/container bash -c "
+	set -euo pipefail
+	cmake --preset windows-i686-release -Wno-dev
+	cmake --build build/cmake-windows-i686-release --target loonyland2
+	# Steam
+	cmake --install build/cmake-windows-i686-release --strip --prefix build/dist/loonyland2/steam-windows --component generic/executables
+	cmake --install build/cmake-windows-i686-release --strip --prefix build/dist/loonyland2/steam-windows --component loonyland2/executables
+	# Linux build already installs cross-platform Steam assets
+	# Itch
+	cmake --install build/cmake-windows-i686-release --strip --prefix build/dist/loonyland2/itch-windows --component generic/executables
+	cmake --install build/cmake-windows-i686-release --strip --prefix build/dist/loonyland2/itch-windows --component loonyland2/executables
+	cmake --install build/cmake-windows-i686-release --strip --prefix build/dist/loonyland2/itch-windows --component loonyland2/assets
+"
