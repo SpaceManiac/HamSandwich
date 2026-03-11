@@ -16,11 +16,7 @@
 #include <unistd.h>
 #endif
 
-#ifdef DIRECTORS
-#define VERSION_NO	"Version 1.2CE"
-#else
-#define VERSION_NO	"Version 1.0O"
-#endif
+#define MAX_CHARS	(32)
 
 #ifdef DIRECTORS
 #define MM_PLAY			0
@@ -493,7 +489,7 @@ void MainMenuDisplay(MGLDraw *mgl)
 	RightPrint(638,3,VERSION_NO,1,1);
 	RightPrint(637,2,VERSION_NO,0,1);
 	// Copyright:
-	strcpy(s,"Copyright 2007, Hamumu Software");
+	strcpy(s,"Copyright " COPYRIGHT_YEARS ", " COPYRIGHT_COMPANY);
 	Print(2-1,467-1,s,0,1);
 	Print(2+1,467+1,s,0,1);
 	Print(2+1,467-1,s,0,1);
@@ -678,6 +674,8 @@ TASK(byte) MainMenuUpdate(int *lastTime,MGLDraw *mgl)
 			if(k=='e' || k=='E')
 				CO_RETURN MENU_EDITOR;
 #endif
+			if(k=='c')
+				timeToCred=30*20;
 		}
 		else if(submode==MENU_MODE_ERASE)	// sure you want to delete?
 		{

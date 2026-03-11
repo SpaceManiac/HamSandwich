@@ -6,18 +6,19 @@
 #include "pause.h"
 #include "title.h"
 
-char credits[][48]={
+static const char credits[][48]={
 	"Loonyland II:",
 	"Winter Woods",
 #ifdef DIRECTORS
 	"Collector's Edition",
 #endif
 	"",
-	"Copyright 2007,",
-	"Hamumu Software",
+	("Copyright " COPYRIGHT_YEARS ","),
+	(COPYRIGHT_COMPANY),
 	"",
 	"Programming",
 	"Mike Hommel",
+	"Tad \"SpaceManiac\" Hardesty",
 	"",
 	"Graphics",
 	"Mike Hommel",
@@ -39,6 +40,9 @@ char credits[][48]={
 	"",
 	"Design And Whatnot",
 	"Mike Hommel",
+	"",
+	"HamSandwich Contributors",
+#include "../credits.inl"
 	"",
 	"Inspiration and Ideas",
 	"The Hamumu Forum Players!",
