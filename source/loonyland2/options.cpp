@@ -7,6 +7,7 @@
 #include "pause.h"
 #include "music.h"
 #include "appdata.h"
+#include "steam.h"
 
 static byte subcursor=0;
 static char lastKey=0;
@@ -417,6 +418,7 @@ void LoadOptions(void)
 		f.reset();
 	}
 	ApplyControlSettings();
+	Steam()->ProfileReady();
 }
 
 void SaveOptions(void)

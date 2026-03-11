@@ -11,6 +11,7 @@
 #include "madcap.h"
 #include "achieve.h"
 #include "services.h"
+#include "steam.h"
 
 // characters
 #include "ch_loony.h"
@@ -397,6 +398,7 @@ byte PlayerGetItem(byte itm,int val1,int val2)
 				opt.galPix[val1-1]=1;
 				NewMessage("You unlocked a Gallery picture!",0);
 				SaveOptions();
+				Steam()->CompleteGalleryGoal(val1-1);
 				picToDrop=0;
 			}
 #endif

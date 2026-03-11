@@ -4,6 +4,7 @@
 #include "player.h"
 #include "options.h"
 #include "title.h"
+#include "steam.h"
 
 typedef struct achieve_t
 {
@@ -384,6 +385,7 @@ void Achieved(byte type,byte val)
 					opt.achieve[i]=1;
 					CheckForNewMods(i,m);
 					EnterAchieve(i,m[0],m[1]);
+					Steam()->CompleteAchievement(i);
 				}
 			}
 	}
@@ -396,6 +398,7 @@ void Achieved(byte type,byte val)
 			opt.achieve[val]=1;
 			CheckForNewMods(val,m);
 			EnterAchieve(val,m[0],m[1]);
+			Steam()->CompleteAchievement(i);
 		}
 	}
 	SaveOptions();

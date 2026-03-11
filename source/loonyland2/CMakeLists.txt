@@ -4,3 +4,4 @@ HamSandwich_add_executable(
 	SOURCES ${sources}
 )
 target_compile_definitions(loonyland2 PRIVATE DIRECTORS)
+target_link_libraries(loonyland2 steam_api)
