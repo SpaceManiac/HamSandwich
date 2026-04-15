@@ -98,6 +98,11 @@ Compiling and running:
     * CMake, Ninja, and GCC.
     * Development libraries for SDL2, SDL2_mixer, and SDL2_image.
 
+#### Visual Studio Code configuration
+
+Copy `.vscode/settings.linux.json` to `.vscode/settings.json` to configure the
+CMake extension to configure and build using the container.
+
 ### MacOS
 
 1. In Terminal, run `git clone https://github.com/SpaceManiac/HamSandwich`.
