@@ -15,16 +15,16 @@
 #include "services.h"
 #include "config.h"
 
-Guy **guys;
 Guy *goodguy;
-int maxGuys;
-static byte checkActive=0;
-Guy *lifeGuy;
-Guy fakeGuy;
-static byte areMonsters;
 Guy *meleeAttacker;
 byte isCritical=0;
-byte deathTag;
+
+static std::unique_ptr<Guy[]> guys;
+static int maxGuys;
+
+static byte checkActive=0;
+static byte areMonsters;
+static byte deathTag;
 
 //------------------------------------------------------------------------
 // CLASS GUY
@@ -152,9 +152,9 @@ void TryToPush(Guy *me,int x,int y,Map *map,world_t *world)
 		xx=destx*TILE_WIDTH;
 		yy=desty*TILE_HEIGHT;
 		for(i=0;i<maxGuys;i++)
-			if((guys[i]) && (guys[i]->type) && (guys[i]->hp>0) && (guys[i]->active) &&
-				(abs(guys[i]->mapx-destx)<8) && (abs(guys[i]->mapy-desty)<8))
-				if(TileBonkCheck(xx,yy,guys[i]))
+			if((guys[i].type) && (guys[i].hp>0) && (guys[i].active) &&
+				(abs(guys[i].mapx-destx)<8) && (abs(guys[i].mapy-desty)<8))
+				if(TileBonkCheck(xx,yy,&guys[i]))
 					return;	// the pushy block would hit the guy
 
 		// the floor is pushonable, let's do it
@@ -571,20 +571,20 @@ byte Guy::CanWalk(int xx,int yy,Map *map,world_t *world)
 
 	if(result)	// no wall collision, look for guy collision
 		for(i=0;i<maxGuys;i++)
-			if((guys[i]) && (guys[i]!=this) && (guys[i]->type) && (guys[i]->hp>0) &&
-				(player.levelNum!=0 || (player.worldNum!=WORLD_NORMAL && player.worldNum!=WORLD_REMIX) || guys[i]->active))
+			if((&guys[i]!=this) && (guys[i].type) && (guys[i].hp>0) &&
+				(player.levelNum!=0 || (player.worldNum!=WORLD_NORMAL && player.worldNum!=WORLD_REMIX) || guys[i].active))
 			{
-				if(CoconutBonk(xx,yy,guys[i]))
+				if(CoconutBonk(xx,yy,&guys[i]))
 				{
 					if(type==player.monsType && player.chatClock==0 && (dx!=0 || dy!=0) &&
-						guys[i]->type==MONS_VILLAGER && (guys[i]->mind!=2))
+						guys[i].type==MONS_VILLAGER && (guys[i].mind!=2))
 					{
-						if(guys[i]->tag==12)
-							player.var[VAR_GURUTALENT]=map->map[guys[i]->mapx+(guys[i]->mapy+1)*map->width].tag;
-						BeginChatting(guys[i]->tag);
+						if(guys[i].tag==12)
+							player.var[VAR_GURUTALENT]=map->map[guys[i].mapx+(guys[i].mapy+1)*map->width].tag;
+						BeginChatting(guys[i].tag);
 					}
 					if(type==player.monsType && player.chatClock==0 && (dx!=0 || dy!=0) &&
-						guys[i]->type==MONS_FURNACE && (guys[i]->mind!=2) && player.var[VAR_QUESTASSIGN+QUEST_FURNACE])
+						guys[i].type==MONS_FURNACE && (guys[i].mind!=2) && player.var[VAR_QUESTASSIGN+QUEST_FURNACE])
 					{
 						if(player.var[VAR_FURNACE]==0 && player.var[VAR_CAPTAIN2]==0 && EquipCount(IT_THING) && EquipCount(IT_THING2) && EquipCount(IT_WATCH))
 						{
@@ -608,7 +608,7 @@ byte Guy::CanWalk(int xx,int yy,Map *map,world_t *world)
 							{
 								bullet_t *b;
 
-								b=FireBullet(goodguy->ID,guys[i]->x,guys[i]->y+FIXAMT*48,FIXAMT*30,32,BLT_ITEM,0);
+								b=FireBullet(goodguy->ID,guys[i].x,guys[i].y+FIXAMT*48,FIXAMT*30,32,BLT_ITEM,0);
 								if(b)
 								{
 									b->anim=IT_SCROLL;
@@ -619,17 +619,17 @@ byte Guy::CanWalk(int xx,int yy,Map *map,world_t *world)
 						}
 					}
 					if(type==player.monsType && player.chatClock==0 && (dx!=0 || dy!=0) &&
-						guys[i]->type==MONS_MIMIC && (levelDef[player.levelNum].flags&LF_TOWN))
+						guys[i].type==MONS_MIMIC && (levelDef[player.levelNum].flags&LF_TOWN))
 					{
 						BeginChatting(251);
 					}
-					this->Shoved(guys[i]->x,guys[i]->y,map,world);
-					guys[i]->Shoved(this->x,this->y,map,world);
-					if(type==player.monsType && ModifierOn(MOD_TRAMPLE) && guys[i]->team==EVIL && player.reload==0 && !(MonsterFlags(guys[i]->type)&MF_NOMOVE))
+					this->Shoved(guys[i].x,guys[i].y,map,world);
+					guys[i].Shoved(this->x,this->y,map,world);
+					if(type==player.monsType && ModifierOn(MOD_TRAMPLE) && guys[i].team==EVIL && player.reload==0 && !(MonsterFlags(guys[i].type)&MF_NOMOVE))
 					{
 						byte a;
-						a=AngleFrom(x,y,guys[i]->x,guys[i]->y);
-						guys[i]->GetShot(Cosine(a)*10,Sine(a)*10,DamageAmt(player.level,GOOD),map,world);
+						a=AngleFrom(x,y,guys[i].x,guys[i].y);
+						guys[i].GetShot(Cosine(a)*10,Sine(a)*10,DamageAmt(player.level,GOOD),map,world);
 						player.reload=10;
 					}
 					//return 0;	// hit heads with somebody
@@ -682,10 +682,10 @@ byte Guy::WalkCheck(int xx,int yy,Map *map,world_t *world)
 
 	if(result)	// no wall collision, look for guy collision
 		for(i=0;i<maxGuys;i++)
-			if((guys[i]) && (guys[i]!=this) && (guys[i]->type) && (guys[i]->hp>0) &&
-				(player.levelNum!=0 || (player.worldNum!=WORLD_NORMAL && player.worldNum!=WORLD_REMIX) || guys[i]->active))
+			if((&guys[i]!=this) && (guys[i].type) && (guys[i].hp>0) &&
+				(player.levelNum!=0 || (player.worldNum!=WORLD_NORMAL && player.worldNum!=WORLD_REMIX) || guys[i].active))
 			{
-				if(CoconutBonk(xx,yy,guys[i]))
+				if(CoconutBonk(xx,yy,&guys[i]))
 				{
 					return 0;	// hit heads with somebody
 				}
@@ -810,15 +810,15 @@ void Guy::FindTarget(Map *map,world_t *world)
 	target=NULL;
 	bestRange=320+240;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type && guys[i]->hp && (guys[i]->team&team)==0 &&
-			!(MonsterFlags(guys[i]->type)&(MF_NOHIT|MF_INVINCIBLE)))
+		if(guys[i].type && guys[i].hp && (guys[i].team&team)==0 &&
+			!(MonsterFlags(guys[i].type)&(MF_NOHIT|MF_INVINCIBLE)))
 		{
-			range=abs(x/FIXAMT-(guys[i]->x/FIXAMT))+abs(y/FIXAMT-(guys[i]->y/FIXAMT));
+			range=abs(x/FIXAMT-(guys[i].x/FIXAMT))+abs(y/FIXAMT-(guys[i].y/FIXAMT));
 			if((range<bestRange) || (range<320+240 && Random(32)==0))
 			{
-				if((this->type!=MONS_YOURBOT && this->type!=MONS_CRYOZOID) || map->CheckLOS(mapx,mapy,20,guys[i]->mapx,guys[i]->mapy))
+				if((this->type!=MONS_YOURBOT && this->type!=MONS_CRYOZOID) || map->CheckLOS(mapx,mapy,20,guys[i].mapx,guys[i].mapy))
 				{
-					target=guys[i];
+					target=&guys[i];
 					bestRange=range;
 				}
 			}
@@ -2451,7 +2451,6 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 	}
 	if(type!=player.monsType && type!=MONS_YOURBOT)
 	{
-		lifeGuy=this;
 		if(type==MONS_SHROOM)
 			ShowEnemyLife(MonsterName(type),formerHP*128/MonsterHP(originalType,team),hp*128/MonsterHP(originalType,team),(byte)(hp>0));
 		else
@@ -2482,31 +2481,20 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 
 void InitGuys(int max)
 {
-	int i;
+	guys = std::make_unique<Guy[]>(max);
+	maxGuys = max;
 
-	maxGuys=max;
-
-	guys=(Guy **)malloc(sizeof(Guy *)*maxGuys);
-	for(i=0;i<maxGuys;i++)
-		guys[i]=new Guy();
-	goodguy=NULL;
+	goodguy = nullptr;
+	meleeAttacker = nullptr;
 }
 
 void ExitGuys(void)
 {
-	int i;
+	meleeAttacker = nullptr;
+	goodguy = nullptr;
 
-	if(guys)
-	{
-		for(i=0;i<maxGuys;i++)
-		{
-			if(guys[i])
-				delete guys[i];
-			guys[i]=NULL;
-		}
-		free(guys);
-		guys=NULL;
-	}
+	maxGuys = 0;
+	guys.reset();
 }
 
 void UpdateGuys(Map *map,world_t *world)
@@ -2539,26 +2527,26 @@ void UpdateGuys(Map *map,world_t *world)
 
 	for(i=0;i<maxGuys;i++)
 	{
-		if(guys[i]->type!=MONS_NONE && guys[i]->IsActive(map))
+		if(guys[i].type!=MONS_NONE && guys[i].IsActive(map))
 		{
-			if(guys[i]->mapx>=0 && guys[i]->mapx<curMap->width && guys[i]->mapy>=0 && guys[i]->mapy<curMap->height)
-				guys[i]->bright=map->map[guys[i]->mapx+guys[i]->mapy*map->width].templight;
+			if(guys[i].mapx>=0 && guys[i].mapx<curMap->width && guys[i].mapy>=0 && guys[i].mapy<curMap->height)
+				guys[i].bright=map->map[guys[i].mapx+guys[i].mapy*map->width].templight;
 			else
-				guys[i]->bright=0;
+				guys[i].bright=0;
 
 			numRuns=1;
 			numRenders=1;
 
-			if(player.potionType==POT_REDCOW && guys[i]->type==player.monsType)
+			if(player.potionType==POT_REDCOW && guys[i].type==player.monsType)
 			{
 				numRuns++;
 				numRenders++;
 			}
-			if(guys[i]->ignited>0)
+			if(guys[i].ignited>0)
 			{
 				numRuns++;
 			}
-			if(guys[i]->type==player.monsType && player.berserkClock>0)
+			if(guys[i].type==player.monsType && player.berserkClock>0)
 			{
 				numRuns++;
 				numRenders++;
@@ -2567,71 +2555,71 @@ void UpdateGuys(Map *map,world_t *world)
 			{
 			}
 			/* difficulty tweakers... may be of use in modes
-			if(player.difficulty==DIFF_BEGINNER && checkActive==0 && guys[i]->hp>0 && guys[i]->team==EVIL)
+			if(player.difficulty==DIFF_BEGINNER && checkActive==0 && guys[i].hp>0 && guys[i].team==EVIL)
 			// in beginner mode, enemies move 20% slower, so don't update them on 1 of the 5 checkActives (it goes from 0 to 4)
 			{
 				numRuns--;
 			}
-			if(player.difficulty==DIFF_LOONY && (checkActive==0 || checkActive==2) && guys[i]->hp>0 && guys[i]->team==EVIL)
+			if(player.difficulty==DIFF_LOONY && (checkActive==0 || checkActive==2) && guys[i].hp>0 && guys[i].team==EVIL)
 			// in loony mode, enemies move 40% faster, so update them extra on 2 of the 5 checkActives (it goes from 0 to 4)
 			{
 				numRuns++;
 			}
 			*/
 
-			if(guys[i]->type==MONS_TEDDY3)
+			if(guys[i].type==MONS_TEDDY3)
 			{
 				numRuns++;	// berserker bear!
 				numRenders++;
 			}
 
-			if(guys[i]->frozen)
+			if(guys[i].frozen)
 			{
-				guys[i]->frozen--;
-				if(guys[i]->team==EVIL)
+				guys[i].frozen--;
+				if(guys[i].team==EVIL)
 					TalentPoint(TLT_FREEZING,1);
 
 				meleeAttacker=NULL;
 				bulletHittingType=0;
-				if(freezeTick==0 && TalentBonus(TLT_FREEZING)!=0 && guys[i]->team==EVIL)
-					guys[i]->GetShotReal(0,0,CurseDmg(1,GOOD),map,world);
-				if(guys[i]->type==player.monsType && player.parka.magic==EM_COOLGUY && (player.timeToFinish%30)==0)
+				if(freezeTick==0 && TalentBonus(TLT_FREEZING)!=0 && guys[i].team==EVIL)
+					guys[i].GetShotReal(0,0,CurseDmg(1,GOOD),map,world);
+				if(guys[i].type==player.monsType && player.parka.magic==EM_COOLGUY && (player.timeToFinish%30)==0)
 				{
 					if(player.magic<player.maxMagic)
 						player.magic++;
 				}
-				if(guys[i]->hp==0)
-					guys[i]->frozen=0;
+				if(guys[i].hp==0)
+					guys[i].frozen=0;
 			}
-			if(guys[i]->poison>0)
+			if(guys[i].poison>0)
 			{
-				if(guys[i]->team==EVIL)
+				if(guys[i].team==EVIL)
 					TalentPoint(TLT_ARSENIC,1);
 
-				guys[i]->poison--;
-				if(poisonTick==0 && guys[i]->hp>0)
+				guys[i].poison--;
+				if(poisonTick==0 && guys[i].hp>0)
 				{
 					meleeAttacker=NULL;
 					bulletHittingType=0;
 					j=1;
-					if(player.parka.magic==EM_SICKENING && guys[i]->team==EVIL)
+					if(player.parka.magic==EM_SICKENING && guys[i].team==EVIL)
 						j++;
-					if(PlagueOn() && guys[i]->team==EVIL && Distance(guys[i]->x,guys[i]->y,goodguy->x,goodguy->y)<=(int)(SpecificSkillVal(1,SKILL_PLAGUE)*FIXAMT))
+					if(PlagueOn() && guys[i].team==EVIL && Distance(guys[i].x,guys[i].y,goodguy->x,goodguy->y)<=(int)(SpecificSkillVal(1,SKILL_PLAGUE)*FIXAMT))
 						j+=2;
 
-					guys[i]->GetShotReal(0,0,CurseDmg(j,GOOD+EVIL-guys[i]->team),map,world);
-					if(guys[i]->hp!=0)
-						guys[i]->ouch=3;
+					guys[i].GetShotReal(0,0,CurseDmg(j,GOOD+EVIL-guys[i].team),map,world);
+					if(guys[i].hp!=0)
+						guys[i].ouch=3;
 				}
 			}
 			for(j=0;j<numRuns;j++)
 			{
-				if(guys[i]->type==0)
+				if(guys[i].type==0)
 					break;
-				if((guys[i]->frozen%2) && guys[i]->ouch!=4 && (guys[i]->type!=player.monsType || player.parka.magic!=EM_COOLGUY))
-					guys[i]->FrozenUpdate(map,world);
+				if((guys[i].frozen%2) && guys[i].ouch!=4 && (guys[i].type!=player.monsType || player.parka.magic!=EM_COOLGUY))
+					guys[i].FrozenUpdate(map,world);
 				else
-					guys[i]->Update(map,world);
+					guys[i].Update(map,world);
 				if(numRenders>1)
 				{
 					numRenders--;
@@ -2646,8 +2634,8 @@ void EditorUpdateGuys(Map *map)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type!=MONS_NONE)
-			guys[i]->EditorUpdate(map);
+		if(guys[i].type!=MONS_NONE)
+			guys[i].EditorUpdate(map);
 }
 
 void PrepGuys(Map *map)
@@ -2656,14 +2644,14 @@ void PrepGuys(Map *map)
 
 	for(i=0;i<maxGuys;i++)
 	{
-		if(guys[i]->type==player.monsType)
-			UpdateCamera(guys[i]->x>>FIXSHIFT,guys[i]->y>>FIXSHIFT,guys[i]->facing*32,map);
-		if(guys[i]->type!=MONS_NONE)
+		if(guys[i].type==player.monsType)
+			UpdateCamera(guys[i].x>>FIXSHIFT,guys[i].y>>FIXSHIFT,guys[i].facing*32,map);
+		if(guys[i].type!=MONS_NONE)
 		{
-			guys[i]->mapx=(guys[i]->x>>FIXSHIFT)/TILE_WIDTH;
-			guys[i]->mapy=(guys[i]->y>>FIXSHIFT)/TILE_HEIGHT;
-			if(guys[i]->mapx>=0 && guys[i]->mapx<curMap->width && guys[i]->mapy>=0 && guys[i]->mapy<curMap->height)
-				guys[i]->bright=map->map[guys[i]->mapx+guys[i]->mapy*map->width].templight;
+			guys[i].mapx=(guys[i].x>>FIXSHIFT)/TILE_WIDTH;
+			guys[i].mapy=(guys[i].y>>FIXSHIFT)/TILE_HEIGHT;
+			if(guys[i].mapx>=0 && guys[i].mapx<curMap->width && guys[i].mapy>=0 && guys[i].mapy<curMap->height)
+				guys[i].bright=map->map[guys[i].mapx+guys[i].mapy*map->width].templight;
 		}
 	}
 }
@@ -2673,8 +2661,8 @@ void RenderGuys(byte light)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type!=MONS_NONE)
-			guys[i]->Render(light);
+		if(guys[i].type!=MONS_NONE)
+			guys[i].Render(light);
 }
 
 Guy *AddGuy(int x,int y,int z,byte type)
@@ -2693,10 +2681,10 @@ Guy *AddGuy(int x,int y,int z,byte type)
 		e=0;
 		g=0;
 		for(i=0;i<maxGuys;i++)
-			if(guys[i]->type!=MONS_NONE)
+			if(guys[i].type!=MONS_NONE)
 			{
 				c++;
-				if(guys[i]->team==GOOD && guys[i]->mindControl==0)
+				if(guys[i].team==GOOD && guys[i].mindControl==0)
 					g++;
 				else
 					e++;
@@ -2705,94 +2693,94 @@ Guy *AddGuy(int x,int y,int z,byte type)
 			return NULL;	// can't add if there are only 10 slots left!
 	}
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type==MONS_NONE)
+		if(guys[i].type==MONS_NONE)
 		{
-			guys[i]->ignited=0;
-			guys[i]->target=NULL;
-			guys[i]->mindControl=0;
-			guys[i]->poison=0;
-			guys[i]->frozen=0;
-			guys[i]->stun=0;
-			guys[i]->type=type;
-			guys[i]->safeX=x;
-			guys[i]->safeY=y;
-			guys[i]->x=x;
-			guys[i]->y=y;
-			guys[i]->z=z;
-			guys[i]->seq=ANIM_IDLE;
-			guys[i]->frm=0;
-			guys[i]->frmTimer=0;
-			guys[i]->frmAdvance=128;
-			guys[i]->facing=2;
-			guys[i]->ouch=0;
-			guys[i]->dx=0;
-			guys[i]->dy=0;
-			guys[i]->dz=0;
-			guys[i]->kbdx=0;
-			guys[i]->kbdy=0;
-			guys[i]->kbdz=0;
-			guys[i]->bright=0;
-			guys[i]->mind=0;
-			guys[i]->mind1=0;
-			guys[i]->mind2=0;
-			guys[i]->mind3=0;
-			guys[i]->wallBump=0;
-			guys[i]->reload=(rand()%60);
-			guys[i]->parent=NULL;
-			guys[i]->CalculateRect();
-			guys[i]->ID=i;
-			guys[i]->mapx=(guys[i]->x>>FIXSHIFT)/TILE_WIDTH;
-			guys[i]->mapy=(guys[i]->y>>FIXSHIFT)/TILE_HEIGHT;
-			guys[i]->active=1;
-			guys[i]->tag=0;
-			guys[i]->team=EVIL;
-			if(monsType[guys[i]->type].location&ML_GOOD)
-				guys[i]->team=GOOD;
-			if((guys[i]->type==MONS_BRUISER || guys[i]->type==MONS_THUG || guys[i]->type==MONS_JUNKSMITH) && player.var[VAR_SNUGGLY]==0 && player.var[VAR_ONIONCHAT])
-				guys[i]->team=GOOD;
-			if((guys[i]->type==MONS_BUNNYBOSS || guys[i]->type==MONS_BUNNYTROOP || guys[i]->type==MONS_BUNNYMAJOR) && player.var[VAR_SNUGGLY]==1 && player.var[VAR_ONIONCHAT])
-				guys[i]->team=GOOD;
+			guys[i].ignited=0;
+			guys[i].target=NULL;
+			guys[i].mindControl=0;
+			guys[i].poison=0;
+			guys[i].frozen=0;
+			guys[i].stun=0;
+			guys[i].type=type;
+			guys[i].safeX=x;
+			guys[i].safeY=y;
+			guys[i].x=x;
+			guys[i].y=y;
+			guys[i].z=z;
+			guys[i].seq=ANIM_IDLE;
+			guys[i].frm=0;
+			guys[i].frmTimer=0;
+			guys[i].frmAdvance=128;
+			guys[i].facing=2;
+			guys[i].ouch=0;
+			guys[i].dx=0;
+			guys[i].dy=0;
+			guys[i].dz=0;
+			guys[i].kbdx=0;
+			guys[i].kbdy=0;
+			guys[i].kbdz=0;
+			guys[i].bright=0;
+			guys[i].mind=0;
+			guys[i].mind1=0;
+			guys[i].mind2=0;
+			guys[i].mind3=0;
+			guys[i].wallBump=0;
+			guys[i].reload=(rand()%60);
+			guys[i].parent=NULL;
+			guys[i].CalculateRect();
+			guys[i].ID=i;
+			guys[i].mapx=(guys[i].x>>FIXSHIFT)/TILE_WIDTH;
+			guys[i].mapy=(guys[i].y>>FIXSHIFT)/TILE_HEIGHT;
+			guys[i].active=1;
+			guys[i].tag=0;
+			guys[i].team=EVIL;
+			if(monsType[guys[i].type].location&ML_GOOD)
+				guys[i].team=GOOD;
+			if((guys[i].type==MONS_BRUISER || guys[i].type==MONS_THUG || guys[i].type==MONS_JUNKSMITH) && player.var[VAR_SNUGGLY]==0 && player.var[VAR_ONIONCHAT])
+				guys[i].team=GOOD;
+			if((guys[i].type==MONS_BUNNYBOSS || guys[i].type==MONS_BUNNYTROOP || guys[i].type==MONS_BUNNYMAJOR) && player.var[VAR_SNUGGLY]==1 && player.var[VAR_ONIONCHAT])
+				guys[i].team=GOOD;
 
-			if((guys[i]->type==MONS_ROSE || guys[i]->type==MONS_ROSE2 || guys[i]->type==MONS_ROSE3 || guys[i]->type==MONS_ROSE4 || guys[i]->type==MONS_ROSE5) && !editing)
+			if((guys[i].type==MONS_ROSE || guys[i].type==MONS_ROSE2 || guys[i].type==MONS_ROSE3 || guys[i].type==MONS_ROSE4 || guys[i].type==MONS_ROSE5) && !editing)
 			{
-				DoMove(guys[i],ANIM_A2,128,1,0,0);
+				DoMove(&guys[i],ANIM_A2,128,1,0,0);
 			}
-			if(guys[i]->type==MONS_TOYPOWER)
+			if(guys[i].type==MONS_TOYPOWER)
 			{
 				Guy *g;
 				int j;
 
 				for(j=0;j<6;j++)
 				{
-					g=AddGuy(guys[i]->x,guys[i]->y,guys[i]->z,MONS_TOYCRYSTAL);
+					g=AddGuy(guys[i].x,guys[i].y,guys[i].z,MONS_TOYCRYSTAL);
 					if(g)
 					{
 						g->tag=255;
 						g->mind=(byte)(j*(256/6));
 						g->mind1=(byte)j;
 						g->reload=(rand()%45);
-						g->parent=guys[i];
+						g->parent=&guys[i];
 					}
 				}
 			}
-			if(guys[i]->type==MONS_GHOST)
+			if(guys[i].type==MONS_GHOST)
 			{
-				guys[i]->mind=64;
-				guys[i]->mind2=(byte)(TalentBonus(TLT_SPOOKYBONES));
-				guys[i]->mind3=20;
-				guys[i]->reload=0;
-				DoMove(guys[i],ANIM_A1,128,1,0,0);
+				guys[i].mind=64;
+				guys[i].mind2=(byte)(TalentBonus(TLT_SPOOKYBONES));
+				guys[i].mind3=20;
+				guys[i].reload=0;
+				DoMove(&guys[i],ANIM_A1,128,1,0,0);
 			}
-			if(guys[i]->type==MONS_MIMIC && (levelDef[player.levelNum].flags&LF_TOWN))
-				guys[i]->team=GOOD;
-			if(guys[i]->type==MONS_FRUITPUNCH)
+			if(guys[i].type==MONS_MIMIC && (levelDef[player.levelNum].flags&LF_TOWN))
+				guys[i].team=GOOD;
+			if(guys[i].type==MONS_FRUITPUNCH)
 			{
-				guys[i]->tag=255;
-				DoMove(guys[i],ANIM_A3,128,1,0,0);
+				guys[i].tag=255;
+				DoMove(&guys[i],ANIM_A3,128,1,0,0);
 			}
-			guys[i]->hp=MonsterHP(type,guys[i]->team);
+			guys[i].hp=MonsterHP(type,guys[i].team);
 
-			return guys[i];
+			return &guys[i];
 		}
 	return NULL;
 }
@@ -2806,7 +2794,7 @@ void SaveGuys(SDL_RWops *f)
 
 	for(i=0;i<maxGuys;i++)
 	{
-		if(guys[i]->type!=MONS_NONE)
+		if(guys[i].type!=MONS_NONE)
 		{
 			num++;
 		}
@@ -2815,16 +2803,16 @@ void SaveGuys(SDL_RWops *f)
 	SDL_RWwrite(f,&num,sizeof(int),1);
 	for(i=0;i<maxGuys;i++)
 	{
-		if(guys[i]->type!=MONS_NONE)
+		if(guys[i].type!=MONS_NONE)
 		{
-			dword target = guys[i]->target ? guys[i]->target->ID : 65535;
-			dword parent = guys[i]->parent ? guys[i]->parent->ID : 65535;
+			dword target = guys[i].target ? guys[i].target->ID : 65535;
+			dword parent = guys[i].parent ? guys[i].parent->ID : 65535;
 
 			// sizes should total to 124
-			SDL_RWwrite(f,guys[i],offsetof(Guy, target),1);
+			SDL_RWwrite(f,&guys[i],offsetof(Guy, target),1);
 			SDL_RWwrite(f,&target,4,1);
 			SDL_RWwrite(f,&parent,4,1);
-			SDL_RWwrite(f,&guys[i]->hp,sizeof(Guy) - offsetof(Guy, hp),1);
+			SDL_RWwrite(f,&guys[i].hp,sizeof(Guy) - offsetof(Guy, hp),1);
 			static_assert(sizeof(Guy) - offsetof(Guy, hp) + offsetof(Guy, target) + 4 + 4 == 124, "save compatibility broken; adjust this assertion if you are sure");
 		}
 	}
@@ -2850,15 +2838,15 @@ void LoadGuys(SDL_RWops *f)
 		SDL_RWread(f,&g.hp,sizeof(Guy) - offsetof(Guy, hp),1);
 		static_assert(sizeof(Guy) - offsetof(Guy, hp) + offsetof(Guy, target) + 4 + 4 == 124, "save compatibility broken; adjust this assertion if you are sure");
 
-		(*guys[g.ID])=g;
+		guys[g.ID]=g;
 		if(target==65535)
-			guys[g.ID]->target=NULL;
+			guys[g.ID].target=NULL;
 		else
-			guys[g.ID]->target=guys[target];
+			guys[g.ID].target=&guys[target];
 		if(parent==65535)
-			guys[g.ID]->parent=NULL;
+			guys[g.ID].parent=NULL;
 		else
-			guys[g.ID]->parent=guys[parent];
+			guys[g.ID].parent=&guys[parent];
 	}
 	player.fireFlags&=(~FF_HELPERHERE);
 }
@@ -2872,20 +2860,20 @@ void CameraOnPlayer(byte sum)
 
 	for(i=0;i<maxGuys;i++)
 	{
-		if(guys[i]->type==player.monsType)	// special case: loony is the goodguy
+		if(guys[i].type==player.monsType)	// special case: loony is the goodguy
 		{
-			goodguy=guys[i];
+			goodguy=&guys[i];
 			if(player.destx!=0)
 			{
-				guys[i]->x=(player.destx*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT;
-				guys[i]->y=(player.desty*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT;
-				guys[i]->mapx=(guys[i]->x>>FIXSHIFT)/TILE_WIDTH;
-				guys[i]->mapy=(guys[i]->y>>FIXSHIFT)/TILE_HEIGHT;
+				guys[i].x=(player.destx*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT;
+				guys[i].y=(player.desty*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT;
+				guys[i].mapx=(guys[i].x>>FIXSHIFT)/TILE_WIDTH;
+				guys[i].mapy=(guys[i].y>>FIXSHIFT)/TILE_HEIGHT;
 				player.destx=0;
 				player.desty=0;
 			}
-			PutCamera(guys[i]->x,guys[i]->y);
-			guys[i]->hp=player.hearts;
+			PutCamera(guys[i].x,guys[i].y);
+			guys[i].hp=player.hearts;
 		}
 	}
 
@@ -2961,9 +2949,9 @@ void DeleteGuy2(Guy *g)
 
 	g->type=MONS_NONE;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i] && guys[i]->parent==g)
+		if(guys[i].parent==g)
 		{
-			DeleteGuy2(guys[i]);
+			DeleteGuy2(&guys[i]);
 		}
 }
 
@@ -2972,12 +2960,12 @@ void DeleteGuy(int x,int y,byte type)
 	int i,j;
 
 	for(i=0;i<maxGuys;i++)
-		if((guys[i]->type==type) && (guys[i]->x==x) && (guys[i]->y==y))
+		if((guys[i].type==type) && (guys[i].x==x) && (guys[i].y==y))
 		{
-			guys[i]->type=MONS_NONE;
+			guys[i].type=MONS_NONE;
 			for(j=0;j<maxGuys;j++)
-				if(guys[j]->parent==guys[i])	// kill all the kids too
-					DeleteGuy2(guys[j]);
+				if(guys[j].parent==&guys[i])	// kill all the kids too
+					DeleteGuy2(&guys[j]);
 		}
 }
 
@@ -3249,7 +3237,7 @@ void RandomFillMap(Map *map)
 
 	areMonsters=0;
 	for(amt=0;amt<maxGuys;amt++)
-		if(guys[amt]->type)
+		if(guys[amt].type)
 			areMonsters++;
 
 	player.shouldMonsters=areMonsters;
@@ -3296,7 +3284,7 @@ void RandomRespawnMap(Map *map)
 
 	areMonsters=0;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type)
+		if(guys[i].type)
 			areMonsters++;
 
 	if(player.potionType==POT_MONSTER)
@@ -3365,7 +3353,6 @@ void AddMapGuys(Map *map)
 			PlayerSetVar(VAR_RATS,17);	// otherwise, set the rat counter
 		}
 	}
-	fakeGuy.mind=0;
 	for(i=0;i<MAX_MAPMONS;i++)
 	{
 		if(map->badguy[i].type)
@@ -3776,11 +3763,11 @@ int FindVictim(int x,int y,int mymapx,int mymapy,byte size,int donthitme,byte te
 	y/=FIXAMT;
 
 	for(i=startAt;i<maxGuys;i++)
-		if(guys[i]->type && guys[i]->hp && (guys[i]->team&team)!=0 && (guys[i]->ID+1)!=donthitme)
+		if(guys[i].type && guys[i].hp && (guys[i].team&team)!=0 && (guys[i].ID+1)!=donthitme)
 		{
-			if(CheckHit(size,x,y,guys[i]) && map->CheckLOS(mymapx,mymapy,15,guys[i]->mapx,guys[i]->mapy))
+			if(CheckHit(size,x,y,&guys[i]) && map->CheckLOS(mymapx,mymapy,15,guys[i].mapx,guys[i].mapy))
 			{
-				return guys[i]->ID+1;
+				return guys[i].ID+1;
 			}
 		}
 
@@ -3803,13 +3790,11 @@ byte ItemHitPlayer(int x,int y,byte size,int dx,int dy,byte type,Map *map,world_
 
 byte GetGuyPos(word guy,int *x,int *y)
 {
-	if(guy==65535)
-		return 0;
-	if(guys[guy]==NULL)
+	if(guy >= maxGuys)
 		return 0;
 
-	*x=guys[guy]->x;
-	*y=guys[guy]->y;
+	*x=guys[guy].x;
+	*y=guys[guy].y;
 
 	return 1;
 }
@@ -3819,7 +3804,7 @@ byte MonsterExists(byte type)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type==type)
+		if(guys[i].type==type)
 			return 1;
 
 	return 0;
@@ -3830,7 +3815,7 @@ byte AnyMonsterExists(void)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type && (guys[i]->team==EVIL || (guys[i]->team==GOOD && guys[i]->mindControl)))
+		if(guys[i].type && (guys[i].team==EVIL || (guys[i].team==GOOD && guys[i].mindControl)))
 			return 1;
 
 	return 0;
@@ -3841,7 +3826,7 @@ byte TaggedMonsterExists(byte tag)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type!=MONS_NONE && guys[i]->tag==tag)
+		if(guys[i].type!=MONS_NONE && guys[i].tag==tag)
 			return 1;
 
 	return 0;
@@ -3849,7 +3834,7 @@ byte TaggedMonsterExists(byte tag)
 
 Guy *GetGuy(word w)
 {
-	return guys[w];
+	return &guys[w];
 }
 
 void HealGoodguy(word amt)
@@ -3898,17 +3883,17 @@ void KillKids(Guy *g)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i] && guys[i]->parent==g)
+		if(guys[i].type && guys[i].parent==g)
 		{
-			KillKids(guys[i]);	// kill my children too
-			if(guys[i]->hp>0)
+			KillKids(&guys[i]);	// kill my children too
+			if(guys[i].hp>0)
 			{
-				guys[i]->hp=0;
-				guys[i]->seq=ANIM_DIE;
-				guys[i]->action=ACTION_BUSY;
-				guys[i]->frm=0;
-				guys[i]->frmTimer=0;
-				guys[i]->frmAdvance=128;
+				guys[i].hp=0;
+				guys[i].seq=ANIM_DIE;
+				guys[i].action=ACTION_BUSY;
+				guys[i].frm=0;
+				guys[i].frmTimer=0;
+				guys[i].frmAdvance=128;
 			}
 		}
 }
@@ -3926,17 +3911,17 @@ void GuySwap(int sx,int sy,int width,int height,int dx,int dy)
 
 	for(i=0;i<maxGuys;i++)
 	{
-		if(guys[i]->x>=sx && guys[i]->y>=sy && guys[i]->x<=(sx+width) && guys[i]->y<=(sy+height))
+		if(guys[i].x>=sx && guys[i].y>=sy && guys[i].x<=(sx+width) && guys[i].y<=(sy+height))
 		{
 			// in target area, swap
-			guys[i]->x+=(-sx+dx);
-			guys[i]->y+=(-sy+dy);
+			guys[i].x+=(-sx+dx);
+			guys[i].y+=(-sy+dy);
 		}
-		else if(guys[i]->x>=dx && guys[i]->y>=dy && guys[i]->x<=(dx+width) && guys[i]->y<=(dy+height))
+		else if(guys[i].x>=dx && guys[i].y>=dy && guys[i].x<=(dx+width) && guys[i].y<=(dy+height))
 		{
 			// in other target area, swap
-			guys[i]->x+=(-dx+sx);
-			guys[i]->y+=(-dy+sy);
+			guys[i].x+=(-dx+sx);
+			guys[i].y+=(-dy+sy);
 		}
 	}
 }
@@ -3948,16 +3933,16 @@ void ShiftGuys(char dx,char dy,Map *map)
 
 	for(i=0;i<maxGuys;i++)
 	{
-		guys[i]->x+=dx*TILE_WIDTH*FIXAMT;
-		guys[i]->y+=dy*TILE_HEIGHT*FIXAMT;
-		if(guys[i]->x<0)
-			guys[i]->x+=map->width*TILE_WIDTH*FIXAMT;
-		if(guys[i]->x>=(map->width*TILE_WIDTH*FIXAMT))
-			guys[i]->x-=map->width*TILE_WIDTH*FIXAMT;
-		if(guys[i]->y<0)
-			guys[i]->y+=map->height*TILE_HEIGHT*FIXAMT;
-		if(guys[i]->y>=(map->height*TILE_HEIGHT*FIXAMT))
-			guys[i]->y-=map->height*TILE_HEIGHT*FIXAMT;
+		guys[i].x+=dx*TILE_WIDTH*FIXAMT;
+		guys[i].y+=dy*TILE_HEIGHT*FIXAMT;
+		if(guys[i].x<0)
+			guys[i].x+=map->width*TILE_WIDTH*FIXAMT;
+		if(guys[i].x>=(map->width*TILE_WIDTH*FIXAMT))
+			guys[i].x-=map->width*TILE_WIDTH*FIXAMT;
+		if(guys[i].y<0)
+			guys[i].y+=map->height*TILE_HEIGHT*FIXAMT;
+		if(guys[i].y>=(map->height*TILE_HEIGHT*FIXAMT))
+			guys[i].y-=map->height*TILE_HEIGHT*FIXAMT;
 	}
 }
 
@@ -3966,17 +3951,17 @@ void KillAllMonsters(byte type)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i] && guys[i]->type==type && guys[i]->hp>0 && guys[i]->seq!=ANIM_DIE)
+		if(guys[i].type==type && guys[i].hp>0 && guys[i].seq!=ANIM_DIE)
 		{
-			guys[i]->hp=0;
-			guys[i]->seq=ANIM_DIE;
-			guys[i]->dx=0;
-			guys[i]->dy=0;
-			guys[i]->frm=0;
-			guys[i]->frmAdvance=64;
-			guys[i]->frmTimer=0;
-			guys[i]->ouch=4;
-			guys[i]->action=ACTION_BUSY;
+			guys[i].hp=0;
+			guys[i].seq=ANIM_DIE;
+			guys[i].dx=0;
+			guys[i].dy=0;
+			guys[i].frm=0;
+			guys[i].frmAdvance=64;
+			guys[i].frmTimer=0;
+			guys[i].ouch=4;
+			guys[i].action=ACTION_BUSY;
 		}
 }
 
@@ -3985,9 +3970,9 @@ void DeleteMonsters(void)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i] && guys[i]->type!=player.monsType)
+		if(guys[i].type && guys[i].type!=player.monsType)
 		{
-			guys[i]->type=MONS_NONE;
+			guys[i].type=MONS_NONE;
 		}
 }
 
@@ -3996,9 +3981,9 @@ void DeleteMonsterByType(byte type)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i] && guys[i]->type==type)
+		if(guys[i].type==type)
 		{
-			guys[i]->type=MONS_NONE;
+			guys[i].type=MONS_NONE;
 		}
 }
 
@@ -4437,20 +4422,20 @@ void NovaGuys(byte team,int x,int y,int radius,word dmg,byte stun,word knock)
 
 	for(i=0;i<maxGuys;i++)
 	{
-		if(guys[i]->type && guys[i]->hp && guys[i]->team!=team && guys[i]->z==0)
+		if(guys[i].type && guys[i].hp && guys[i].team!=team && guys[i].z==0)
 		{
-			if(Distance(x,y,guys[i]->x,guys[i]->y)<radius)
+			if(Distance(x,y,guys[i].x,guys[i].y)<radius)
 			{
-				ang=AngleFrom(x,y,guys[i]->x,guys[i]->y);
+				ang=AngleFrom(x,y,guys[i].x,guys[i].y);
 				dx=Cosine(ang)*knock/FIXAMT;
 				dy=Sine(ang)*knock/FIXAMT;
 				meleeAttacker=NULL;
-				if(guys[i]->GetShot(dx,dy,DamageAmt(dmg,team),curMap,&curWorld))
+				if(guys[i].GetShot(dx,dy,DamageAmt(dmg,team),curMap,&curWorld))
 				{
 					if(team==EVIL)
-						guys[i]->GetFrozen(stun);
+						guys[i].GetFrozen(stun);
 					else
-						guys[i]->GetStunned(stun);
+						guys[i].GetStunned(stun);
 				}
 			}
 		}
@@ -4468,15 +4453,15 @@ int BulletFindDrainTarget(byte team,byte myFace,int x,int y,int notme,Map *map,w
 	target=NULL;
 	bestScore=999999999;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type && guys[i]->hp && (guys[i]->team&team)==0 && guys[i]->ID!=(notme-1) &&
-			!(MonsterFlags(guys[i]->type)&(MF_NOHIT|MF_INVINCIBLE)) && map->CheckLOS(goodguy->mapx,goodguy->mapy,20,guys[i]->mapx,guys[i]->mapy))
+		if(guys[i].type && guys[i].hp && (guys[i].team&team)==0 && guys[i].ID!=(notme-1) &&
+			!(MonsterFlags(guys[i].type)&(MF_NOHIT|MF_INVINCIBLE)) && map->CheckLOS(goodguy->mapx,goodguy->mapy,20,guys[i].mapx,guys[i].mapy))
 		{
-			ang=AngleDiff(myFace,AngleFrom(x,y,guys[i]->x,guys[i]->y));
-			range=Distance(x,y,guys[i]->x,guys[i]->y);
+			ang=AngleDiff(myFace,AngleFrom(x,y,guys[i].x,guys[i].y));
+			range=Distance(x,y,guys[i].x,guys[i].y);
 			score=(range/FIXAMT)*(ang*2);
-			if(range<320*FIXAMT && score<bestScore && NotBeingDrained(guys[i]->ID))
+			if(range<320*FIXAMT && score<bestScore && NotBeingDrained(guys[i].ID))
 			{
-				target=guys[i];
+				target=&guys[i];
 				bestScore=score;
 			}
 		}
@@ -4498,15 +4483,15 @@ int BulletFindTarget(byte team,byte myFace,int x,int y,int notme,Map *map,world_
 	target=NULL;
 	bestScore=999999999;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type && guys[i]->hp && (guys[i]->team&team)==0 && guys[i]->ID!=(notme-1) &&
-			!(MonsterFlags(guys[i]->type)&(MF_NOHIT|MF_INVINCIBLE)))
+		if(guys[i].type && guys[i].hp && (guys[i].team&team)==0 && guys[i].ID!=(notme-1) &&
+			!(MonsterFlags(guys[i].type)&(MF_NOHIT|MF_INVINCIBLE)))
 		{
-			ang=AngleDiff(myFace,AngleFrom(x,y,guys[i]->x,guys[i]->y));
-			range=Distance(x,y,guys[i]->x,guys[i]->y);
+			ang=AngleDiff(myFace,AngleFrom(x,y,guys[i].x,guys[i].y));
+			range=Distance(x,y,guys[i].x,guys[i].y);
 			score=(range/FIXAMT)*(ang*2);
 			if(range<320*FIXAMT && score<bestScore)
 			{
-				target=guys[i];
+				target=&guys[i];
 				bestScore=score;
 			}
 		}
@@ -4527,14 +4512,14 @@ int BulletFindTargetClosest(byte team,int x,int y,int notme,int maxRange,Map *ma
 	target=NULL;
 	bestScore=999999999;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type && guys[i]->hp && (guys[i]->team&team)==0 && guys[i]->ID!=(notme-1) &&
-			!(MonsterFlags(guys[i]->type)&(MF_NOHIT|MF_INVINCIBLE)))
+		if(guys[i].type && guys[i].hp && (guys[i].team&team)==0 && guys[i].ID!=(notme-1) &&
+			!(MonsterFlags(guys[i].type)&(MF_NOHIT|MF_INVINCIBLE)))
 		{
-			range=Distance(x,y,guys[i]->x,guys[i]->y);
+			range=Distance(x,y,guys[i].x,guys[i].y);
 			score=range;
 			if(range<maxRange && score<bestScore)
 			{
-				target=guys[i];
+				target=&guys[i];
 				bestScore=score;
 			}
 		}
@@ -4577,7 +4562,7 @@ word GuyCount(byte type)
 
 	w=0;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type==type && guys[i]->hp)
+		if(guys[i].type==type && guys[i].hp)
 			w++;
 
 	return w;
@@ -4591,16 +4576,16 @@ void KillWeakest(byte type)
 	id=-1;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type==type && guys[i]->hp && (id==-1 || guys[id]->hp>guys[i]->hp))
+		if(guys[i].type==type && guys[i].hp && (id==-1 || guys[id].hp>guys[i].hp))
 		{
 			id=i;
 		}
 
 	if(id!=-1)
 	{
-		guys[id]->hp=1;
+		guys[id].hp=1;
 		meleeAttacker=NULL;
-		guys[id]->GetShotReal(0,0,9999,curMap,&curWorld);
+		guys[id].GetShotReal(0,0,9999,curMap,&curWorld);
 	}
 }
 
@@ -4609,13 +4594,13 @@ void GuruVanish(void)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type==MONS_VILLAGER && guys[i]->tag==12 && curMap->map[guys[i]->mapx+(guys[i]->mapy+1)*curMap->width].tag==player.var[VAR_GURUTALENT])
+		if(guys[i].type==MONS_VILLAGER && guys[i].tag==12 && curMap->map[guys[i].mapx+(guys[i].mapy+1)*curMap->width].tag==player.var[VAR_GURUTALENT])
 		{
-			guys[i]->mind=2;	// take off!
-			guys[i]->z=FIXAMT;
-			guys[i]->dz=0;
-			guys[i]->mind1=0;
-			guys[i]->facing=76;
+			guys[i].mind=2;	// take off!
+			guys[i].z=FIXAMT;
+			guys[i].dz=0;
+			guys[i].mind1=0;
+			guys[i].facing=76;
 			return;
 		}
 }
@@ -4625,11 +4610,11 @@ void ToastyBoom(void)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type==MONS_TOASTY)
+		if(guys[i].type==MONS_TOASTY)
 		{
-			MakeSound(SND_BOOM,guys[i]->x,guys[i]->y,SND_CUTOFF|SND_RANDOM,500);
-			FireBullet(goodguy->ID,guys[i]->x,guys[i]->y,0,0,BLT_SMALLBOOM,(word)(SpecificSkillVal(1,SKILL_TOASTIES)*SpellDamageBoost(SC_FIRE)/100.0f));
-			guys[i]->type=MONS_NONE;
+			MakeSound(SND_BOOM,guys[i].x,guys[i].y,SND_CUTOFF|SND_RANDOM,500);
+			FireBullet(goodguy->ID,guys[i].x,guys[i].y,0,0,BLT_SMALLBOOM,(word)(SpecificSkillVal(1,SKILL_TOASTIES)*SpellDamageBoost(SC_FIRE)/100.0f));
+			guys[i].type=MONS_NONE;
 			return;
 		}
 }
@@ -4639,8 +4624,8 @@ void FreezeAllEnemies(void)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type && guys[i]->hp && guys[i]->team==2 && guys[i]->frozen<30 && guys[i]->active)
-			guys[i]->GetFrozen(30);
+		if(guys[i].type && guys[i].hp && guys[i].team==2 && guys[i].frozen<30 && guys[i].active)
+			guys[i].GetFrozen(30);
 }
 
 void HealAllGoodguys(byte amt)
@@ -4648,10 +4633,10 @@ void HealAllGoodguys(byte amt)
 	int i;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type && guys[i]->hp && guys[i]->team==1)
+		if(guys[i].type && guys[i].hp && guys[i].team==1)
 		{
-			if(guys[i]->type!=player.monsType)
-				HealGuy(guys[i],amt);
+			if(guys[i].type!=player.monsType)
+				HealGuy(&guys[i],amt);
 			else
 				HealGoodguy(amt);
 		}
@@ -4787,19 +4772,19 @@ void TornadoGuys(byte team,int x,int y,int radius,Map *map,world_t *world)
 	mapy=y/(TILE_HEIGHT*FIXAMT);
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type && guys[i]->hp && (guys[i]->team&team)==0 &&
-			!(MonsterFlags(guys[i]->type)&(MF_NOMOVE|MF_NOHIT)) && map->CheckLOS(mapx,mapy,30,guys[i]->mapx,guys[i]->mapy))
+		if(guys[i].type && guys[i].hp && (guys[i].team&team)==0 &&
+			!(MonsterFlags(guys[i].type)&(MF_NOMOVE|MF_NOHIT)) && map->CheckLOS(mapx,mapy,30,guys[i].mapx,guys[i].mapy))
 		{
-			range=Distance(x,y,guys[i]->x,guys[i]->y);
+			range=Distance(x,y,guys[i].x,guys[i].y);
 			if(range<radius)
 			{
-				ang=AngleFrom(guys[i]->x,guys[i]->y,x,y);
+				ang=AngleFrom(guys[i].x,guys[i].y,x,y);
 
 				// bosses and player are pulled half as much
-				guys[i]->kbdx+=Cosine(ang)*5/(1+((monsType[guys[i]->type].location&ML_BOSS)!=0)+(guys[i]->type==player.monsType));
-				guys[i]->kbdy+=Sine(ang)*5/(1+((monsType[guys[i]->type].location&ML_BOSS)!=0)+(guys[i]->type==player.monsType));
-				Clamp(&guys[i]->kbdx,FIXAMT*80);
-				Clamp(&guys[i]->kbdy,FIXAMT*80);
+				guys[i].kbdx+=Cosine(ang)*5/(1+((monsType[guys[i].type].location&ML_BOSS)!=0)+(guys[i].type==player.monsType));
+				guys[i].kbdy+=Sine(ang)*5/(1+((monsType[guys[i].type].location&ML_BOSS)!=0)+(guys[i].type==player.monsType));
+				Clamp(&guys[i].kbdx,FIXAMT*80);
+				Clamp(&guys[i].kbdy,FIXAMT*80);
 			}
 		}
 }
@@ -4808,11 +4793,11 @@ void ExplodePlagueRats(void)
 {
 	int i;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type==MONS_MOUSE4 && guys[i]->hp && (guys[i]->team==GOOD))
+		if(guys[i].type==MONS_MOUSE4 && guys[i].hp && (guys[i].team==GOOD))
 		{
-			guys[i]->hp=1;
-			guys[i]->reload=0;
-			guys[i]->GetShotReal(0,0,9999,curMap,&curWorld);
+			guys[i].hp=1;
+			guys[i].reload=0;
+			guys[i].GetShotReal(0,0,9999,curMap,&curWorld);
 		}
 }
 
@@ -4824,17 +4809,17 @@ void RepairClockbot(word amt)
 		return;
 
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type==MONS_YOURBOT)
+		if(guys[i].type==MONS_YOURBOT)
 		{
-			if(guys[i]->hp<MonsterHP(MONS_YOURBOT,GOOD))
+			if(guys[i].hp<MonsterHP(MONS_YOURBOT,GOOD))
 			{
-				x=guys[i]->hp+amt;
+				x=guys[i].hp+amt;
 				if(x>MonsterHP(MONS_YOURBOT,GOOD))
 					x=MonsterHP(MONS_YOURBOT,GOOD);
-				NumberParticle(x-guys[i]->hp,guys[i]->x,guys[i]->y+1,1);
-				guys[i]->hp=x;
-				player.var[VAR_CLOCKLIFE]=guys[i]->hp&0xFF;
-				player.var[VAR_CLOCKLIFE2]=(guys[i]->hp>>8);
+				NumberParticle(x-guys[i].hp,guys[i].x,guys[i].y+1,1);
+				guys[i].hp=x;
+				player.var[VAR_CLOCKLIFE]=guys[i].hp&0xFF;
+				player.var[VAR_CLOCKLIFE2]=(guys[i].hp>>8);
 				if(amt==9999)
 				{
 					MakeNormalSound(SND_PUPPETHAT);
@@ -4854,110 +4839,110 @@ void EvilEye(byte mx,byte my,byte facing)
 	best=-1;
 	for(i=0;i<maxGuys;i++)
 	{
-		if(guys[i]->hp && guys[i]->type && guys[i]->team==EVIL)
+		if(guys[i].hp && guys[i].type && guys[i].team==EVIL)
 		{
 			switch(facing)
 			{
 				case 0:
-					if(guys[i]->mapy==my && guys[i]->mapx>mx && guys[i]->mapx-mx<=10)	// in line of sight!
+					if(guys[i].mapy==my && guys[i].mapx>mx && guys[i].mapx-mx<=10)	// in line of sight!
 					{
-						if(best==-1 || (dist>guys[i]->mapx-mx))
+						if(best==-1 || (dist>guys[i].mapx-mx))
 						{
-							if(curMap->CheckLOS(mx,my,10,guys[i]->mapx,guys[i]->mapy))
+							if(curMap->CheckLOS(mx,my,10,guys[i].mapx,guys[i].mapy))
 							{
 								best=i;
-								dist=guys[i]->mapx-mx;
+								dist=guys[i].mapx-mx;
 							}
 						}
 					}
 					break;
 				case 1:
-					if(guys[i]->mapx>mx && guys[i]->mapy>my && (guys[i]->mapx-mx)==(guys[i]->mapy-my) && (guys[i]->mapx-mx)<=10)	// in LOS
+					if(guys[i].mapx>mx && guys[i].mapy>my && (guys[i].mapx-mx)==(guys[i].mapy-my) && (guys[i].mapx-mx)<=10)	// in LOS
 					{
-						if(best==-1 || (dist>guys[i]->mapx-mx))
+						if(best==-1 || (dist>guys[i].mapx-mx))
 						{
-							if(curMap->CheckLOS(mx,my,10,guys[i]->mapx,guys[i]->mapy))
+							if(curMap->CheckLOS(mx,my,10,guys[i].mapx,guys[i].mapy))
 							{
 								best=i;
-								dist=guys[i]->mapx-mx;
+								dist=guys[i].mapx-mx;
 							}
 						}
 					}
 					break;
 				case 2:
-					if(guys[i]->mapx==mx && guys[i]->mapy>my && guys[i]->mapy-my<=10)	// in line of sight!
+					if(guys[i].mapx==mx && guys[i].mapy>my && guys[i].mapy-my<=10)	// in line of sight!
 					{
-						if(best==-1 || (dist>guys[i]->mapy-my))
+						if(best==-1 || (dist>guys[i].mapy-my))
 						{
-							if(curMap->CheckLOS(mx,my,10,guys[i]->mapx,guys[i]->mapy))
+							if(curMap->CheckLOS(mx,my,10,guys[i].mapx,guys[i].mapy))
 							{
 								best=i;
-								dist=guys[i]->mapy-my;
+								dist=guys[i].mapy-my;
 							}
 						}
 					}
 					break;
 				case 3:
-					if(guys[i]->mapx<mx && guys[i]->mapy>my && (mx-guys[i]->mapx)==(guys[i]->mapy-my) && (mx-guys[i]->mapx)<=10)	// in LOS
+					if(guys[i].mapx<mx && guys[i].mapy>my && (mx-guys[i].mapx)==(guys[i].mapy-my) && (mx-guys[i].mapx)<=10)	// in LOS
 					{
-						if(best==-1 || (dist>mx-guys[i]->mapx))
+						if(best==-1 || (dist>mx-guys[i].mapx))
 						{
-							if(curMap->CheckLOS(mx,my,10,guys[i]->mapx,guys[i]->mapy))
+							if(curMap->CheckLOS(mx,my,10,guys[i].mapx,guys[i].mapy))
 							{
 								best=i;
-								dist=mx-guys[i]->mapx;
+								dist=mx-guys[i].mapx;
 							}
 						}
 					}
 					break;
 				case 4:
-					if(guys[i]->mapy==my && guys[i]->mapx<mx && mx-guys[i]->mapx<=10)	// in line of sight!
+					if(guys[i].mapy==my && guys[i].mapx<mx && mx-guys[i].mapx<=10)	// in line of sight!
 					{
-						if(best==-1 || (dist>mx-guys[i]->mapx))
+						if(best==-1 || (dist>mx-guys[i].mapx))
 						{
-							if(curMap->CheckLOS(mx,my,10,guys[i]->mapx,guys[i]->mapy))
+							if(curMap->CheckLOS(mx,my,10,guys[i].mapx,guys[i].mapy))
 							{
 								best=i;
-								dist=mx-guys[i]->mapx;
+								dist=mx-guys[i].mapx;
 							}
 						}
 					}
 					break;
 				case 5:
-					if(guys[i]->mapx<mx && guys[i]->mapy<my && (mx-guys[i]->mapx)==(my-guys[i]->mapy) && (mx-guys[i]->mapx)<=10)	// in LOS
+					if(guys[i].mapx<mx && guys[i].mapy<my && (mx-guys[i].mapx)==(my-guys[i].mapy) && (mx-guys[i].mapx)<=10)	// in LOS
 					{
-						if(best==-1 || (dist>mx-guys[i]->mapx))
+						if(best==-1 || (dist>mx-guys[i].mapx))
 						{
-							if(curMap->CheckLOS(mx,my,10,guys[i]->mapx,guys[i]->mapy))
+							if(curMap->CheckLOS(mx,my,10,guys[i].mapx,guys[i].mapy))
 							{
 								best=i;
-								dist=mx-guys[i]->mapx;
+								dist=mx-guys[i].mapx;
 							}
 						}
 					}
 					break;
 				case 6:
-					if(guys[i]->mapx==mx && guys[i]->mapy<my && my-guys[i]->mapy<=10)	// in line of sight!
+					if(guys[i].mapx==mx && guys[i].mapy<my && my-guys[i].mapy<=10)	// in line of sight!
 					{
-						if(best==-1 || (dist>my-guys[i]->mapy))
+						if(best==-1 || (dist>my-guys[i].mapy))
 						{
-							if(curMap->CheckLOS(mx,my,10,guys[i]->mapx,guys[i]->mapy))
+							if(curMap->CheckLOS(mx,my,10,guys[i].mapx,guys[i].mapy))
 							{
 								best=i;
-								dist=my-guys[i]->mapy;
+								dist=my-guys[i].mapy;
 							}
 						}
 					}
 					break;
 				case 7:
-					if(guys[i]->mapx>mx && guys[i]->mapy<my && (guys[i]->mapx-mx)==(my-guys[i]->mapy) && (guys[i]->mapx-mx)<=10)	// in LOS
+					if(guys[i].mapx>mx && guys[i].mapy<my && (guys[i].mapx-mx)==(my-guys[i].mapy) && (guys[i].mapx-mx)<=10)	// in LOS
 					{
-						if(best==-1 || (dist>guys[i]->mapx-mx))
+						if(best==-1 || (dist>guys[i].mapx-mx))
 						{
-							if(curMap->CheckLOS(mx,my,10,guys[i]->mapx,guys[i]->mapy))
+							if(curMap->CheckLOS(mx,my,10,guys[i].mapx,guys[i].mapy))
 							{
 								best=i;
-								dist=guys[i]->mapx-mx;
+								dist=guys[i].mapx-mx;
 							}
 						}
 					}
@@ -4967,8 +4952,8 @@ void EvilEye(byte mx,byte my,byte facing)
 	}
 	if(best!=-1)	// found someone to glare at
 	{
-		MakeSound(SND_IGNITE,guys[best]->x,guys[best]->y,SND_CUTOFF|SND_RANDOM,100);
-		FireBullet(goodguy->ID,guys[best]->x-FIXAMT*24+(rand()%(FIXAMT*48+1)),guys[best]->y-FIXAMT*24+(rand()%(FIXAMT*48+1)),0,0,BLT_FLAMEB,CurseDmg(1,GOOD));
+		MakeSound(SND_IGNITE,guys[best].x,guys[best].y,SND_CUTOFF|SND_RANDOM,100);
+		FireBullet(goodguy->ID,guys[best].x-FIXAMT*24+(rand()%(FIXAMT*48+1)),guys[best].y-FIXAMT*24+(rand()%(FIXAMT*48+1)),0,0,BLT_FLAMEB,CurseDmg(1,GOOD));
 	}
 }
 
@@ -5011,9 +4996,9 @@ void RepairPuppets(void)
 		else
 		{
 			for(i=0;i<maxGuys;i++)
-				if(guys[i]->type==MONS_PROTOTYPE && guys[i]->tag==j)
+				if(guys[i].type==MONS_PROTOTYPE && guys[i].tag==j)
 				{
-					guys[i]->hp=PUPPETPAL_HEALTH;
+					guys[i].hp=PUPPETPAL_HEALTH;
 					player.var[VAR_PUPPETLIFE+j]=PUPPETPAL_HEALTH;
 				}
 		}
@@ -5042,7 +5027,7 @@ static word guyVal;
 word GuyList_First(void)
 {
 	guyVal=0;
-	while(guys[guyVal]->type==MONS_NONE && guyVal<maxGuys)
+	while(guys[guyVal].type==MONS_NONE && guyVal<maxGuys)
 		guyVal++;
 
 	if(guyVal>=maxGuys)
@@ -5054,7 +5039,7 @@ word GuyList_First(void)
 word GuyList_Next(void)
 {
 	guyVal++;
-	while(guyVal<maxGuys && guys[guyVal]->type==MONS_NONE)
+	while(guyVal<maxGuys && guys[guyVal].type==MONS_NONE)
 		guyVal++;
 
 	if(guyVal>=maxGuys)

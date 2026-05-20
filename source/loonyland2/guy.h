@@ -15,7 +15,7 @@
 #define EVIL	(2)
 
 #pragma pack(push, 4)
-class Guy
+class Guy final
 {
 	public:
 		Guy(void);
