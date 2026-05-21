@@ -11,6 +11,7 @@
 #include "leveldef.h"
 #include "madcap.h"
 #include "config.h"
+#include "math_extras.h"
 
 #define NUM_STARS 400
 
@@ -832,29 +833,24 @@ void Map::Clone(int sx,int sy,int blkwidth,int blkheight,int dx,int dy)
 
 void Map::Render(world_t *world,int camX,int camY,byte flags)
 {
-	int i,j;
-
-	int tileX,tileY;
-	int ofsX,ofsY;
-	int scrX,scrY;
 	mapTile_t *m;
 	char lite;
 	char lites[9];
 	byte shdw;
 
-	camX-=320;//+TILE_WIDTH*6;
-	camY-=240;//+TILE_HEIGHT*6;
+	int scrWidth = GetDisplayMGL()->GetWidth(), scrHeight = GetDisplayMGL()->GetHeight();
+	camX -= scrWidth/2;
+	camY -= scrHeight/2;
 
-	tileX=(camX/TILE_WIDTH)-1-7;
-	tileY=(camY/TILE_HEIGHT)-1-6;
-	ofsX=camX%TILE_WIDTH;
-	ofsY=camY%TILE_HEIGHT;
+	auto [minTileX, ofsX] = floor_div(camX, TILE_WIDTH);
+	auto [minTileY, ofsY] = floor_div(camY, TILE_HEIGHT);
 
-	scrX=-ofsX-TILE_WIDTH*(8);
-	for(i=tileX;i<tileX+(SCRWID/TILE_WIDTH+7+8);i++)
+	int scrX = -ofsX;
+	for (int i = minTileX; i <= (camX + SCRWID) / TILE_WIDTH; ++i)
 	{
-		scrY=-ofsY-TILE_HEIGHT*(7);
-		for(j=tileY;j<tileY+(SCRHEI/TILE_HEIGHT+6+8);j++)
+		int scrY = -ofsY;
+		// +1 for roofs
+		for (int j = minTileY; j <= (camY + scrHeight) / TILE_HEIGHT + 1; ++j)
 		{
 			if(i>=0 && i<width && j>=0 && j<height)
 			{
@@ -931,9 +927,6 @@ void Map::Render(world_t *world,int camX,int camY,byte flags)
 				{
 					lites[0]=lites[1]=lites[2]=lites[3]=lites[4]=lites[5]=lites[6]=lites[7]=lites[8]=0;
 				}
-				if(flags&MAP_SHOWITEMS)
-					RenderItem(scrX+camX+(TILE_WIDTH/2),scrY+camY+(TILE_HEIGHT/2),0,
-						m->item,m->itemInfo,lite);
 
 				if(m->wall && (flags&MAP_SHOWWALLS))	// there is a wall on this tile
 				{
@@ -1039,6 +1032,34 @@ void Map::Render(world_t *world,int camX,int camY,byte flags)
 			scrY+=TILE_HEIGHT;
 		}
 		scrX+=TILE_WIDTH;
+	}
+
+	if (flags & MAP_SHOWITEMS)
+	{
+		ItemRenderExtents extents = GetItemRenderExtents();
+		int scrX = -ofsX - extents.left*TILE_WIDTH;
+		for (int i = minTileX - extents.left; i <= (camX + SCRWID) / TILE_WIDTH + extents.right; i++)
+		{
+			int scrY = -ofsY - extents.up*TILE_HEIGHT;
+			for (int j = minTileY - extents.up; j <= (camY + SCRHEI) / TILE_HEIGHT + extents.down; j++)
+			{
+				if(i>=0 && i<width && j>=0 && j<height)
+				{
+					m=&map[i+j*width];
+
+					RenderItem(
+						scrX+camX+(TILE_WIDTH/2),
+						scrY+camY+(TILE_HEIGHT/2),
+						0,
+						m->item,
+						m->itemInfo,
+						(flags & MAP_SHOWLIGHTS) ? m->templight : 0
+					);
+				}
+				scrY+=TILE_HEIGHT;
+			}
+			scrX+=TILE_WIDTH;
+		}
 	}
 }
 

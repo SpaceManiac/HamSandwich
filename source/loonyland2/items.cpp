@@ -3,8 +3,10 @@
 #include "editor.h"
 #include "gallery.h"
 #include "options.h"
+#include "math_extras.h"
+#include "log.h"
 
-item_t itemInfo[MAX_ITMS]={
+item_t itemInfo[]={
 	{"None",0,0,0,0,0},
 	{"Pine1",1,0,0,0,IF_SHADOW|IF_OBSTACLE|IF_TALL},
 	{"Pine2",1,0,1,1,IF_SHADOW|IF_OBSTACLE|IF_TALL},
@@ -233,15 +235,66 @@ item_t itemInfo[MAX_ITMS]={
 	{"Gallery Image",1,0,32,32,IF_SHADOW|IF_GET},
 	{"Artifact Bit",1,128,244,251,IF_GLOW|IF_GET},
 };
+static_assert(std::size(itemInfo) == MAX_ITMS);
 // 268=artaxe, 269=artamulet, 270=artparka
 
-sprite_set_t *itmSpr[2];
-static	int itemAnim;
+static sprite_set_t *itmSpr[2];
+static int itemAnim;
+static ItemRenderExtents extents;
 
 void InitItems(void)
 {
 	itmSpr[1]=new sprite_set_t("graphics/items.jsp");
 	itemAnim=0;
+
+	// Calculate the union bounding box of item sprites so we know how far away
+	// to search for items to draw, with no pop-in and minimal overdraw.
+	// Item rendering is a little complex so just assume every sprite is
+	// used and has a shadow.
+	SDL_Rect everything = {};
+	for (int j = 1; j < 2; ++j)
+	{
+		const sprite_set_t *set = itmSpr[j];
+		for (int i = 0; i < set->GetCount(); ++i)
+		{
+			auto spr = set->GetSprite(i);
+			SDL_Rect rect;
+
+			// Use precise sprite boundaries.
+			rect.x = 0 - spr->ofsx;
+			rect.y = 0 - spr->ofsy;// - std::clamp(z, -DISPLAY_YBORDER, DISPLAY_YBORDER);
+			rect.w = spr->width;
+			rect.h = spr->height;
+
+			SDL_UnionRect(&everything, &rect, &everything);
+
+			// Use precise shadow sprite boundaries.
+			rect.x = 0 - spr->ofsx - spr->height/2;
+			rect.y = 0 - spr->ofsy/2;// - std::clamp(z, -DISPLAY_YBORDER, DISPLAY_YBORDER);
+			rect.w = spr->height/2 + spr->width;
+			rect.h = spr->height/2;
+
+			SDL_UnionRect(&everything, &rect, &everything);
+		}
+	}
+
+	// Bounds are reversed here, because the further left from an item's origin
+	// it extends, the further right off the edge of the screen we need to seek
+	// items to draw. The minimums are for tile/wall rendering.
+	extents.left = floor_div(everything.x + everything.w + TILE_WIDTH/2, TILE_WIDTH).quot;
+	extents.right = -floor_div(everything.x + TILE_WIDTH/2, TILE_WIDTH).quot;
+	extents.up = floor_div(everything.y + everything.h + TILE_HEIGHT/2, TILE_HEIGHT).quot;
+	extents.down = -floor_div(everything.y + TILE_HEIGHT/2, TILE_HEIGHT).quot;
+
+#ifndef NDEBUG
+	LogDebug("Items bounding rect: x=%d y=%d w=%d h=%d", everything.x, everything.y, everything.w, everything.h);
+	LogDebug("Tile spread: x: %+d to %+d, y: %+d to %+d, inclusive", -extents.left, extents.right, -extents.up, extents.down);
+#endif
+}
+
+ItemRenderExtents GetItemRenderExtents()
+{
+	return extents;
 }
 
 void ExitItems(void)
