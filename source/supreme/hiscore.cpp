@@ -10,10 +10,6 @@
 #include "steam.h"
 #include "string_extras.h"
 
-#if __linux__ || __EMSCRIPTEN__
-#include <unistd.h>
-#endif
-
 // ---------------- Encrypting scores into strings!
 
 static const char ctab[]=
@@ -263,6 +259,8 @@ void CryptoTest(void)
 	SDL_RWprintf(f.get(),"name: %s\nchecksum: %u\n\n",test.name,test.scoreChecksum);
 	SDL_RWprintf(f.get(),"memcmp: %d\n",memcmp(&test,&test2,sizeof(score_t)));
 	ExitCrypto();
+	f.reset();
+	AppdataSync();
 }
 
 // --------------- CHECKSUMMING FUNCTIONS

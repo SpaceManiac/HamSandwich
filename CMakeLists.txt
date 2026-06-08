@@ -1,6 +1,6 @@
 # HamSandwich root CMake project file.
-# Minimum version is based on what is available in VS 2019.
-cmake_minimum_required(VERSION 3.19.0)
+# Minimum version is based on what is available in SteamRT 3 Sniper.
+cmake_minimum_required(VERSION 3.25.1)
 project("HamSandwich")
 
 cmake_policy(SET CMP0116 NEW)  # https://cmake.org/cmake/help/latest/policy/CMP0116.html
@@ -9,7 +9,7 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
 endif()
 
 # Global settings pertaining to installation.
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_INSTALL_MESSAGE LAZY)
@@ -60,7 +60,7 @@ else()
 endif()
 
 # Enable sanitizers in debug mode.
-if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND NOT EMSCRIPTEN AND NOT MSVC)
+if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND LINUX)
 	add_compile_options(-fsanitize=undefined)
 	add_link_options(-fsanitize=undefined)
 

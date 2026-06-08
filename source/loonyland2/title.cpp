@@ -12,10 +12,6 @@
 #include "appdata.h"
 #include "ioext.h"
 
-#if __linux__ || __EMSCRIPTEN__
-#include <unistd.h>
-#endif
-
 #define MAX_CHARS	(32)
 
 #ifdef DIRECTORS

@@ -1,7 +1,8 @@
 ## Sources
 Prefix | Strategy | Remote | Revision
 ------ | -------- | ------ | --------
-external/curl | git-subtree | https://github.com/curl/curl | curl-8_8_0
+external/curl | git-subtree | https://github.com/curl/curl | curl-8_17_0
+external/emsdk | git-subtree | https://github.com/emscripten-core/emsdk | 6.0.0
 external/imgui | git-subtree | https://github.com/ocornut/imgui | v1.87
 external/jtjson | manual | https://github.com/jart/json.cpp | 93d4d76181 (modified)
 external/lzma1900 | manual | https://7-zip.org/sdk.html | 19.00
@@ -12,4 +13,4 @@ external/SDL2_mixer | git-subtree | https://github.com/libsdl-org/SDL_mixer | re
 external/steamworks_sdk | manual | https://partner.steamgames.com/downloads/list | 1.57
 external/strnatcmp | manual | https://github.com/sourcefrog/natsort | f8a6b0cda6
 external/tinyfiledialogs | manual | https://sourceforge.net/projects/tinyfiledialogs/ | 1a5ded5653
-external/zlib | git-subtree | https://github.com/madler/zlib | v1.3.1
+external/zlib | git-subtree | https://github.com/madler/zlib | v1.3.2

@@ -1,7 +1,7 @@
 #define __STDC_FORMAT_MACROS
 #include "steam.h"
 #include <memory>
-#include "openurl.h"
+#include <SDL_misc.h>
 
 void SteamManager::OpenURLOverlay(const char *url)
 {
@@ -308,7 +308,7 @@ public:
 	void UploadHighScore(const highScore_t* score, uint8_t subMode) override
 	{
 		char buffer[64];
-		span<char> dest = buffer;
+		std::span<char> dest = buffer;
 		dest = ham_sprintf(dest, "highscore/%d", score->mode);
 		if (subMode != 255)
 		{

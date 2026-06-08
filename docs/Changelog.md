@@ -50,7 +50,9 @@ based on HamSandwich.
 
 ### HamSandwich (since last release)
 
-Nothing!
+* Fix crash when changing too many tiles or items with the "change touching" mode.
+* Fix some bugs with worlds using more than 800 tiles.
+* Fix crash when opening a file dialog with no results.
 
 ### v9.6 (2025-08-02) - [Steam](https://store.steampowered.com/news/app/2547330/view/525350155171399000)
 
@@ -291,6 +293,35 @@ Editor features:
 ### HamSandwich (since last release)
 
 Nothing!
+
+### v4.4 (2026-06-07)
+
+* Fix spellbooks being invisible in the HUD due to a bug introduced in Kid Mystic 4.3.
+* 1999 Mode
+  * Fix Mama Spider's no-coin-drop status instead applying to Spitters.
+  * Reduce money cheat amount from its modern $50,000 to the 1999-accurate $500.
+  * Disable even more interface indicators when out of mana.
+
+### v4.3 (2026-05-30)
+
+* Fix Options menu navigation controls being too sensitive on some configurations.
+* Fix crash on Liquify going off the map.
+* 1999 Mode
+  * Fix inaccurate XP requirement scaling.
+  * Fix inaccurate shop prices for Steel Hat, Mystical Staff, and Air Lancelots.
+  * Fix Vault spellbook trick not working.
+  * Swap Hyper Inferno and Seeker Swarm spellbooks back to their 1999 positions.
+  * Potions can now be picked up even when your health/mana is full.
+  * Disable interface indicators when out of mana and when a spellbook is tier 2.
+  * Fix Mama Spider and Mush The Shroom to not drop cash due to being considered bosses.
+  * Allow healing spells to be cast at full health.
+* Classic Mode
+  * Whackazoid: Remove skill shard from Whackazoid.
+* Modern Mode
+  * Fix max life being set wrong when buying Heart Pendant and Soul Pendant.
+  * Fix incorrect behavior of Lyfus Uppus rank 3, Magikus Uppus rank 3, and Zerko Killus below rank 3.
+* Challenge Mode
+  * Fix Classic Challenge showing icons for Modern-only collectibles.
 
 ### v4.2 (2025-05-25)
 
