@@ -7,6 +7,8 @@
 #include <stack>
 
 #undef main
+#undef SDL_MAIN_HANDLED
+#include <SDL/SDL_main.h>
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -73,7 +75,7 @@ struct executor {
 					}
 				}
 				if (!asleep) {
-					printf("a task yielded without going to sleep\n");
+					//printf("a task yielded without going to sleep\n");
 					awake.push(current);
 				}
 			}

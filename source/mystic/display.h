@@ -24,33 +24,29 @@
 #define DISPLAY_GLOW		64
 #define DISPLAY_TRANSTILE	128
 
-typedef struct displayObj_t
+struct DisplayObj
 {
-	int x,y,z;
 	sprite_t *spr;
+	int x,y,z;
+	byte flags;
 	word hue;
 	char bright;
-	byte flags;
-	int prev,next;
 	char light[9];
-} displayObj_t;
+};
+bool operator<(const DisplayObj& lhs, const DisplayObj &rhs);
 
 class DisplayList
 {
 	public:
-		DisplayList(void);
-		~DisplayList(void);
+		DisplayList();
 
 		bool DrawSprite(int x,int y,int z,word hue,char bright,sprite_t *spr,byte flags);
-		void ClearList(void);
-		void Render(void);
+		void ClearList();
+		void Render();
+
 	private:
-
-		void HookIn(int me);
-		int GetOpenSlot(void);
-
-		displayObj_t dispObj[MAX_DISPLAY_OBJS];
-		int head,nextfree;
+		int nextfree;
+		DisplayObj dispObj[MAX_DISPLAY_OBJS];
 };
 
 bool InitDisplay(MGLDraw *mainmgl);

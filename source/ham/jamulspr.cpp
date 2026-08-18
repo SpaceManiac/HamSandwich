@@ -97,21 +97,21 @@ sprite_t::sprite_t(const byte *info) noexcept
 }
 
 // REGULAR MEMBER FUNCTIONS
-bool sprite_t::LoadData(SDL_RWops *f)
+bool sprite_t::LoadData(SDL_IOStream *f)
 {
-	if(SDL_RWread(f,data.data(),1,data.size())!=data.size())
+	if(SDL_ReadIO(f,data.data(),data.size())!=data.size())
 	{
 		return false;
 	}
 	return true;
 }
 
-bool sprite_t::SaveData(SDL_RWops *f) const
+bool sprite_t::SaveData(SDL_IOStream *f) const
 {
 	if(data.empty())
 		return true;
 
-	if(SDL_RWwrite(f,data.data(),1,data.size())!=data.size())
+	if(SDL_WriteIO(f,data.data(),data.size())!=data.size())
 	{
 		return false;
 	}
@@ -138,7 +138,6 @@ void sprite_t::GetCoords(int x,int y,int *rx,int *ry,int *rx2,int *ry2) const
 
 void sprite_t::Draw(int x, int y, MGLDraw *mgl) const
 {
-	return Draw(x, y, mgl, Recolor());
 	const byte *src;
 	byte *dst, b, skip;
 	int pitch;
@@ -246,7 +245,6 @@ void sprite_t::Draw(int x, int y, MGLDraw *mgl) const
 
 void sprite_t::DrawBright(int x, int y, MGLDraw *mgl, char bright) const
 {
-	return Draw(x, y, mgl, Recolor::Bright(bright));
 	const byte *src;
 	byte *dst, b, skip;
 	int pitch;
@@ -366,7 +364,6 @@ void sprite_t::DrawBright(int x, int y, MGLDraw *mgl, char bright) const
 
 void sprite_t::DrawColored(int x, int y, MGLDraw *mgl, byte color, char bright) const
 {
-	return Draw(x, y, mgl, Recolor::Colored(color, bright));
 	const byte *src;
 	byte *dst, b, skip;
 	int pitch;
@@ -477,7 +474,6 @@ void sprite_t::DrawColored(int x, int y, MGLDraw *mgl, byte color, char bright) 
 
 void sprite_t::DrawOffColor(int x, int y, MGLDraw *mgl, byte fromColor, byte toColor, char bright) const
 {
-	return Draw(x, y, mgl, Recolor::OffColor(fromColor, toColor, bright));
 	const byte *src;
 	byte *dst, b, skip;
 	int pitch;
@@ -595,7 +591,6 @@ void sprite_t::DrawOffColor(int x, int y, MGLDraw *mgl, byte fromColor, byte toC
 // Default in Spooky Castle, Lunatic, Supreme, Eddie, Mystic, Sleepless.
 void sprite_t::DrawGhost(int x, int y, MGLDraw *mgl, char bright) const
 {
-	return Draw(x, y, mgl, Recolor::Ghost(bright));
 	const byte *src;
 	byte *dst, b, skip;
 	int pitch;
@@ -709,7 +704,6 @@ void sprite_t::DrawGhost(int x, int y, MGLDraw *mgl, char bright) const
 // Default in Stockboy, Loonyland, Loonyland 2.
 void sprite_t::DrawGhostBright(int x, int y, MGLDraw *mgl, char bright) const
 {
-	return Draw(x, y, mgl, Recolor::GhostBright(bright));
 	const byte *src;
 	byte *dst, b, skip;
 	int pitch;
@@ -820,7 +814,6 @@ void sprite_t::DrawGhostBright(int x, int y, MGLDraw *mgl, char bright) const
 
 void sprite_t::DrawGlow(int x, int y, MGLDraw *mgl, char bright) const
 {
-	return Draw(x, y, mgl, Recolor::Glow(bright));
 	const byte *src;
 	byte *dst, b, skip;
 	int pitch;
@@ -1177,20 +1170,20 @@ bool sprite_set_t::Load(const char *fname)
 
 	spr.clear();
 
-	owned::SDL_RWops f = AppdataOpen(fname);
+	owned::SDL_IOStream f = AppdataOpen(fname);
 	if(!f) {
 		// Asset stack printed error already
 		return false;
 	}
 	// read the count
 	word count;
-	SDL_RWread(f, &count, 2, 1);
+	SDL_ReadIO(f, &count, 2);
 
 	// allocate a buffer to load sprites into
 	std::vector<byte> buffer(SPRITE_INFO_SIZE*count);
 
 	// read in the sprite headers
-	if(SDL_RWread(f,buffer.data(),SPRITE_INFO_SIZE,count)!=count)
+	if(SDL_ReadIO(f,buffer.data(),SPRITE_INFO_SIZE*count)!=SPRITE_INFO_SIZE*count)
 	{
 		return false;
 	}
@@ -1218,7 +1211,7 @@ bool sprite_set_t::Save(const char *fname) const
 		return false;
 	// write the count
 	word count = spr.size();
-	SDL_RWwrite(f,&count,2,1);
+	SDL_WriteIO(f,&count,2);
 
 	// allocate a buffer to copy sprites into
 	std::vector<byte> buffer(SPRITE_INFO_SIZE*count);
@@ -1227,7 +1220,7 @@ bool sprite_set_t::Save(const char *fname) const
 		spr[i].GetHeader(&buffer[i*SPRITE_INFO_SIZE]);
 
 	// write the sprites out
-	if(SDL_RWwrite(f,buffer.data(),SPRITE_INFO_SIZE,count)!=count)
+	if(SDL_WriteIO(f,buffer.data(),SPRITE_INFO_SIZE*count)!=count)
 	{
 		return false;
 	}

@@ -61,8 +61,9 @@ endif()
 
 # Enable sanitizers in debug mode.
 if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND LINUX)
-	add_compile_options(-fsanitize=undefined)
-	add_link_options(-fsanitize=undefined)
+	# vptr gives false positives on Steam API, and Clang 21+ disable it by default anyways.
+	add_compile_options(-fsanitize=undefined -fno-sanitize=vptr)
+	add_link_options(-fsanitize=undefined -fno-sanitize=vptr)
 
 	# Because we build inside a container and run outside it, we must use
 	# -shared-libasan and install the .so file.
@@ -88,18 +89,22 @@ endif()
 add_subdirectory("source")
 
 # On MinGW, install the requisite .dll files.
-if(WIN32 AND CMAKE_COMPILER_IS_GNUCC)
+if(MINGW)
 	function(install_dll dll_name)
 		find_program("${dll_name}" "${dll_name}" REQUIRED NO_CACHE)
 		install(FILES "${${dll_name}}" TYPE BIN COMPONENT generic/executables)
 	endfunction()
-	if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-		install_dll("libgcc_s_dw2-1.dll")
-	elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
-		install_dll("libgcc_s_seh-1.dll")
+	if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+		if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+			install_dll("libgcc_s_dw2-1.dll")
+		elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
+			install_dll("libgcc_s_seh-1.dll")
+		endif()
+		install_dll("libstdc++-6.dll")
+		install_dll("libwinpthread-1.dll")
+	elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+		install_dll("libc++.dll")
 	endif()
-	install_dll("libstdc++-6.dll")
-	install_dll("libwinpthread-1.dll")
 endif()
 
 install(FILES "LICENSE.md" RENAME "LICENSE.HamSandwich.txt" TYPE BIN COMPONENT generic/executables)

@@ -40,7 +40,7 @@ public:
 	{
 		if (!SteamUserStats()->RequestCurrentStats())
 		{
-			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SteamUserStats::RequestCurrentStats() failed");
+			LogError("SteamUserStats::RequestCurrentStats() failed");
 		}
 
 		g_HamExtern.AfterFlip = SteamAfterFlip;
@@ -61,7 +61,7 @@ public:
 		}
 
 		dword gamepad = GetGamepadButtons();
-		if (gamepad & ~oldGamepad & (1 << SDL_CONTROLLER_BUTTON_GUIDE))
+		if (gamepad & ~oldGamepad & (1 << SDL_GAMEPAD_BUTTON_GUIDE))
 		{
 			SteamFriends()->ActivateGameOverlay(nullptr);
 		}
@@ -90,7 +90,7 @@ public:
 	{
 		if (pParam->m_eResult != k_EResultOK)
 		{
-			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "UserStatsReceived: %d", (int)pParam->m_eResult);
+			LogError("UserStatsReceived: %d", (int)pParam->m_eResult);
 			return;
 		}
 		if (!steam_stats_ready)
@@ -146,7 +146,7 @@ public:
 		{
 			if (SteamUserStats()->SetAchievement(name))
 			{
-				LogDebug("SetAchievement(%s) OK", name);
+				LogInfo("SetAchievement(%s) OK", name);
 				stats_need_store = true;
 				// Store achievements immediately so the message is triggered.
 				stats_store_cooldown = 2;
@@ -158,7 +158,7 @@ public:
 	{
 		if (SteamUserStats()->StoreStats())
 		{
-			LogDebug("StoreStats() OK");
+			LogInfo("StoreStats() OK");
 		}
 		stats_need_store = false;
 		stats_store_cooldown = STATS_STORE_COOLDOWN;
@@ -220,7 +220,7 @@ public:
 				continue;
 			}
 
-			SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "%d = %s, score=%d, combo=%d, time=%d", i, definitions[i].name, data->topScore[i], data->topCombo[i], data->topTime[i]);
+			LogDebug("%d = %s, score=%d, combo=%d, time=%d", i, definitions[i].name, data->topScore[i], data->topCombo[i], data->topTime[i]);
 			scoreJob->score += data->topScore[i];
 			scoreJob->AddDetail(data->topScore[i]);
 			comboJob->score += data->topCombo[i];
@@ -247,7 +247,7 @@ public:
 			// score is now total time in frames - convert it to milliseconds for Steam's benefit
 			timeJob->score = timeJob->score * 1000 / 30;
 		}
-		SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "total score=%d, combo=%d, time=%d, incomplete=%d", scoreJob->score, comboJob->score, timeJob->score, incomplete);
+		LogDebug("total score=%d, combo=%d, time=%d, incomplete=%d", scoreJob->score, comboJob->score, timeJob->score, incomplete);
 
 		char name[64];
 		ham_sprintf(name, "challenge/%s/score", difficultyName);
@@ -269,11 +269,7 @@ SteamManager *SteamManager::Init(const char *appId)
 	if (appId && !getenv("SteamAppId"))
 	{
 		// setenv is wildly non-threadsafe, so do this before spawning threads
-#ifdef _WIN32
-		_putenv_s("SteamAppId", appId);
-#else
-		setenv("SteamAppId", appId, 0);
-#endif
+		SDL_setenv_unsafe("SteamAppId", appId, 0);
 	}
 
 	if (SteamAPI_Init())

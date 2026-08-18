@@ -139,11 +139,13 @@ fi
 debugext=
 if test "$os" = "windows"; then
 	debugext=".exe"
+else
+	MSYSTEM=
 fi
 
 # Default debug configuration
 debugdir="$PWD/build/install"
-cmakedir="$PWD/build/cmake-$preset"
+cmakedir="$PWD/build/cmake-$preset${MSYSTEM:-}"
 debugcommand="$debugdir/$project$debugext"
 debugargs=()
 debugenvs=()
@@ -164,6 +166,7 @@ if test -z "$nobuild"; then
 			# Single project: build and install just that project.
 			make preset="$preset" "$project"
 			cmake --install "$cmakedir" --component "$project"/web --config Debug
+			cmake --install "$cmakedir" --component generic/web --config Debug
 		else
 			# Otherwise, build and install everything.
 			make preset="$preset" install
@@ -198,10 +201,9 @@ fi
 
 # Handle ./run jfttool and lunaticpal which don't have CMake install scripts.
 if test "$os" != "emscripten" && ! test -f "$debugcommand"; then
-	cp "$cmakedir/source/$project/$project$debugext" "$debugcommand"
-	if test "$os" = "linux"; then
-		patchelf --add-rpath "\$ORIGIN" "$debugcommand"
-	fi
+	# Run from build tree, but search install tree for libraries.
+	debugcommand="$cmakedir/source/$project/$project$debugext"
+	export LD_LIBRARY_PATH="$debugdir"
 fi
 
 # Set symbolizer for sanitizers.

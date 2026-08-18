@@ -17,6 +17,8 @@
 #include "appdata.h"
 #include "steam.h"
 
+#include <SDL3/SDL_main.h>
+
 // SPISPOPD helper for atkins!
 /*
 void GetPal(void)

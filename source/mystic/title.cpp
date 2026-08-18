@@ -402,7 +402,7 @@ static void GetSaves(title_t *title)
 			{
 				player_t p;
 				static_assert(sizeof(player_t) == 624);
-				SDL_RWread(f, &p, sizeof(player_t), 1);
+				SDL_ReadIO(f, &p, sizeof(player_t));
 				title->saveLevel[i] = p.level;
 				title->saveChapter[i] = p.worldNum + 1;
 				title->saveHour[i] = (byte)(p.gameClock / (30 * 60 * 60));
@@ -422,7 +422,7 @@ static void GetSaves(title_t *title)
 		if (auto f = AppdataOpen(s))
 		{
 			player_t p;
-			SDL_RWread(f, &p, sizeof(player_t), 1);
+			SDL_ReadIO(f, &p, sizeof(player_t));
 			title->saveLevel[i] = p.level;
 			title->saveChapter[i] = p.worldNum + 1;
 			title->saveHour[i] = (byte)(p.gameClock / (30 * 60 * 60));
@@ -1009,6 +1009,7 @@ TASK(void) SplashScreen(MGLDraw *mgl,const char *fname,int delay,byte sound,byte
 		curpal[i].r=0;
 		curpal[i].g=0;
 		curpal[i].b=0;
+		curpal[i].a=255;
 	}
 	mgl->SetPalette(curpal);
 	mgl->RealizePalette();
