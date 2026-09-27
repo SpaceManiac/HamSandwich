@@ -476,11 +476,13 @@ void DisplayList::ClearList()
 
 bool operator<(const DisplayObj& lhs, const DisplayObj& rhs)
 {
-	if ((lhs.flags & DISPLAY_SHADOW) != (rhs.flags & DISPLAY_SHADOW))
+	bool lhs_bottom = lhs.flags & (DISPLAY_SHADOW|DISPLAY_BOTTOM);
+	bool rhs_bottom = rhs.flags & (DISPLAY_SHADOW|DISPLAY_BOTTOM);
+	if (lhs_bottom != rhs_bottom)
 	{
 		// shadows go on the head of the list always, drawn before anything else
 		// (and the order of shadows doesn't matter, of course)
-		return (rhs.flags & DISPLAY_SHADOW) < (lhs.flags & DISPLAY_SHADOW);
+		return rhs_bottom < lhs_bottom;
 	}
 	else if (lhs.y != rhs.y)
 	{
