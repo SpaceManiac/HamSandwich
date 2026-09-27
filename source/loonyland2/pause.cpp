@@ -1281,7 +1281,30 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		}
 		if((c&CONTROL_LF) && (!reptCounter))
 		{
-			if(subcursor>2 && subcursor<15)	// in the arrow key area
+			if (subcursor == 0)
+			{
+				// sound
+				if(player.var[VAR_SOUND] < 26)
+					player.var[VAR_SOUND] = 127;
+				else if(player.var[VAR_SOUND] == 127)
+					player.var[VAR_SOUND] = 4 * 26;
+				else
+					player.var[VAR_SOUND] -= 26;
+				JamulSoundVolume(player.var[VAR_SOUND]*2);
+				MakeNormalSound(SND_MENUSELECT);
+			}
+			else if (subcursor == 1)
+			{
+				// music
+				if(player.var[VAR_MUSIC] < 26)
+					player.var[VAR_MUSIC] = 127;
+				else if(player.var[VAR_MUSIC] == 127)
+					player.var[VAR_MUSIC] = 4 * 26;
+				else
+					player.var[VAR_MUSIC] -= 26;
+				SetMusicVolume(player.var[VAR_MUSIC]*2);
+			}
+			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
 				if(subcursor%3)
 					subcursor--;
@@ -1298,7 +1321,34 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		}
 		if((c&CONTROL_RT) && (!reptCounter))
 		{
-			if(subcursor>2 && subcursor<15)	// in the arrow key area
+			if (subcursor == 0)
+			{
+				// sound
+				if(player.var[VAR_SOUND]>=127)
+					player.var[VAR_SOUND]=0;
+				else
+				{
+					player.var[VAR_SOUND]+=26;
+					if(player.var[VAR_SOUND]>127)
+						player.var[VAR_SOUND]=127;
+				}
+				JamulSoundVolume(player.var[VAR_SOUND]*2);
+				MakeNormalSound(SND_MENUSELECT);
+			}
+			else if (subcursor == 1)
+			{
+				// music
+				if(player.var[VAR_MUSIC]>=127)
+					player.var[VAR_MUSIC]=0;
+				else
+				{
+					player.var[VAR_MUSIC]+=26;
+					if(player.var[VAR_MUSIC]>127)
+						player.var[VAR_MUSIC]=127;
+				}
+				SetMusicVolume(player.var[VAR_MUSIC]*2);
+			}
+			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
 				if(subcursor%3)
 					subcursor--;
@@ -1339,7 +1389,6 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 							player.var[VAR_MUSIC]=127;
 					}
 					SetMusicVolume(player.var[VAR_MUSIC]*2);
-					MakeNormalSound(SND_MENUSELECT);
 					break;
 				case 2:	// commentary
 #ifdef DIRECTORS
