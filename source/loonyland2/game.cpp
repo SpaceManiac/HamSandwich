@@ -636,6 +636,7 @@ void HandleKeyPresses(void)
 
 TASK(byte) PlayALevel(byte map)
 {
+	static bool wasPaused;
 	int lastTime=1;
 	byte exitcode=0;
 	dword tl;
@@ -662,8 +663,12 @@ TASK(byte) PlayALevel(byte map)
 		LunaticDraw();
 		AWAIT gamemgl->Flip();
 
-		if(lastKey==27 && gameMode==GAMEMODE_PLAY && !windingDown && !windingUp)
+		bool startHeld = GetGamepadButtons() & (1<<SDL_GAMEPAD_BUTTON_START);
+		if (gameMode == GAMEMODE_PLAY && wasPaused && !startHeld)
+			wasPaused = false;
+		if((lastKey==27 || startHeld || GetGameIdle()) && gameMode==GAMEMODE_PLAY && !windingDown && !windingUp && !wasPaused)
 		{
+			wasPaused = true;
 			InitPauseMenu();
 			gameMode=GAMEMODE_MENU;
 		}

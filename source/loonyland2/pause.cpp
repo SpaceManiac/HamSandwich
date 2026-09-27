@@ -40,6 +40,7 @@ static char askingTxt[64];
 static char statText[6][32],statNum[6];
 static byte statClock[3];
 static dword lastBtn = 0;
+static dword lastGamepadButtons = 0;
 
 void NewStatText(byte n)
 {
@@ -1063,6 +1064,7 @@ void InitPauseMenu(void)
 {
 	MakeNormalSound(SND_PAUSE);
 	lastKey=0;
+	lastGamepadButtons = GetGamepadButtons();
 	subMode=0;
 	cursor=0;
 	darkness=0;
@@ -1840,7 +1842,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 	oldc=c;
 
 	HandlePauseKeyPresses(mgl);
-	if(lastKey==27)	// hit ESC to exit pause menu
+	if(lastKey==27 || (GetGamepadButtons() & ~lastGamepadButtons & (1<<SDL_GAMEPAD_BUTTON_START)))	// hit ESC to exit pause menu
 	{
 		if(subMode==SUBMODE_NONE)
 			return PAUSE_RESUME;
@@ -1852,5 +1854,6 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 			subMode=SUBMODE_NONE;
 		lastKey=0;
 	}
+	lastGamepadButtons = GetGamepadButtons();
 	return PAUSE_PAUSED;
 }

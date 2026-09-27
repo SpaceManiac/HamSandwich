@@ -2277,7 +2277,7 @@ TASK(byte) LunaticEditor(MGLDraw *mgl)
 		EditorDraw();
 		AWAIT editmgl->Flip();
 
-		if(lastKey==27)
+		if(lastKey==27 || (GetGamepadButtons()&(1<<SDL_GAMEPAD_BUTTON_START)))
 			exitcode=QUITGAME;
 
 		if(!editmgl->Process())
