@@ -1108,6 +1108,66 @@ void Map::ShowTags(int camX,int camY,int copyX,int copyY,int copyWid,int copyHei
 	}
 }
 
+void Map::ShowSpawns(const world_t *world, int camX, int camY)
+{
+	int i,j;
+
+	int tileX,tileY;
+	int ofsX,ofsY;
+	int scrX,scrY;
+	mapTile_t *m;
+	char s[6];
+
+	camX-=320;
+	camY-=240;
+
+	tileX=(camX/TILE_WIDTH)-1;
+	tileY=(camY/TILE_HEIGHT)-1;
+	ofsX=camX%TILE_WIDTH;
+	ofsY=camY%TILE_HEIGHT;
+
+	scrX=-ofsX-TILE_WIDTH;
+	for(i=tileX;i<tileX+(SCRWID/TILE_WIDTH+4);i++)
+	{
+		scrY=-ofsY-TILE_HEIGHT;
+		for(j=tileY;j<tileY+(SCRHEI/TILE_HEIGHT+6);j++)
+		{
+			if(i>=0 && i<width && j>=0 && j<height)
+			{
+				mapTile_t *m = &map[i+j*width];
+
+				// like guy.cpp Walkable
+				Recolor::Hue hue;
+				if (world->terrain[m->floor].flags&(TF_SKY|TF_CLIFF))
+					hue = Recolor::Hue::Aqua;
+				else if (world->terrain[m->floor].flags&(TF_WATER|TF_LAVA))
+					hue = Recolor::Hue::Blue;
+				else if (world->terrain[m->floor].flags&TF_SOLID)
+					hue = Recolor::Hue::Gray;
+				else if (m->tag==255 || m->tag==254)
+					hue = Recolor::Hue::Red;
+				else if (m->wall || (ItemFlags(m->item)&IF_OBSTACLE))
+					hue = Recolor::Hue::Brown;
+				else if (m->wall || (ItemFlags(m->item)&IF_TALL))
+					hue = Recolor::Hue::Purple;
+				else if (m->tag)
+					hue = Recolor::Hue::Yellow;
+				else
+					hue = Recolor::Hue::Green;
+
+				GetDisplayMGL()->HueBox(scrX, scrY, scrX + TILE_WIDTH - 1, scrY + TILE_HEIGHT - 1, hue);
+
+				sprintf(s,"%d",m->tag);
+				if(m->tag>0)
+					Print(i*TILE_WIDTH+2-camX,
+						  j*TILE_HEIGHT+12-camY,s,0,1);
+			}
+			scrY+=TILE_HEIGHT;
+		}
+		scrX+=TILE_WIDTH;
+	}
+}
+
 void Map::CopyChunk(int cx,int cy,int cwidth,int cheight,int dx,int dy)
 {
 	int i,j;

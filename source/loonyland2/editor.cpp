@@ -45,7 +45,8 @@ static word  numRunsToMakeUp;
 
 static byte plopCounter=0;
 static byte msButton=0;
-static byte showTags;
+static bool showTags;
+static bool showSpawns;
 
 static int tileOffset;
 
@@ -72,7 +73,8 @@ byte InitEditor(void)
 	lastKey=0;
 	InitPlayer(INIT_GAME,0,0);
 	tileOffset=0;
-	showTags=1;
+	showTags=true;
+	showSpawns=false;
 	editing=1;
 	SetupWater();
 	warning=255;
@@ -415,7 +417,7 @@ void EditorMenuClick(void)
 	if(mouseX>171 && mouseX<213 && mouseY>437 && mouseY<438+14)
 		editopt.displayFlags^=MAP_SHOWSPECIALS;
 	if(mouseX>171 && mouseX<213 && mouseY>453 && mouseY<454+14)
-		showTags=1-showTags;
+		showTags=!showTags;
 
 	// song changing/playing
 	if(mouseX>215 && mouseX<227 && mouseY>421 && mouseY<422+14)
@@ -1077,7 +1079,7 @@ void RenderEditMenu(void)
 	Print(174,424,"Mstrs",0,1);
 	editmgl->Box(172,438,212,438+14,31*((editopt.displayFlags&MAP_SHOWSPECIALS)>0));
 	Print(174,440,"Spcls",0,1);
-	editmgl->Box(172,454,212,454+14,31*(showTags>0));
+	editmgl->Box(172,454,212,454+14,31*showTags);
 	Print(174,456,"Tags",0,1);
 
 	// the CD stuff
@@ -1397,6 +1399,16 @@ static void ShowTags()
 	}
 }
 
+static void ShowSpawns()
+{
+	if (showSpawns)
+	{
+		int x, y;
+		GetCamera(&x, &y);
+		curMap->ShowSpawns(&world, x, y);
+	}
+}
+
 void EditorDraw(void)
 {
 	switch(editMode)
@@ -1408,6 +1420,7 @@ void EditorDraw(void)
 			ShowSpecials();
 			ShowTarget();
 			ShowTags();
+			ShowSpawns();
 			RenderEditMenu();
 			break;
 		case EDITMODE_TERRAIN:
@@ -1924,6 +1937,9 @@ static void HandleKeyPresses(void)
 			if(y>curMap->height*TILE_HEIGHT)
 				y=curMap->height*TILE_HEIGHT;
 			PutCamera(x<<FIXSHIFT,y<<FIXSHIFT);
+			break;
+		case SDL_SCANCODE_F1:
+			showSpawns = !showSpawns;
 			break;
 	}
 
