@@ -49,7 +49,7 @@ void NewStatText(byte n)
 
 	while(1)
 	{
-		b=rand()%25;
+		b=MGL_random(25);
 		j=0;
 		for(i=0;i<6;i++)
 			if(i!=n && statNum[i]==b)

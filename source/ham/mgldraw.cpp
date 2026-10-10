@@ -1351,7 +1351,7 @@ int MGL_random(int range)
 long MGL_randoml(long range)
 {
 	if (range < 1) range = 1;
-	return std::uniform_int_distribution<int>(0, range - 1)(mersenne);
+	return std::uniform_int_distribution<long>(0, range - 1)(mersenne);
 }
 
 void MGL_srand(int seed)

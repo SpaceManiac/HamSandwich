@@ -623,7 +623,7 @@ void JunksmithItem(void)
 			lvl+=lvlVal[svcStuff[i]-IT_LOG];
 		}
 	}
-	if((rand()%100)>75+(int)TalentBonus(TLT_JUNKSMITH))
+	if(MGL_random(100)>75+(int)TalentBonus(TLT_JUNKSMITH))
 	{
 		NewMessage("You broke the junk!",0);
 		MakeNormalSound(SND_BOOM);
@@ -658,7 +658,7 @@ void JunksmithItem(void)
 		}
 	}
 	srand(timeGetTime());
-	b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*20,rand()%256,BLT_ITEM,0);
+	b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*20,MGL_random(256),BLT_ITEM,0);
 	if(b)
 	{
 		b->speed=0;

@@ -468,10 +468,10 @@ void InitAchieveMenu(byte *backScr)
 	}
 	for(i=0;i<20;i++)
 	{
-		glowPos[i]=-100+rand()%800;
-		glowDir[i]=-10+(rand()%21);
+		glowPos[i]=-100+MGL_random(800);
+		glowDir[i]=-10+MGL_random(21);
 		while(glowDir[i]==0)
-			glowDir[i]=-10+(rand()%21);
+			glowDir[i]=-10+MGL_random(21);
 	}
 }
 
@@ -501,9 +501,9 @@ byte UpdateAchieveMenu(MGLDraw *mgl)
 		glowPos[i]+=glowDir[i];
 		if(glowPos[i]>700 || glowPos[i]<-100)
 		{
-			glowDir[i]=-10+(rand()%21);
+			glowDir[i]=-10+MGL_random(21);
 			while(glowDir[i]==0)
-				glowDir[i]=-10+(rand()%21);
+				glowDir[i]=-10+MGL_random(21);
 			if(glowDir[i]<0)
 				glowPos[i]=700;
 			if(glowDir[i]>0)

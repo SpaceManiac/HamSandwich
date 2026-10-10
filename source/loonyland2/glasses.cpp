@@ -311,7 +311,7 @@ void GuyDropLens(byte level,byte *type,int *val1,int *val2)
 
 	// decide which lens
 	total=0;
-	chose=rand()%1000;
+	chose=MGL_random(1000);
 	for(i=0;i<13;i++)
 	{
 		total+=odds[i];

@@ -141,10 +141,10 @@ void AddDude(void)
 		if(dude[i].who==1)
 		{
 			while(dude[i].who==1 || dude[i].who==19 || AlreadyDude(i))
-				dude[i].who=rand()%(dudeSpr->GetCount()-3);
-			dude[i].x=-FIXAMT*50+FIXAMT*(rand()%((50+350)));
+				dude[i].who=MGL_random(dudeSpr->GetCount()-3);
+			dude[i].x=-FIXAMT*50+FIXAMT*MGL_random(50+350);
 			dude[i].y=FIXAMT*480+FIXAMT*dudeSpr->GetSprite(dude[i].who)->height+FIXAMT*dudeSpr->GetSprite(dude[i].who)->ofsy;
-			dude[i].dx=0;//-FIXAMT+(rand()%(FIXAMT*2+1));
+			dude[i].dx=0;//-FIXAMT+MGL_random(FIXAMT*2+1);
 			dude[i].dy=-(FIXAMT/2)*i;
 			return;
 		}

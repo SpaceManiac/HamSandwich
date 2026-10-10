@@ -493,7 +493,7 @@ void RenderWeirdOption(int x, int y, const char* txt, bool on, byte cursorOn,boo
 		strcpy(txt2, txt);
 		int len = strlen(txt2);
 		for (int i = 0; i < len; i++)
-			txt2[i] = (rand() % 2) ? '?' : ' ';
+			txt2[i] = MGL_random(2) ? '?' : ' ';
 		PrintBrightGlow(x, y, txt2, -16+32 * cursorOn, 2);
 		return;
 	}
@@ -512,7 +512,7 @@ void RenderWeirdOption2(int x, int y, const char* txt, byte on, byte cursorOn, b
 		strcpy(txt2, txt);
 		int len = strlen(txt2);
 		for (int i = 0; i < len; i++)
-			txt2[i] = (rand() % 2) ? '?' : ' ';
+			txt2[i] = MGL_random(2) ? '?' : ' ';
 		PrintBrightGlow(x, y, txt2, -16 + 32 * cursorOn, 2);
 		return;
 	}

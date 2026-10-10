@@ -349,7 +349,7 @@ void RenderItem(int x,int y,int z,byte type,byte info,char bright)
 		flags|=DISPLAY_CLOCK;
 
 	if(type==IT_PICTURE)
-		OffSprDraw(x,y,z,1,2,bright-8+(rand()%8),itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
+		OffSprDraw(x,y,z,1,2,bright-8+MGL_random(8),itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
 	else
 		SprDraw(x,y,z,255,bright,itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
 	if(itemInfo[type].flags&IF_SHADOW)
@@ -454,12 +454,12 @@ void ChestPop(byte type,int mapx,int mapy)
 	if(player.var[VAR_MADCAP])
 		level+=50;
 
-	money=3+(rand()%((level/5)+4));
+	money=3+MGL_random((level/5)+4);
 
 	drops=3;
 	while(drops--)
 	{
-		b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+		b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 		if(b)
 		{
 			EquipCreateItem(level,&type,&b->target,&b->owner);
@@ -468,7 +468,7 @@ void ChestPop(byte type,int mapx,int mapy)
 	}
 	for(i=0;i<money;i++)
 	{
-		b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+		b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 		if(b)
 		{
 			b->anim=IT_COIN;

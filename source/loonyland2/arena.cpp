@@ -1352,9 +1352,9 @@ int FindRandomSpawn(Map *map)
 {
 	int pos;
 
-	pos=rand()%(map->width*map->height);
+	pos=MGL_random(map->width*map->height);
 	while(map->map[pos].tag!=1)
-		pos=rand()%(map->width*map->height);
+		pos=MGL_random(map->width*map->height);
 
 	return pos;
 }
@@ -1451,7 +1451,7 @@ void ScatterSwords(Map *map)
 	n=10;
 	while(n>0)
 	{
-		i=rand()%(map->width*(map->height-1));	// can't be in bottommost row
+		i=MGL_random(map->width*(map->height-1));	// can't be in bottommost row
 		if(map->map[i].wall==0 && map->map[i].item==0 && (map->map[i+map->width].wall==0))
 		{
 			map->map[i].item=IT_SWORD;

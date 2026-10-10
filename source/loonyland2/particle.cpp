@@ -162,8 +162,8 @@ void Particle::Update(Map *map)
 				break;
 			case PART_SMOKE:
 				dz+=FIXAMT+FIXAMT/8;
-				dx+=-FIXAMT/16+rand()%(FIXAMT/8+1);
-				dy+=-FIXAMT/16+rand()%(FIXAMT/8+1);
+				dx+=-FIXAMT/16+MGL_random(FIXAMT/8+1);
+				dy+=-FIXAMT/16+MGL_random(FIXAMT/8+1);
 				color=life/4;
 				break;
 			case PART_GHOST:
@@ -951,7 +951,7 @@ void MakePlagueRingParticle(int x,int y, int z,int size)
 	int i;
 	int ang;
 
-	ang=-(rand()%6);
+	ang=-MGL_random(6);
 	for(i=0;i<maxParticles;i++)
 	{
 		if(!particleList[i].Alive())
@@ -1281,8 +1281,8 @@ void ParticleBoom(byte type,int x,int y,int z)
 			{
 				if(!particleList[i].Alive())
 				{
-					amt=rand()%256;
-					force=rand()%bulDef[BLT_BLIZZARD].size;
+					amt=MGL_random(256);
+					force=MGL_random(bulDef[BLT_BLIZZARD].size);
 					particleList[i].x=x+Cosine(amt)*force;
 					particleList[i].y=y+Sine(amt)*force;
 					particleList[i].z=z;
@@ -1472,7 +1472,7 @@ void FXRing(byte color,int x,int y,int z,byte num,byte force)
 	if(num==0)
 		return;
 
-	a=rand()%256;
+	a=MGL_random(256);
 	aPlus=256/num;
 
 	for(i=0;i<maxParticles;i++)

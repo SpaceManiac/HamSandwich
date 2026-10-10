@@ -389,7 +389,7 @@ byte Walkable(Guy *me,int x,int y,Map *map,world_t *world)
 		if(EquipCount(IT_UNDIES)==0)	// ouch!
 		{
 			NoRepeatNewMessage("That's some hot steam!",0);
-			result=rand()%256;
+			result=MGL_random(256);
 			me->GetShotReal(Cosine(result)*20,Sine(result)*20,CurseDmg(8,EVIL),map,world);
 			result=0;
 		}
@@ -1809,7 +1809,7 @@ void GuyFact(Guy *g)
 	player.var[VAR_JUSTHEF]=0;
 
 	sprintf(s,"%s ",monsType[g->type].name);
-	switch(rand()%4)
+	switch(MGL_random(4))
 	{
 		case 0:
 			sprintf(s2,"is level %d.",monsType[g->type].level);
@@ -1882,7 +1882,7 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 		armor=player.armor;
 
 		// dodge the attack!
-		if((rand()%100)<SkillDodgeRate())
+		if(MGL_random(100)<SkillDodgeRate())
 		{
 			if(player.invinc<5)
 				player.invinc=5;
@@ -1910,7 +1910,7 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 			player.var[VAR_PARRYCLOCK]=(byte)(30*2-SpecificSkillVal(1,SKILL_PARRY));
 			return 0;
 		}
-		if((player.parka.magic==EM_STONE && (rand()%100)<5) || (player.parka.magic==EM_STONE2 && (rand()%100)<10))
+		if((player.parka.magic==EM_STONE && MGL_random(100)<5) || (player.parka.magic==EM_STONE2 && MGL_random(100)<10))
 		{
 			if(player.invinc<5)
 				player.invinc=5;
@@ -1933,12 +1933,12 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 
 			for(i=0;i<4;i++)
 			{
-				FireBullet(ID,x,y,z+FIXAMT*20,rand()%256,BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
+				FireBullet(ID,x,y,z+FIXAMT*20,MGL_random(256),BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
 			}
 		}
 		if(player.parka.magic==EM_EXPLOSIVE)
 		{
-			FireBullet(ID,x,y,z,rand()%256,BLT_SMALLBOOM,DamageAmt(4,GOOD));
+			FireBullet(ID,x,y,z,MGL_random(256),BLT_SMALLBOOM,DamageAmt(4,GOOD));
 		}
 		if(player.parka.magic==EM_FROSTY2)
 		{
@@ -2052,7 +2052,7 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 	if(type==player.monsType && player.potionType==POT_ALIENBLOOD)
 	{
 		for(armor=0;armor<4;armor++)
-			FireBullet(ID,x,y,z+FIXAMT*20,rand()%256,BLT_ALIENBLD,DamageAmt(PotionEffect(player.potionType,player.potionPower),GOOD));
+			FireBullet(ID,x,y,z+FIXAMT*20,MGL_random(256),BLT_ALIENBLD,DamageAmt(PotionEffect(player.potionType,player.potionPower),GOOD));
 	}
 
 	if(type==player.monsType)
@@ -2078,7 +2078,7 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 	if(team==EVIL && player.axe.magic==EM_JUSTHEF)
 		GuyFact(this);
 
-	if(team==EVIL && player.parka.magic==EM_PARALLEL && (rand()%100)==1 && !(monsType[type].location&ML_BOSS) && tag==0)
+	if(team==EVIL && player.parka.magic==EM_PARALLEL && MGL_random(100)==1 && !(monsType[type].location&ML_BOSS) && tag==0)
 	{
 		Guy *g;
 
@@ -2108,7 +2108,7 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 		bulletHittingType=0;
 
 
-	if(team==EVIL && (monsType[type].location&ML_BOSS)==0 && player.axe.magic==EM_BANHAMMER && (rand()%100)<5 &&
+	if(team==EVIL && (monsType[type].location&ML_BOSS)==0 && player.axe.magic==EM_BANHAMMER && MGL_random(100)<5 &&
 		(bulletHittingType==BLT_AXE || bulletHittingType==BLT_MINIAXE || (meleeAttacker!=NULL && meleeAttacker==goodguy)))
 	{
 		// banninate!
@@ -2445,7 +2445,7 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 #endif
 			if(ModifierOn(MOD_VAMPIRE))
 				HealGoodguy(3);
-			if((rand()%100)<(int)TalentBonus(TLT_SCAVENGING))
+			if(MGL_random(100)<(int)TalentBonus(TLT_SCAVENGING))
 				HealGoodguy(RecoverAmt(1));
 		}
 	}
@@ -2725,7 +2725,7 @@ Guy *AddGuy(int x,int y,int z,byte type)
 			guys[i].mind2=0;
 			guys[i].mind3=0;
 			guys[i].wallBump=0;
-			guys[i].reload=(rand()%60);
+			guys[i].reload=MGL_random(60);
 			guys[i].parent=NULL;
 			guys[i].CalculateRect();
 			guys[i].ID=i;
@@ -2758,7 +2758,7 @@ Guy *AddGuy(int x,int y,int z,byte type)
 						g->tag=255;
 						g->mind=(byte)(j*(256/6));
 						g->mind1=(byte)j;
-						g->reload=(rand()%45);
+						g->reload=MGL_random(45);
 						g->parent=&guys[i];
 					}
 				}
@@ -2904,7 +2904,7 @@ void CameraOnPlayer(byte sum)
 			if(g)
 			{
 				g->mind2=1;	// alive
-				g->mind3=rand()%256;
+				g->mind3=MGL_random(256);
 			}
 		}
 		if(player.levelNum>=LVL_GORGE && player.levelNum<=LVL_CASTLE2 && player.levelNum!=LVL_MTNCABIN)
@@ -2916,7 +2916,7 @@ void CameraOnPlayer(byte sum)
 			{
 				g->tag=255;
 				g->mind2=1;
-				g->mind3=rand()%256;
+				g->mind3=MGL_random(256);
 			}
 		}
 
@@ -2981,7 +2981,7 @@ byte RandomAdd(byte x,byte y,Map *map)
 	tries=100;
 	while(tries-->0)
 	{
-		type=(rand()%15);
+		type=MGL_random(15);
 		// each successive type in the list is less likely
 		if(type<5)	// 0, 1, 2, 3, 4
 			type=levelDef[player.levelNum].badguyType[0];
@@ -3028,8 +3028,8 @@ void TitanizeMap(Map *map,byte bad)
 				tries=100;
 			}
 
-			x=rand()%map->width;
-			y=rand()%map->height;
+			x=MGL_random(map->width);
+			y=MGL_random(map->height);
 			if(map->map[x+y*map->width].wall || map->map[x+y*map->width].item)
 				continue;
 			g=AddGuy((int)(x*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(int)(y*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,0,MONS_TITAN);
@@ -3055,8 +3055,8 @@ void TitanizeMap(Map *map,byte bad)
 				tries=100;
 			}
 
-			x=rand()%map->width;
-			y=rand()%map->height;
+			x=MGL_random(map->width);
+			y=MGL_random(map->height);
 			if(map->map[x+y*map->width].wall || map->map[x+y*map->width].item)
 				continue;
 			g=AddGuy((int)(x*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(int)(y*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,0,MONS_TITAN);
@@ -3085,8 +3085,8 @@ void TitanizeMap(Map *map,byte bad)
 					tries=100;
 				}
 
-				x=map->width*3/4+(rand()%(map->width/4));
-				y=rand()%map->height;
+				x=map->width*3/4+MGL_random(map->width/4);
+				y=MGL_random(map->height);
 				if(map->map[x+y*map->width].wall || map->map[x+y*map->width].item)
 					continue;
 				g=AddGuy((int)(x*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(int)(y*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,0,type);
@@ -3119,10 +3119,10 @@ void ForestBadgers(Map *map,byte right)
 		}
 
 		if(right)
-			x=93+(rand()%(map->width-93));
+			x=93+MGL_random(map->width-93);
 		else
-			x=rand()%93;
-		y=rand()%map->height;
+			x=MGL_random(93);
+		y=MGL_random(map->height);
 		if(map->map[x+y*map->width].wall || map->map[x+y*map->width].item)
 			continue;
 		g=AddGuy((int)(x*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(int)(y*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,0,MONS_BADGER2);
@@ -3195,8 +3195,8 @@ void RandomFillMap(Map *map)
 			tries=100;
 		}
 
-		x=rand()%map->width;
-		y=rand()%map->height;
+		x=MGL_random(map->width);
+		y=MGL_random(map->height);
 		if(map->map[x+y*map->width].wall || map->map[x+y*map->width].item)
 			continue;
 		if(player.levelNum==LVL_FJORD && y>map->height*3/4)
@@ -3216,8 +3216,8 @@ void RandomFillMap(Map *map)
 		{
 			tries--;
 
-			x=rand()%map->width;
-			y=rand()%map->height;
+			x=MGL_random(map->width);
+			y=MGL_random(map->height);
 			if(map->map[x+y*map->width].wall || map->map[x+y*map->width].item)
 				continue;
 			Guy *g=AddGuy((int)(x*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(int)(y*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,0,MONS_JACK);
@@ -3292,7 +3292,7 @@ void RandomRespawnMap(Map *map)
 
 	if(player.shouldMonsters>areMonsters)	// not as many monsters as there should be
 	{
-		if((rand()%player.shouldMonsters)>(player.shouldMonsters-areMonsters))
+		if(MGL_random(player.shouldMonsters)>(player.shouldMonsters-areMonsters))
 			return;	// nope, not serious enough
 	}
 	else
@@ -3303,15 +3303,15 @@ void RandomRespawnMap(Map *map)
 	{
 		if(player.potionType!=POT_MONSTER)
 		{
-			x=rand()%map->width;
-			y=rand()%map->height;
+			x=MGL_random(map->width);
+			y=MGL_random(map->height);
 		}
 		else
 		{
 			if(goodguy)
 			{
-				x=goodguy->mapx-30+(rand()%61);
-				y=goodguy->mapy-30+(rand()%61);
+				x=goodguy->mapx-30+MGL_random(61);
+				y=goodguy->mapy-30+MGL_random(61);
 				if(x<0)
 					x=0;
 				if(y<0)
@@ -3599,7 +3599,7 @@ void AddMapGuys(Map *map)
 								if(g)
 								{
 									g->mind2=2;
-									g->mind3=rand()%256;
+									g->mind3=MGL_random(256);
 								}
 							}
 						}
@@ -3997,9 +3997,9 @@ void DropJunkItem(byte type,int x,int y)
 		odds=70;
 	// modify odds with Packrat talent
 	odds+=(int)TalentBonus(TLT_PACKRAT);
-	if((rand()%100)<odds)
+	if(MGL_random(100)<odds)
 	{
-		b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+		b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 		if(b)
 		{
 			b->anim=type;
@@ -4023,7 +4023,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 	if(player.parka.magic==EM_LUCKY)
 		luck++;
 
-	money=rand()%((level/5)+2+luck);
+	money=MGL_random((level/5)+2+luck);
 
 	luck=(int)SpecificSkillVal(0,SKILL_LUCK);
 	if(player.parka.magic==EM_LUCKY)
@@ -4034,12 +4034,12 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 	if(player.potionType==POT_LUCKENBRAU)
 		luck+=PotionEffect(player.potionType,player.potionPower);
 
-	itemdrop=rand()%100;
+	itemdrop=MGL_random(100);
 	odds=8*(100+luck)/100;
 	if(monsType[guytype].location&ML_BOSS)
 	{
 		odds=100000;	// bosses always drop something
-		money+=rand()%(level);	// and drop randomly up to level more money
+		money+=MGL_random(level);	// and drop randomly up to level more money
 		bossDrop=1;
 	}
 	if(ModifierOn(MOD_MERCHANT))
@@ -4050,7 +4050,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 
 	if(itemdrop<odds)
 	{
-		b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+		b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 		if(b)
 		{
 			EquipCreateItem(level,&type,&b->target,&b->owner);
@@ -4065,9 +4065,9 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 		case MONS_CARAVAN:
 			if(player.var[VAR_QUESTASSIGN+QUEST_HIGHWAY] && !player.var[VAR_QUESTDONE+QUEST_HIGHWAY] && player.var[VAR_SNUGGLY]==0)
 			{
-				if((rand()%100)<50)
+				if(MGL_random(100)<50)
 				{
-					b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
 						b->anim=IT_STOLEN;
@@ -4109,9 +4109,9 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 			break;
 		case MONS_BADGER3:
 			DropJunkItem(IT_CLAW,x,y);
-			if(player.var[VAR_QUESTASSIGN+QUEST_TOYS2] && !player.var[VAR_QUESTDONE+QUEST_TOYS2] && GotItem(IT_TOYCRYSTAL)<20 && (rand()%100)<40)
+			if(player.var[VAR_QUESTASSIGN+QUEST_TOYS2] && !player.var[VAR_QUESTDONE+QUEST_TOYS2] && GotItem(IT_TOYCRYSTAL)<20 && MGL_random(100)<40)
 			{
-				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_TOYCRYSTAL;
@@ -4120,7 +4120,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 			}
 			break;
 		case MONS_EVILBOT:
-			DropJunkItem(IT_LOG+(rand()%9),x,y);	// randomly drop any type of junk
+			DropJunkItem(IT_LOG+MGL_random(9),x,y);	// randomly drop any type of junk
 			break;
 		case MONS_MOUSE:
 		case MONS_MOUSE2:
@@ -4171,7 +4171,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 			break;
 			// BOSSES WITH SPECIAL DROPS ----------------------------------
 		case MONS_JACK:
-			b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+			b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 			if(b)
 			{
 				b->anim=IT_ARTBIT;
@@ -4182,7 +4182,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 			player.var[VAR_RATBOSS]=1;
 			if(!SkillHave(SKILL_RESTORE))
 			{
-				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_SCROLL;
@@ -4195,7 +4195,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 		case MONS_PUPPET2:	// Magic Hat boss
 			if(!SkillHave(SKILL_DEFENSE))
 			{
-				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_SCROLL;
@@ -4209,7 +4209,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 		case MONS_MONKEY2:	// stinky sock boss
 			if(!SkillHave(SKILL_POISON))
 			{
-				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_SCROLL;
@@ -4223,7 +4223,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 		case MONS_ROSE:	// Stone Rose boss
 			if(!SkillHave(SKILL_BRAMBLES))
 			{
-				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_SCROLL;
@@ -4235,7 +4235,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 		case MONS_KLONK:
 			if(GotItem(IT_KEY1)==0)
 			{
-				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_KEY1;
@@ -4247,7 +4247,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 		case MONS_TEDDY3:	// berserker bear boss
 			if(!SkillHave(SKILL_BERSERK))
 			{
-				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_SCROLL;
@@ -4264,7 +4264,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 		case MONS_BURNINGBUSH:
 			if(!SkillHave(SKILL_BURNINATE))
 			{
-				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_SCROLL;
@@ -4276,7 +4276,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 		case MONS_TRIGUN:
 			if(!SkillHave(SKILL_TRIPLE))
 			{
-				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_SCROLL;
@@ -4303,7 +4303,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 				case 5:
 				case 7:
 				case 9:
-					b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
 						b->anim=IT_PRESENT;
@@ -4313,7 +4313,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 				case 2:
 					if(!SkillHave(SKILL_LUCK))
 					{
-						b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+						b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 						if(b)
 						{
 							b->anim=IT_SCROLL;
@@ -4324,7 +4324,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 				case 4:
 					if(!SkillHave(SKILL_PERSUADE))
 					{
-						b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+						b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 						if(b)
 						{
 							b->anim=IT_SCROLL;
@@ -4335,7 +4335,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 				case 6:
 					if(!SkillHave(SKILL_TURRET))
 					{
-						b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+						b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 						if(b)
 						{
 							b->anim=IT_SCROLL;
@@ -4346,7 +4346,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 				case 8:
 					if(!SkillHave(SKILL_ICECUBE))
 					{
-						b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+						b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 						if(b)
 						{
 							b->anim=IT_SCROLL;
@@ -4357,7 +4357,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 				case 10:
 					if(!SkillHave(SKILL_PLAGUE))
 					{
-						b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+						b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 						if(b)
 						{
 							b->anim=IT_SCROLL;
@@ -4394,7 +4394,7 @@ void DropMoney(int money,int x,int y)
 	{
 		for(i=0;i<money/5;i++)
 		{
-			b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+			b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 			if(b)
 			{
 				b->anim=IT_TENCOIN;
@@ -4405,7 +4405,7 @@ void DropMoney(int money,int x,int y)
 	}
 	for(i=0;i<money;i++)
 	{
-		b=FireBullet(goodguy->ID,x,y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+		b=FireBullet(goodguy->ID,x,y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 		if(b)
 		{
 			b->anim=IT_COIN;
@@ -4541,8 +4541,8 @@ Guy *SummonGuy(int x,int y,int radius,byte type)
 
 	while(tries)
 	{
-		sx=x-radius+(rand()%(radius*2+1));
-		sy=y-radius+(rand()%(radius*2+1));
+		sx=x-radius+MGL_random(radius*2+1);
+		sy=y-radius+MGL_random(radius*2+1);
 		g=AddGuy(sx,sy,0,type);
 		if(g && g->CanWalkNoMons(sx,sy,curMap,&curWorld))
 		{
@@ -4678,8 +4678,8 @@ void AddHighwayPatrolFoes(Map *map)
 
 		while(tries-->0)
 		{
-			x=rand()%map->width;
-			y=rand()%map->height;
+			x=MGL_random(map->width);
+			y=MGL_random(map->height);
 
 
 			g=AddGuy((int)(x*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(int)(y*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,0,type);
@@ -4724,9 +4724,9 @@ void AddRumbleGuys2(Map *map,byte row,byte team)
 
 		while(tries-->0)
 		{
-			x=rand()%map->width;
+			x=MGL_random(map->width);
 
-			y=rand()%5;
+			y=MGL_random(5);
 			if(row==0)
 				y=6+y;
 			else
@@ -4953,7 +4953,7 @@ void EvilEye(byte mx,byte my,byte facing)
 	if(best!=-1)	// found someone to glare at
 	{
 		MakeSound(SND_IGNITE,guys[best].x,guys[best].y,SND_CUTOFF|SND_RANDOM,100);
-		FireBullet(goodguy->ID,guys[best].x-FIXAMT*24+(rand()%(FIXAMT*48+1)),guys[best].y-FIXAMT*24+(rand()%(FIXAMT*48+1)),0,0,BLT_FLAMEB,CurseDmg(1,GOOD));
+		FireBullet(goodguy->ID,guys[best].x-FIXAMT*24+MGL_random(FIXAMT*48+1),guys[best].y-FIXAMT*24+MGL_random(FIXAMT*48+1),0,0,BLT_FLAMEB,CurseDmg(1,GOOD));
 	}
 }
 

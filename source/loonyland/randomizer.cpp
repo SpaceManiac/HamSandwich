@@ -636,7 +636,7 @@ void RandomizeSeed()
 	static const char charset[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
 	seed = "";
 	while (seed.length() < MAX_SEED_LENGTH) {
-		seed += charset[rand() % std::size(charset)];
+		seed += charset[MGL_random(std::size(charset))];
 	}
 }
 

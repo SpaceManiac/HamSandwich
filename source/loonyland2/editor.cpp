@@ -535,19 +535,19 @@ word ProcessFloorChoice(int x,int y,word f)
 	switch(f)
 	{
 		case 0:	// basic rock ground, solid 3x3 pattern
-			if(rand()%8==0)
+			if(MGL_random(8)==0)
 				return threeby+15;
 			else
 				return threeby;
 			break;
 		case 3:	// basic snow, 3x3 pattern
-			if(rand()%5==0)
+			if(MGL_random(5)==0)
 				return threeby+63;
 			else
 				return threeby+3;
 			break;
 		case 60:	// basic dirt, 3x3 pattern
-			if(rand()%5==0)
+			if(MGL_random(5)==0)
 				return threeby+120;
 			else
 				return threeby+60;
@@ -577,7 +577,7 @@ word ProcessFloorChoice(int x,int y,word f)
 				threeby=0;	// upper left edge of snow
 			if(n[0]==0 && n[1]==1 && n[2]==1 && n[3]==0)
 				threeby=2;	// upper right edge of snow
-			return threeby+6+(rand()%3)*3;
+			return threeby+6+MGL_random(3)*3;
 			break;
 		case 66:	// rock/dirt interface
 			n[0]=DirtCheck(GetFloor(x+1,y,3));
@@ -673,7 +673,7 @@ word ProcessFloorChoice(int x,int y,word f)
 			return 435+(y%3)*20;
 			break;
 		case 534:
-			return 534+(rand()%5);
+			return 534+MGL_random(5);
 			break;
 		case 560:
 			return 560+(x%3)+(y%3)*20;
@@ -682,7 +682,7 @@ word ProcessFloorChoice(int x,int y,word f)
 			return 340+(x%3)+(y%3)*20;
 			break;
 		case 641: // purple stone
-			return 641-(641-625)*(rand()%2)+(x%3)+(y%3)*20;
+			return 641-(641-625)*MGL_random(2)+(x%3)+(y%3)*20;
 			break;
 
 	}
@@ -822,7 +822,7 @@ byte EditorMouseClick(void)
 						{
 							if(editopt.curWall==514)
 							{
-								curMap->map[i+j*curMap->width].wall=514+(rand()%5);
+								curMap->map[i+j*curMap->width].wall=514+MGL_random(5);
 								curMap->map[i+j*curMap->width].floor=curMap->map[i+j*curMap->width].wall-20;
 							}
 							else
@@ -853,70 +853,70 @@ byte EditorMouseClick(void)
 					case IT_TREE1:
 					case IT_TREE2:
 					case IT_TREE3:
-						editopt.curItem=IT_TREE1+(rand()%3);
+						editopt.curItem=IT_TREE1+MGL_random(3);
 						break;
 					case IT_POST1:
 					case IT_POST2:
 					case IT_POST3:
-						editopt.curItem=IT_POST1+(rand()%3);
+						editopt.curItem=IT_POST1+MGL_random(3);
 						break;
 					case IT_ROCK:
 					case IT_ROCK2:
-						editopt.curItem=IT_ROCK+(rand()%2);
+						editopt.curItem=IT_ROCK+MGL_random(2);
 						break;
 					case IT_ROCK3:
 					case IT_ROCK4:
-						editopt.curItem=IT_ROCK3+(rand()%2);
+						editopt.curItem=IT_ROCK3+MGL_random(2);
 						break;
 					case IT_DEADPLANT:
 					case IT_DEADPLANT2:
 					case IT_DEADPLANT3:
-						editopt.curItem=IT_DEADPLANT+(rand()%3);
+						editopt.curItem=IT_DEADPLANT+MGL_random(3);
 						break;
 					case IT_CAVEROCK:
 					case IT_CAVEROCK2:
 					case IT_CAVEROCK3:
-						editopt.curItem=IT_CAVEROCK+(rand()%3);
+						editopt.curItem=IT_CAVEROCK+MGL_random(3);
 						break;
 					case IT_SMLCAVEROCK:
 					case IT_SMLCAVEROCK2:
-						editopt.curItem=IT_SMLCAVEROCK+(rand()%2);
+						editopt.curItem=IT_SMLCAVEROCK+MGL_random(2);
 						break;
 					case IT_MTNROCK:
 					case IT_MTNROCK2:
 					case IT_MTNROCK3:
-						editopt.curItem=IT_MTNROCK+(rand()%3);
+						editopt.curItem=IT_MTNROCK+MGL_random(3);
 						break;
 					case IT_PURPLEROCK:
 					case IT_PURPLEROCK2:
-						editopt.curItem=IT_PURPLEROCK+(rand()%2);
+						editopt.curItem=IT_PURPLEROCK+MGL_random(2);
 						break;
 					case IT_PURPLEROCKSML:
 					case IT_PURPLEROCKSML2:
-						editopt.curItem=IT_PURPLEROCKSML+(rand()%2);
+						editopt.curItem=IT_PURPLEROCKSML+MGL_random(2);
 						break;
 					case IT_SHROOM:
 					case IT_SHROOM2:
-						editopt.curItem=IT_SHROOM+(rand()%2);
+						editopt.curItem=IT_SHROOM+MGL_random(2);
 						break;
 					case IT_SHROOMBIG:
 					case IT_SHROOMBIG2:
-						editopt.curItem=IT_SHROOMBIG+(rand()%2);
+						editopt.curItem=IT_SHROOMBIG+MGL_random(2);
 						break;
 					case IT_SHROOMPATCH:
 					case IT_SHROOMPATCH2:
-						editopt.curItem=IT_SHROOMPATCH+(rand()%2);
+						editopt.curItem=IT_SHROOMPATCH+MGL_random(2);
 						break;
 					case IT_CRYSTAL:
 					case IT_CRYSTAL2:
 					case IT_CRYSTAL3:
 					case IT_CRYSTAL4:
-						editopt.curItem=IT_CRYSTAL+(rand()%4);
+						editopt.curItem=IT_CRYSTAL+MGL_random(4);
 						break;
 					case IT_VINEWALL:
 					case IT_VINEWALL2:
 					case IT_VINEWALL3:
-						editopt.curItem=IT_VINEWALL+(rand()%3);
+						editopt.curItem=IT_VINEWALL+MGL_random(3);
 						break;
 				}
 				AddItem(tileX,tileY,editopt.curItem);
@@ -1570,11 +1570,11 @@ void Cavernize(void)
 					wal=252;
 
 				// random alternates for the normal part
-				if(wal==250 && (rand()%4)==0)
+				if(wal==250 && MGL_random(4)==0)
 					wal=253;
-				if(flr==230 && (rand()%4)==0)
+				if(flr==230 && MGL_random(4)==0)
 					flr=233;
-				if(flr==210 && (rand()%4)==0)
+				if(flr==210 && MGL_random(4)==0)
 					flr=213;
 
 				curMap->map[x+y*curMap->width].floor=flr;
@@ -1684,7 +1684,7 @@ void Gorgify(void)
 				else if(walls[5]==1)
 					flr=706+48;	// hole to upper left
 				else
-					flr=641+48-(641-625)*(rand()%2)+(x%3)+(y%3)*20;	// default is plain old ground
+					flr=641+48-(641-625)*MGL_random(2)+(x%3)+(y%3)*20;	// default is plain old ground
 
 				curMap->map[x+y*curMap->width].floor=flr;
 			}
@@ -1765,11 +1765,11 @@ void CavernizeBrown(byte adj)
 					wal=593+adj;
 
 				// random alternates for the normal part
-				if(wal==591+adj && (rand()%4)==0)
+				if(wal==591+adj && MGL_random(4)==0)
 					wal=594+adj;
-				if(flr==571+adj && (rand()%4)==0)
+				if(flr==571+adj && MGL_random(4)==0)
 					flr=574+adj;
-				if(flr==551+adj && (rand()%4)==0)
+				if(flr==551+adj && MGL_random(4)==0)
 					flr=554+adj;
 
 				curMap->map[x+y*curMap->width].floor=flr;
@@ -1845,7 +1845,7 @@ void CavernizeBrown(byte adj)
 				else if(walls[5]==1)
 					flr=706;	// hole to upper left
 				else
-					flr=641-(641-625)*(rand()%2)+(x%3)+(y%3)*20;	// default is plain old ground
+					flr=641-(641-625)*MGL_random(2)+(x%3)+(y%3)*20;	// default is plain old ground
 
 				curMap->map[x+y*curMap->width].floor=flr;
 			}
@@ -2348,7 +2348,7 @@ void EditorSaveWorld(const char *fname)
 {
 	char s[64];
 
-	sprintf(s,"backup/%s_back%d%d%d%d.llw",fname,rand()%10,rand()%10,rand()%10,rand()%10);
+	sprintf(s,"backup/%s_back%d%d%d%d.llw",fname,MGL_random(10),MGL_random(10),MGL_random(10),MGL_random(10));
 	SaveWorld(&world,s);
 	sprintf(s,"addons/%s",fname);
 	SaveWorld(&world,s);

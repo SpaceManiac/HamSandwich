@@ -695,7 +695,7 @@ void PlayerGetMonsterPoints(int level)
 	if(pp<1)
 		pp=1;
 
-	mul=(float)(rand()%(SkillTrainingAmount()+1));
+	mul=(float)MGL_random(SkillTrainingAmount()+1);
 	mul+=100;
 	if(player.potionType==POT_SMARTSAUCE)
 		mul+=PotionEffect(player.potionType,player.potionPower);
@@ -722,7 +722,7 @@ void PlayerGetBossPoints(int level)
 	if(pp<1)
 		pp=1;
 
-	mul=(float)(rand()%(SkillTrainingAmount()+1));
+	mul=(float)MGL_random(SkillTrainingAmount()+1);
 	mul+=100;
 	if(player.potionType==POT_SMARTSAUCE)
 		mul+=PotionEffect(player.potionType,player.potionPower);
@@ -954,7 +954,7 @@ void MinedSpot(Map *map,int x,int y)
 	MakeNormalSound(SND_DIG);
 	while(1)
 	{
-		n=rand()%100;
+		n=MGL_random(100);
 		t=IT_NONE;
 		if(n<20)	// 20% chance of silver
 			t=IT_SILVER;
@@ -967,18 +967,18 @@ void MinedSpot(Map *map,int x,int y)
 		else if(n<20+10+5+2+1)	// 1% chance of diamond
 			t=IT_DIAMOND;
 		// leaving 62% chance of JACK
-		if(t==IT_NONE && (rand()%100)<(byte)TalentBonus(TLT_MINING))
+		if(t==IT_NONE && MGL_random(100)<(byte)TalentBonus(TLT_MINING))
 			continue;	// give it another try if it failed and your mining skill allows it
 
 		if(t==IT_NONE)
 			break;
 
 		TalentPoint(TLT_MINING,1);
-		b=FireBullet(goodguy->ID,sx,sy,0,rand()%256,BLT_ITEM,0);
+		b=FireBullet(goodguy->ID,sx,sy,0,MGL_random(256),BLT_ITEM,0);
 		if(b)
 			b->anim=t;
 
-		if((rand()%100)<(byte)TalentBonus(TLT_MINING))
+		if(MGL_random(100)<(byte)TalentBonus(TLT_MINING))
 			continue;	// chance of redigging even if you got an item, based on the talent!
 		else
 			break;
@@ -1007,7 +1007,7 @@ void Dig(Map *map,int x,int y)
 					player.holesDug++;
 					map->map[i+j*map->width].item=IT_NONE;
 					ExplodeParticles2(PART_SNOW2,xx,yy,2,20,2);
-					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
 						b->anim=IT_HERBA;
@@ -1019,7 +1019,7 @@ void Dig(Map *map,int x,int y)
 					player.holesDug++;
 					map->map[i+j*map->width].item=IT_NONE;
 					ExplodeParticles2(PART_SNOW2,xx,yy,2,20,2);
-					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
 						b->anim=IT_SHARPSTONE;
@@ -1037,10 +1037,10 @@ void Dig(Map *map,int x,int y)
 					map->map[i+j*map->width].item=IT_NONE;
 					ExplodeParticles2(PART_DIRT,xx,yy,0,30,6);
 					MakeNormalSound(SND_DIG);
-					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
-						b->anim=IT_SUPPLIES+(rand()%2);
+						b->anim=IT_SUPPLIES+MGL_random(2);
 					}
 				}
 			}

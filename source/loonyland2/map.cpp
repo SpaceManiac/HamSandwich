@@ -196,7 +196,7 @@ void Map::Init(world_t *wrld)
 		if(map[i].item>=IT_KEY1 && map[i].item<=IT_KEY5 && GotItem(map[i].item))
 			map[i].item=IT_NONE;
 		if(player.var[VAR_GOURDDEAD] && map[i].item>=IT_VINEWALL && map[i].item<=IT_VINEWALL3)
-			map[i].item=IT_DEADVINE+(rand()%2);
+			map[i].item=IT_DEADVINE+MGL_random(2);
 		if(map[i].item==IT_ENERGYBARRIER && player.var[VAR_BARRIER+map[i].tag])
 			map[i].item=IT_NONE;
 		if(map[i].item==IT_STUMP && player.var[VAR_ROPED+map[i].tag])
@@ -429,13 +429,13 @@ void Map::Update(byte mode,world_t *world)
 					}
 				}
 			}
-			if(player.var[VAR_GOURDDEAD] && map[i].item>=IT_VINEWALL && map[i].item<=IT_VINEWALL3 && (rand()%1000)==0)
+			if(player.var[VAR_GOURDDEAD] && map[i].item>=IT_VINEWALL && map[i].item<=IT_VINEWALL3 && MGL_random(1000)==0)
 				map[i].item=IT_DEADVINE+map[i].item-IT_VINEWALL;	// randomly kill the vines over time
 			if(mode!=UPDATE_FADE)
 			{
 				if(map[i].item>=IT_SHROOM && map[i].item<=IT_SHROOMPATCH2 && config.shading==1)
 					BrightTorch(x,y,5,6);
-				if(rand()%2 && (map[i].item>=IT_CRYSTAL && map[i].item<=IT_CRYSTAL4))
+				if(MGL_random(2) && (map[i].item>=IT_CRYSTAL && map[i].item<=IT_CRYSTAL4))
 					BrightTorch(x,y,5,6);
 			}
 
@@ -2014,8 +2014,8 @@ byte DrawStones(Map *map,Guy *me,word dmg)
 		tries++;
 		if(tries==1000)
 			return (num<3);	// couldn't find any spots to do it!  returns 0 only if a complete failure (so boss can do something else)
-		x=rand()%(map->width);
-		y=rand()%(map->height);
+		x=MGL_random(map->width);
+		y=MGL_random(map->height);
 
 		if((map->map[x+y*map->width].tag==1 || map->map[x+y*map->width].tag==2) && (goodguy->mapx!=x && goodguy->mapy!=y))
 		{
@@ -2064,11 +2064,11 @@ void ExplodeStones(Map *map)
 					map->map[x+y*map->width].floor=298;	// edge
 				if(y<map->height-1 && map->map[x+(y+1)*map->width].floor==298)
 					map->map[x+(y+1)*map->width].floor=603;	// if there was an edge below it, we need to make it a hole instead
-				b=FireBullet(goodguy->ID,(x*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(y*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,(rand()%(FIXAMT*30)),(byte)(rand()%256),BLT_BLOCK4,0);
+				b=FireBullet(goodguy->ID,(x*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(y*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,MGL_random(FIXAMT*30),(byte)MGL_random(256),BLT_BLOCK4,0);
 				if(b)
 				{
-					b->dy=FIXAMT*8-FIXAMT*3+(rand()%(FIXAMT*6+1));
-					b->speed=FIXAMT*4-FIXAMT*2+(rand()%(FIXAMT*6));
+					b->dy=FIXAMT*8-FIXAMT*3+MGL_random(FIXAMT*6+1);
+					b->speed=FIXAMT*4-FIXAMT*2+MGL_random(FIXAMT*6);
 				}
 			}
 		}
