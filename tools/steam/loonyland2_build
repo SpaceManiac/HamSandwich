@@ -20,6 +20,14 @@ for platform in itch-linux itch-windows; do
 	rsync --mkpath --archive build/dist/loonyland2/ll2ce/ build/dist/loonyland2/$platform/installers/LL2CEinstall.exe/
 done
 
+# Pre-extract addons
+mkdir -p "build/dist/loonyland2/addons"
+for each in challenge epicadv knittel summerwoods ww6rb ww8qb; do
+	7z x "installers/ll2_$each.exe" -o"build/dist/loonyland2/addons/ll2_$each.exe" \
+		-x"!\$PLUGINSDIR"
+	touch "build/dist/loonyland2/addons/ll2_$each.exe.enabled"
+done
+
 # Linux executables
 echo "==== Linux build ===="
 ./container bash -c "

@@ -44,5 +44,14 @@
 				"Recursive" "1"
 			}
 		}
+		"4499235"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "addons/*"
+				"DepotPath" "installers/"
+				"Recursive" "1"
+			}
+		}
 	}
 }
