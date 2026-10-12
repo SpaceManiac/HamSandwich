@@ -26,6 +26,11 @@ static byte checkActive=0;
 static byte areMonsters;
 static byte deathTag;
 
+Guy* GuyPtr::get() const
+{
+	return id == INVALID ? nullptr : &guys[id];
+}
+
 //------------------------------------------------------------------------
 // CLASS GUY
 
@@ -1701,7 +1706,7 @@ void Guy::MonsterControl(Map *map,world_t *world)
 	if(type==MONS_GHOST && seq!=ANIM_DIE && goodguy && RangeToTarget(this,goodguy)>FIXAMT*600)
 		DoMove(this,ANIM_DIE,128,1,0,0);
 
-	monsType[type].aiFunc(this,map,world,target);
+	monsType[type].aiFunc(this,map,world,target.get());
 }
 
 void Guy::GetStunned(word amt)
@@ -2805,15 +2810,8 @@ void SaveGuys(SDL_IOStream *f)
 	{
 		if(guys[i].type!=MONS_NONE)
 		{
-			dword target = guys[i].target ? guys[i].target->ID : 65535;
-			dword parent = guys[i].parent ? guys[i].parent->ID : 65535;
-
-			// sizes should total to 124
-			SDL_WriteIO(f,&guys[i],offsetof(Guy, target));
-			SDL_WriteIO(f,&target,4);
-			SDL_WriteIO(f,&parent,4);
-			SDL_WriteIO(f,&guys[i].hp,sizeof(Guy) - offsetof(Guy, hp));
-			static_assert(sizeof(Guy) - offsetof(Guy, hp) + offsetof(Guy, target) + 4 + 4 == 124, "save compatibility broken; adjust this assertion if you are sure");
+			static_assert(sizeof(Guy) == 124, "save compatibility broken; adjust this assertion if you are sure");
+			SDL_WriteIO(f, &guys[i], sizeof(Guy));
 		}
 	}
 }
@@ -2828,25 +2826,11 @@ void LoadGuys(SDL_IOStream *f)
 
 	SDL_ReadIO(f,&num,sizeof(int));
 
-	for(i=0;i<num;i++)
+	for(int i = 0; i < num; i++)
 	{
-		dword target, parent;
-		// sizes should total to 124
-		SDL_ReadIO(f,&g,offsetof(Guy, target));
-		SDL_ReadIO(f,&target,4);
-		SDL_ReadIO(f,&parent,4);
-		SDL_ReadIO(f,&g.hp,sizeof(Guy) - offsetof(Guy, hp));
-		static_assert(sizeof(Guy) - offsetof(Guy, hp) + offsetof(Guy, target) + 4 + 4 == 124, "save compatibility broken; adjust this assertion if you are sure");
-
-		guys[g.ID]=g;
-		if(target==65535)
-			guys[g.ID].target=NULL;
-		else
-			guys[g.ID].target=&guys[target];
-		if(parent==65535)
-			guys[g.ID].parent=NULL;
-		else
-			guys[g.ID].parent=&guys[parent];
+		static_assert(sizeof(Guy) == 124, "save compatibility broken; adjust this assertion if you are sure");
+		SDL_ReadIO(f, &g, sizeof(Guy));
+		guys[g.ID] = g;
 	}
 	player.fireFlags&=(~FF_HELPERHERE);
 }
