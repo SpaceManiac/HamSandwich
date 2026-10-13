@@ -1339,7 +1339,7 @@ byte PickSkillToBoost(byte type)
 	return 1;
 }
 
-void LearnSkill(byte s)
+bool LearnSkill(byte s)
 {
 	char txt[64];
 
@@ -1365,8 +1365,9 @@ void LearnSkill(byte s)
 			NewMessage(txt,0);
 			EnterNewSkill(50);
 		}
-		return;
+		return true;
 	}
+	return false;
 }
 
 word SkillTrainingAmount(void)

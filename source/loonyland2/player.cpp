@@ -454,13 +454,15 @@ byte PlayerGetItem(byte itm,int val1,int val2)
 			return 0;
 			break;
 		case IT_SCROLL:
-			LearnSkill((byte)val1);
-			TipEvent(TIP_SKILL);
-			if(HaveTwoOfASchool())
-				TipEvent(TIP_SYNERGY);
+			if (LearnSkill((byte)val1))
+			{
+				TipEvent(TIP_SKILL);
+				if(HaveTwoOfASchool())
+					TipEvent(TIP_SYNERGY);
 
-			MakeNormalSound(SND_SPECIALGET);
-			QuestReportEvent(QE_SKILL,val1);
+				MakeNormalSound(SND_SPECIALGET);
+				QuestReportEvent(QE_SKILL,val1);
+			}
 			return 0;
 			break;
 		case IT_PRESENT:
