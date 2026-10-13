@@ -1621,10 +1621,6 @@ void Guy::EditorUpdate(Map *map)
 
 	mapx=(x>>FIXSHIFT)/TILE_WIDTH;
 	mapy=(y>>FIXSHIFT)/TILE_HEIGHT;
-	if(mapx>=0 && mapx<map->width && mapy>=0 && mapy<map->height)
-		bright=map->map[mapx+mapy*map->width].templight;
-	else
-		bright=0;
 
 	if(type==player.monsType)
 	{
@@ -2534,11 +2530,6 @@ void UpdateGuys(Map *map,world_t *world)
 	{
 		if(guys[i].type!=MONS_NONE && guys[i].IsActive(map))
 		{
-			if(guys[i].mapx>=0 && guys[i].mapx<curMap->width && guys[i].mapy>=0 && guys[i].mapy<curMap->height)
-				guys[i].bright=map->map[guys[i].mapx+guys[i].mapy*map->width].templight;
-			else
-				guys[i].bright=0;
-
 			numRuns=1;
 			numRenders=1;
 
@@ -2632,6 +2623,17 @@ void UpdateGuys(Map *map,world_t *world)
 			}
 		}
 	}
+
+	for(i=0;i<maxGuys;i++)
+	{
+		if(guys[i].type!=MONS_NONE)
+		{
+			if(guys[i].mapx>=0 && guys[i].mapx<curMap->width && guys[i].mapy>=0 && guys[i].mapy<curMap->height)
+				guys[i].bright=map->map[guys[i].mapx+guys[i].mapy*map->width].templight;
+			else
+				guys[i].bright=0;
+		}
+	}
 }
 
 void EditorUpdateGuys(Map *map)
@@ -2641,6 +2643,17 @@ void EditorUpdateGuys(Map *map)
 	for(i=0;i<maxGuys;i++)
 		if(guys[i].type!=MONS_NONE)
 			guys[i].EditorUpdate(map);
+
+	for(i=0;i<maxGuys;i++)
+	{
+		if(guys[i].type!=MONS_NONE)
+		{
+			if(guys[i].mapx>=0 && guys[i].mapx<curMap->width && guys[i].mapy>=0 && guys[i].mapy<curMap->height)
+				guys[i].bright=map->map[guys[i].mapx+guys[i].mapy*map->width].templight;
+			else
+				guys[i].bright=0;
+		}
+	}
 }
 
 void PrepGuys(Map *map)
