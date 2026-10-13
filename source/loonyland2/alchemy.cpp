@@ -194,7 +194,7 @@ void PlantHerbs(Map *map,world_t *world)
 	AddCracks(map,world,amt[6]);	// mining cracks
 }
 
-void GuyDropPotion(byte level,byte *type,int *val1,int *val2)
+void GuyDropPotion(byte level, byte *type, unaligned_int *val1, unaligned_int *val2)
 {
 	// some potions are likelier than others, odds add to 100
 	byte odds[20]={

@@ -289,7 +289,7 @@ void DescribeGlasses(int x,int y)
 	}
 }
 
-void GuyDropLens(byte level,byte *type,int *val1,int *val2)
+void GuyDropLens(byte level, byte *type, unaligned_int *val1, unaligned_int *val2)
 {
 	int i;
 	int total,chose;

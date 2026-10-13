@@ -1242,7 +1242,7 @@ byte SimpleEquipAdd(equip_t *e)
 	return 0;	// no open slots!
 }
 
-void EquipCreateItem(byte level,byte *type,int *val1,int *val2)
+void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int *val2)
 {
 	byte val,spd,sk[3],magic;
 	byte upAmt;
