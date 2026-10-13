@@ -71,6 +71,7 @@ TASK(int) main(int argc, char* argv[])
 	while(1)
 	{
 		player.var[VAR_COMMENTARY]=0;
+		SetMusicVolume(opt.music*2);
 		Song(SONG_FACTORY);
 		switch(AWAIT MainMenu(mainmgl))
 		{
