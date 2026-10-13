@@ -350,7 +350,7 @@ void Map::Update(byte mode,world_t *world)
 	UpdateWater();
 
 	timeToReset++;
-	if(timeToReset<2)
+	if(timeToReset<2 && mode != UPDATE_EDIT)
 		return;
 
 	timeToAnim++;
