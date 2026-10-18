@@ -2628,7 +2628,7 @@ void UpdateGuys(Map *map,world_t *world)
 	{
 		if(guys[i].type!=MONS_NONE)
 		{
-			if(guys[i].mapx>=0 && guys[i].mapx<curMap->width && guys[i].mapy>=0 && guys[i].mapy<curMap->height)
+			if(guys[i].mapx>=0 && guys[i].mapx<map->width && guys[i].mapy>=0 && guys[i].mapy<map->height)
 				guys[i].bright=map->map[guys[i].mapx+guys[i].mapy*map->width].templight;
 			else
 				guys[i].bright=0;
@@ -2648,7 +2648,7 @@ void EditorUpdateGuys(Map *map)
 	{
 		if(guys[i].type!=MONS_NONE)
 		{
-			if(guys[i].mapx>=0 && guys[i].mapx<curMap->width && guys[i].mapy>=0 && guys[i].mapy<curMap->height)
+			if(guys[i].mapx>=0 && guys[i].mapx<map->width && guys[i].mapy>=0 && guys[i].mapy<map->height)
 				guys[i].bright=map->map[guys[i].mapx+guys[i].mapy*map->width].templight;
 			else
 				guys[i].bright=0;
@@ -2668,7 +2668,7 @@ void PrepGuys(Map *map)
 		{
 			guys[i].mapx=(guys[i].x>>FIXSHIFT)/TILE_WIDTH;
 			guys[i].mapy=(guys[i].y>>FIXSHIFT)/TILE_HEIGHT;
-			if(guys[i].mapx>=0 && guys[i].mapx<curMap->width && guys[i].mapy>=0 && guys[i].mapy<curMap->height)
+			if(guys[i].mapx>=0 && guys[i].mapx<map->width && guys[i].mapy>=0 && guys[i].mapy<map->height)
 				guys[i].bright=map->map[guys[i].mapx+guys[i].mapy*map->width].templight;
 		}
 	}
