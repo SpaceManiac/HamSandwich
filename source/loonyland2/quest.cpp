@@ -13,7 +13,7 @@
 #include "leveldef.h"
 #include "achieve.h"
 
-char questName[NUM_QUESTS][32]={
+static const char questName[NUM_QUESTS][32]={
 	"Wood You Help?",
 	"Presents Absent",
 	"Prove Yourself",
@@ -68,7 +68,7 @@ char questName[NUM_QUESTS][32]={
 	"Happy Stick Showdown",
 };
 
-char altQuestName[10][32]={
+static const char altQuestName[10][32]={
 	"The Buddy System",
 	"Rising Ranks",
 	"Clean Their Clocks",
@@ -81,7 +81,7 @@ char altQuestName[10][32]={
 	"Something's Fishy",
 };
 
-char questDesc[NUM_QUESTS*4][64]={
+static const char questDesc[NUM_QUESTS*4][64]={
 	// #0 - Collect Logs
 	"Collect 10 Logs from wooden monsters and bring them to",
 	"Woody Woodsman, and he will teach you Axe Mastery.",
@@ -334,7 +334,7 @@ char questDesc[NUM_QUESTS*4][64]={
 	"",
 };
 
-char altQuestDesc[10*4][64]={
+static const char altQuestDesc[10*4][64]={
 	// #30 - The Buddy System
 	"Befriend some allies on the surface before risking",
 	"the horrors of the underworld.",
@@ -387,7 +387,7 @@ char altQuestDesc[10*4][64]={
 	"",
 };
 
-char chatName[44][32]={
+static const char chatName[44][32]={
 	// 0
 	"Talking to Yourself",
 	// 1
@@ -478,7 +478,7 @@ char chatName[44][32]={
 	"Happy Stick Bird",
 };
 
-char chatOfs[44][2]={
+static const char chatOfs[44][2]={
 	{0,0},	// loony
 	{0,0},	// unused
 	{25,-10},	// kinyova
@@ -525,7 +525,7 @@ char chatOfs[44][2]={
 	{40,40},		// bird
 };
 
-Convo talk[]={
+static const Convo talk[]={
 	// 0
 	{"It's a lovely day, eh?"
 	 "",
@@ -1991,7 +1991,7 @@ void ExitChatStuff(void)
 	}
 }
 
-char *QuestName(byte quest)
+const char *QuestName(byte quest)
 {
 	if(player.var[VAR_SNUGGLY] && (quest>=QUEST_ALLIES && quest<=QUEST_FURNACE))
 		return altQuestName[quest-QUEST_ALLIES];
