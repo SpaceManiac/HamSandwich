@@ -1811,10 +1811,10 @@ static const Convo talk[]={
 	 // TOYMONGER in GORGE
 	 // 339 reintro + quest
 	{"Ah, you've made it!  I was working on restoring my factory, and thinking about what I owed you... I "
-	 "decided I couldn't just let",
+	 "decided I couldn't just let you go on",
 	 0,340},
 	 // 340
-	{"you go on and get yourself killed for the sake of our little community.  I heard about the Baron, which "
+	{"and get yourself killed for the sake of our little community.  I heard about the Baron, which "
 	 "honestly comes as no surprise, really.  The old boy's been embroiled",
 	 0,341},
 	 // 341
