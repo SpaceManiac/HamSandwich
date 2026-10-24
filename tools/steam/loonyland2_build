@@ -34,10 +34,12 @@ echo "==== Linux build ===="
 	set -euo pipefail
 	cmake --preset linux-x86_64-release
 	# Steam
-	cmake --build build/cmake-linux-x86_64-release --target loonyland2
+	cmake --build build/cmake-linux-x86_64-release --target loonyland2 absurdarea
 	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/steam-linux --component generic/executables
 	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/steam-linux --component loonyland2/executables
 	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/steam-assets --component loonyland2/assets
+	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/absurdarea-steam-linux --component absurdarea/executables
+	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/absurdarea-steam-assets --component absurdarea/assets
 	# Itch
 	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/itch-linux --component generic/executables
 	cmake --install build/cmake-linux-x86_64-release --strip --prefix build/dist/loonyland2/itch-linux --component loonyland2/executables
@@ -49,10 +51,11 @@ echo "==== Windows build ===="
 tools/windows-cross/container bash -c "
 	set -euo pipefail
 	cmake --preset windows-i686-release -Wno-dev
-	cmake --build build/cmake-windows-i686-release --target loonyland2
+	cmake --build build/cmake-windows-i686-release --target loonyland2 absurdarea
 	# Steam
 	cmake --install build/cmake-windows-i686-release --strip --prefix build/dist/loonyland2/steam-windows --component generic/executables
 	cmake --install build/cmake-windows-i686-release --strip --prefix build/dist/loonyland2/steam-windows --component loonyland2/executables
+	cmake --install build/cmake-windows-i686-release --strip --prefix build/dist/loonyland2/absurdarea-steam-windows --component absurdarea/executables
 	# Linux build already installs cross-platform Steam assets
 	# Itch
 	cmake --install build/cmake-windows-i686-release --strip --prefix build/dist/loonyland2/itch-windows --component generic/executables

@@ -53,5 +53,32 @@
 				"Recursive" "1"
 			}
 		}
+		"5503261"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "absurdarea-steam-assets/*"
+				"DepotPath" "."
+				"Recursive" "1"
+			}
+		}
+		"5503263"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "absurdarea-steam-windows/*"
+				"DepotPath" "."
+				"Recursive" "1"
+			}
+		}
+		"5503264"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "absurdarea-steam-linux/*"
+				"DepotPath" "."
+				"Recursive" "1"
+			}
+		}
 	}
 }
