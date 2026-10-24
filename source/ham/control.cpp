@@ -3,6 +3,7 @@
 #include <vector>
 #include <algorithm>
 #include <utility>
+#include <memory>
 #include "mgldraw.h"
 #include "log.h"
 #include "softjoystick.h"
@@ -15,14 +16,18 @@ static byte lastScanCode;
 // normal mapped controls: kbd, joystick, etc.
 static dword keyState, keyTap;
 static dword keyState2[NUM_KEYBOARDS];
+static dword oldKeys;		// AA fix!
 // fixed arrow keys and return controls
 static dword arrowState, arrowTap;
+static dword oldArrows;		// AA fix!
 static dword lockOut;
 
 // joysticks
 static std::vector<owned::SDL_Gamepad> joysticks;
 static SDL_Gamepad *activeController = nullptr;
 static byte oldJoy;
+
+static byte gpstartdelay;	// AA start delay
 
 // mappings
 static byte kb[NUM_CONTROLS][NUM_KEYBOARDS];
@@ -49,11 +54,14 @@ void InitControls(byte scheme)
 	lastScanCode=0;
 	keyState=0;
 	keyTap=0;
+	oldKeys=0;		// AA fix
 	menuGamepad = 0;
 	menuControls = 0;
 	arrowState=0;
 	arrowTap=0;
+	oldArrows=0;	// AA fix
 	oldJoy=0;
+	gpstartdelay=0;	// AA fix
 	stickDeadZone = 25;
 	controls = 0;
 	taps = 0;
@@ -96,6 +104,7 @@ byte GetTaps()
 	GetJoyState();  // Updates keyTap.
 	byte result = keyTap;
 	keyTap = 0;
+	oldKeys = keyState;			// AA fix
 	return result | SoftJoystickTaps();
 }
 
@@ -108,6 +117,7 @@ byte GetArrowTaps()
 {
 	byte result = arrowTap;
 	arrowTap = 0;
+	oldArrows = arrowState;		// AA fix
 	return result;
 }
 
@@ -265,7 +275,8 @@ void ControlKeyDown(SDL_Scancode k)
 				else
 				{
 					keyState |= bit;
-					keyTap |= bit;
+					if (!(oldKeys & bit))	// AA fix
+						keyTap |= bit;
 					keyState2[i] |= bit;
 				}
 			}
@@ -277,24 +288,29 @@ void ControlKeyDown(SDL_Scancode k)
 	switch(k)
 	{
 		case SDL_SCANCODE_UP:
+			if (!(oldArrows&CONTROL_UP))	// AA fix
+				arrowTap |= CONTROL_UP;
 			arrowState |= CONTROL_UP;
-			arrowTap |= CONTROL_UP;
 			break;
 		case SDL_SCANCODE_DOWN:
+			if (!(oldArrows&CONTROL_DN))	// AA fix
+				arrowTap |= CONTROL_DN;
 			arrowState |= CONTROL_DN;
-			arrowTap |= CONTROL_DN;
 			break;
 		case SDL_SCANCODE_LEFT:
+			if (!(oldArrows&CONTROL_LF))	// AA fix
+				arrowTap |= CONTROL_LF;
 			arrowState |= CONTROL_LF;
-			arrowTap |= CONTROL_LF;
 			break;
 		case SDL_SCANCODE_RIGHT:
+			if (!(oldArrows&CONTROL_RT))	// AA fix
+				arrowTap |= CONTROL_RT;
 			arrowState |= CONTROL_RT;
-			arrowTap |= CONTROL_RT;
 			break;
 		case SDL_SCANCODE_RETURN:
+			if (!(oldArrows&CONTROL_B1))	// AA fix
+				arrowTap |= CONTROL_B1;
 			arrowState |= CONTROL_B1;
-			arrowTap |= CONTROL_B1;
 			break;
 		case SDL_SCANCODE_SPACE:
 			arrowState |= CONTROL_B2;
@@ -719,4 +735,27 @@ void LockOutControl(dword c,bool locked)
 void SetDpadToMode(bool yep)
 {
 	dpadToMove = yep;
+}
+
+// AA start delay fixes
+
+bool GetGamepadStart()
+{
+	return gpstartdelay==0 && (GetGamepadButtons() & (1 << SDL_GAMEPAD_BUTTON_START));
+}
+
+void FreezeGamepadStart()
+{
+	gpstartdelay = 10;
+}
+
+void FreeGamepadStart()
+{
+	gpstartdelay = 0;
+}
+
+void AdvanceGamepadStart()
+{
+	if (gpstartdelay>0)
+		--gpstartdelay;
 }

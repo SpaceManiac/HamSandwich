@@ -113,4 +113,10 @@ HAM_API byte ControlScheme(void);
 HAM_API void SetDpadToMode(bool yep);
 HAM_API void SetInMenu(bool inMenu);
 
+// AA Start delay fixes
+bool GetGamepadStart();
+void FreezeGamepadStart();
+void FreeGamepadStart();
+void AdvanceGamepadStart();
+
 #endif  // HAMCONTROL_H
