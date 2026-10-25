@@ -1404,7 +1404,7 @@ byte UpdateService(MGLDraw *mgl)
 	oldc=c;
 
 	HandleServiceKeyPresses(mgl);
-	if(lastKey==27)	// hit ESC to exit shop
+	if(lastKey==27 || (GetGamepadButtons() & (1<<SDL_GAMEPAD_BUTTON_BACK)))	// hit ESC to exit shop
 	{
 		if(shopType==SVC_ALCHEMY)
 		{

@@ -1870,13 +1870,13 @@ void ScanChests(void)
 		{
 			if(world.map[i]->map[j].item==IT_PRESENT)
 			{
-				if(pres[world.map[i]->map[j].tag]!=0)
+				// if(pres[world.map[i]->map[j].tag]!=0)
 					SDL_IOprintf(f.get(), "Present #%d in %d and %d!\n",world.map[i]->map[j].tag,pres[world.map[i]->map[j].tag]-1,i);
 				pres[world.map[i]->map[j].tag]=i+1;
 			}
 			if(world.map[i]->map[j].item>=IT_CHEST1 && world.map[i]->map[j].item<=IT_CHEST5)
 			{
-				if(chest[world.map[i]->map[j].tag]!=0)
+				// if(chest[world.map[i]->map[j].tag]!=0)
 					SDL_IOprintf(f.get(), "Chest #%d in %d and %d!\n",world.map[i]->map[j].tag,chest[world.map[i]->map[j].tag]-1,i);
 				chest[world.map[i]->map[j].tag]=i+1;
 			}
