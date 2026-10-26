@@ -4,6 +4,7 @@
 #include "player.h"
 #include "game.h"
 #include "quest.h"
+#include "steam.h"
 
 void PlantAsbestos(Map *map,world_t *world,byte amt)
 {
@@ -348,6 +349,7 @@ void DrinkPotion(byte type,byte lvl)
 	player.potionType=type;
 	player.potionPower=lvl;
 	player.potionsDrunk++;
+	Steam()->IncrementStat("potionsDrunk");
 	TalentPoint(TLT_MIXOLOGY,1+lvl/2);
 	MakeNormalSound(SND_DRINKPOTION);
 	PlayerCalcStats();

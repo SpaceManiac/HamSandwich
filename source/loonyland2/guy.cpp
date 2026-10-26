@@ -14,6 +14,7 @@
 #include "achieve.h"
 #include "services.h"
 #include "config.h"
+#include "steam.h"
 
 Guy *goodguy;
 Guy *meleeAttacker;
@@ -205,6 +206,12 @@ byte Walkable(Guy *me,int x,int y,Map *map,world_t *world)
 			m->itemInfo=1;
 			player.var[VAR_CHEST+m->tag]=1;
 			ChestPop(m->item,x,y);
+
+			int count = 0;
+			for(int i = 0; i < 50; ++i)
+				count += player.var[VAR_CHEST + i] ? 1 : 0;
+			Steam()->SetStat("chests_max", count);
+			Steam()->IncrementStat("chests_total");
 		}
 		else
 		{
@@ -2169,7 +2176,10 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 	hp-=damage;
 
 	if(team==EVIL)
+	{
 		player.damageDone+=damage;
+		Steam()->IncrementStat("damageDone", damage);
+	}
 
 	// fire or explosion damage done to an enemy boost Combustion talent
 	if(team==EVIL && meleeAttacker==NULL && (bulletHittingType==BLT_FLAME2 || bulletHittingType==BLT_AXEBOOM || bulletHittingType==BLT_BONEBOOM ||
@@ -2248,8 +2258,12 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 		action=ACTION_BUSY;
 		reload=0;
 
-		if(type==player.monsType && player.var[VAR_DEATHS]<255)
-			player.var[VAR_DEATHS]++;
+		if(type==player.monsType)
+		{
+			if (player.var[VAR_DEATHS]<255)
+				player.var[VAR_DEATHS]++;
+			Steam()->IncrementStat("deaths");
+		}
 
 		if(team==EVIL && PlagueOn() && Distance(x,y,goodguy->x,goodguy->y)<=(int)(SpecificSkillVal(1,SKILL_PLAGUE)*FIXAMT))
 		{

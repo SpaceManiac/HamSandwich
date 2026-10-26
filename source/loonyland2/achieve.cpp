@@ -5,6 +5,7 @@
 #include "options.h"
 #include "title.h"
 #include "steam.h"
+#include <algorithm>
 
 typedef struct achieve_t
 {
@@ -133,7 +134,7 @@ achieve_t achievement[100]={
 	{"Bofrffvir","100 bs rirel Znqpnc Pelfgny.",ACH_SPECIAL,0},
 };
 
-mod_t mod[MAX_MODS]={
+static const mod_t mod[MAX_MODS]={
 	{"None","You haven't chosen a Modifier yet."},
 	{"Easy","You do double damage, and enemies do half damage."},
 	{"Hard","You do half damage, enemies do double damage.  Combining with Easy is the same as neither!"},
@@ -160,8 +161,8 @@ mod_t mod[MAX_MODS]={
 	{"Even","Gain 3 Skill Points per level instead of an increasing amount."},
 };
 
-byte modHoriz[10]={MOD_LITERACY,MOD_KNIGHT,MOD_SKILLBOR,MOD_TRAMPLE,MOD_TIRELESS,MOD_HEIR,MOD_HAUNTED,MOD_TICKING,MOD_MERCHANT,MOD_EVEN};
-byte modVert[10]={MOD_EXPERT,MOD_CROWDED,MOD_TOY,MOD_RUSH,MOD_IRONMAN,MOD_DISCO,MOD_VAMPIRE,MOD_LIQUID,MOD_GANGSTA,MOD_ARENA};
+static const byte modHoriz[10]={MOD_LITERACY,MOD_KNIGHT,MOD_SKILLBOR,MOD_TRAMPLE,MOD_TIRELESS,MOD_HEIR,MOD_HAUNTED,MOD_TICKING,MOD_MERCHANT,MOD_EVEN};
+static const byte modVert[10]={MOD_EXPERT,MOD_CROWDED,MOD_TOY,MOD_RUSH,MOD_IRONMAN,MOD_DISCO,MOD_VAMPIRE,MOD_LIQUID,MOD_GANGSTA,MOD_ARENA};
 
 byte ModifierOn(byte mod)
 {
@@ -408,19 +409,38 @@ void AchieveCheck(void)
 {
 	int i;
 
+	int skill_max = 0;
 	for(i=1;i<51;i++)
 	{
 		if(SpecificSkillLevel(i)>=15)
 			Achieved(ACH_SKILL,i);
 		if(SpecificSkillLevel(i)>=18)
 			Achieved(ACH_SPECIAL,27);
+		skill_max = std::max(0, (int)SpecificSkillLevel(i));
 	}
+	static int last_skill_max = 0;
+	if (last_skill_max != skill_max && Steam()->SetStat("skill_max", skill_max))
+	{
+		last_skill_max = skill_max;
+	}
+
 	for(i=0;i<30;i++)
 		if(player.talentLevel[i]==10)
 			Achieved(ACH_TALENT,i);
+
+	int itemstack = 0;
 	for(i=0;i<MAX_EQUIP;i++)
+	{
 		if(player.items[i].count==255)
 			Achieved(ACH_SPECIAL,66);
+		itemstack = std::max(0, (int)player.items[i].count);
+	}
+	static int last_itemstack = 0;
+	if (last_itemstack != itemstack && Steam()->SetStat("itemstack", itemstack))
+	{
+		last_itemstack = itemstack;
+	}
+
 	if(player.money==MAX_MONEY)
 		Achieved(ACH_SPECIAL,88);
 }

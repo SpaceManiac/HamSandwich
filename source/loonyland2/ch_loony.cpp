@@ -8,6 +8,7 @@
 #include "glasses.h"
 #include "madcap.h"
 #include "achieve.h"
+#include "steam.h"
 
 #define PLYR_ACCEL	(FIXAMT*3/2)
 #define PLYR_DECEL	(FIXAMT*3/4)
@@ -29,6 +30,7 @@ void LoonyFire(Guy *me)
 			DoMove(me,ANIM_A4,512,1,me->dx,me->dy);
 			player.boredom=0;
 			player.shotsFired++;
+			Steam()->IncrementStat("shotsFired");
 			FireBullet(me->ID,me->x,me->y,FIXAMT*20+me->z,me->facing*32,BLT_BOOMAXE,DamageAmt(SpecificSkillVal(0,SKILL_AIRSTRIKE),GOOD));
 			player.reload=10;
 			return;
@@ -63,6 +65,7 @@ void LoonyFire(Guy *me)
 		me->frmAdvance=128;
 	}
 	player.shotsFired++;
+	Steam()->IncrementStat("shotsFired");
 
 	if(player.axe.magic==EM_GHOSTLY)
 	{
@@ -517,6 +520,7 @@ void CastSpell(Guy *me)
 		}
 	}
 	player.specialShotsFired++;
+	Steam()->IncrementStat("specialShotsFired");
 
 	switch(sp)
 	{

@@ -127,6 +127,13 @@ public:
 					CompleteAchievement(ach);
 				}
 			}
+			for (int goal = 0; goal < 12; ++goal)
+			{
+				if (opt.galPix[goal])
+				{
+					CompleteGalleryGoal(goal);
+				}
+			}
 		}
 	}
 
@@ -174,6 +181,41 @@ public:
 				stats_store_cooldown = 2;
 			}
 		}
+	}
+
+	void IncrementStat(const char* stat, int amount = 1) override
+	{
+		if (!steam_stats_ready)
+		{
+			// TODO: save for later?
+			return;
+		}
+
+		int32_t steamValue;
+		if (SteamUserStats()->GetStat(stat, &steamValue) && steamValue <= INT32_MAX - amount)
+		{
+			steamValue += amount;
+			if (SteamUserStats()->SetStat(stat, steamValue))
+			{
+				stats_need_store = true;
+			}
+		}
+	}
+
+	bool SetStat(const char* stat, int amount) override
+	{
+		if (!steam_stats_ready)
+		{
+			return false;
+		}
+
+		int32_t steamValue;
+		if (SteamUserStats()->GetStat(stat, &steamValue) && steamValue != amount && SteamUserStats()->SetStat(stat, amount))
+		{
+			stats_need_store = true;
+		}
+
+		return true;
 	}
 
 	void StoreStats()
