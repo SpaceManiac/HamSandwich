@@ -398,7 +398,7 @@ void Achieved(byte type,byte val)
 			opt.achieve[val]=1;
 			CheckForNewMods(val,m);
 			EnterAchieve(val,m[0],m[1]);
-			Steam()->CompleteAchievement(i);
+			Steam()->CompleteAchievement(val);
 		}
 	}
 	SaveOptions();
