@@ -1520,7 +1520,7 @@ void WinArena(void)
 	player.desty=4;
 	if(player.var[VAR_ARENAWINS]<255)
 		player.var[VAR_ARENAWINS]++;
-	Steam()->IncrementStat("arena_wins");
+	Steam()->IncrementStat("arena_wins", player.var[VAR_ARENAWINS], 1);
 	if(player.var[VAR_ARENAWINS]>=100)
 		AchieveNow(9);
 	SendMessageToGame(MSG_GOTOMAP,LVL_ARENALOBBY);

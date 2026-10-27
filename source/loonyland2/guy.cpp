@@ -211,7 +211,7 @@ byte Walkable(Guy *me,int x,int y,Map *map,world_t *world)
 			for(int i = 0; i < 50; ++i)
 				count += player.var[VAR_CHEST + i] ? 1 : 0;
 			Steam()->SetStat("chests_max", count);
-			Steam()->IncrementStat("chests_total");
+			Steam()->IncrementStat("chests_total", count, 1);
 		}
 		else
 		{
@@ -2177,8 +2177,8 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 
 	if(team==EVIL)
 	{
-		player.damageDone+=damage;
-		Steam()->IncrementStat("damageDone", damage);
+		player.damageDone += damage;
+		Steam()->IncrementStat("damageDone", player.damageDone, damage);
 	}
 
 	// fire or explosion damage done to an enemy boost Combustion talent
@@ -2262,7 +2262,7 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 		{
 			if (player.var[VAR_DEATHS]<255)
 				player.var[VAR_DEATHS]++;
-			Steam()->IncrementStat("deaths");
+			Steam()->IncrementStat("deaths", player.var[VAR_DEATHS], 1);
 		}
 
 		if(team==EVIL && PlagueOn() && Distance(x,y,goodguy->x,goodguy->y)<=(int)(SpecificSkillVal(1,SKILL_PLAGUE)*FIXAMT))
@@ -4387,6 +4387,7 @@ void BadguyDrop(byte guytype,byte level,int x,int y)
 			PlayerSetVar(VAR_QUESTDONE+QUEST_HAPPYSTICK,1);
 			if(CalcPercent(&player)>=100.0f)
 				AchieveNow(11);
+			Steam()->SetStat("completion", (int)CalcPercent(&player));
 			break;
 	}
 

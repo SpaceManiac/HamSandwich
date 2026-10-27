@@ -183,19 +183,28 @@ public:
 		}
 	}
 
-	void IncrementStat(const char* stat, int amount = 1) override
+	void IncrementStat(const char* stat, int currentAmount, int incrementAmount) override
 	{
 		if (!steam_stats_ready)
 		{
-			// TODO: save for later?
 			return;
 		}
 
 		int32_t steamValue;
-		if (SteamUserStats()->GetStat(stat, &steamValue) && steamValue <= INT32_MAX - amount)
+		if (SteamUserStats()->GetStat(stat, &steamValue))
 		{
-			steamValue += amount;
-			if (SteamUserStats()->SetStat(stat, steamValue))
+			if (steamValue <= INT32_MAX - incrementAmount)
+			{
+				steamValue += incrementAmount;
+			}
+			else
+			{
+				steamValue = INT32_MAX;
+			}
+
+			currentAmount = std::max(currentAmount, steamValue);
+
+			if (SteamUserStats()->SetStat(stat, currentAmount))
 			{
 				stats_need_store = true;
 			}

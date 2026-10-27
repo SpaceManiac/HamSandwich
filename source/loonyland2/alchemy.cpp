@@ -349,7 +349,7 @@ void DrinkPotion(byte type,byte lvl)
 	player.potionType=type;
 	player.potionPower=lvl;
 	player.potionsDrunk++;
-	Steam()->IncrementStat("potionsDrunk");
+	Steam()->IncrementStat("potionsDrunk", player.potionsDrunk, 1);
 	TalentPoint(TLT_MIXOLOGY,1+lvl/2);
 	MakeNormalSound(SND_DRINKPOTION);
 	PlayerCalcStats();

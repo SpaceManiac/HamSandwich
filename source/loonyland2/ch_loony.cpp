@@ -30,7 +30,7 @@ void LoonyFire(Guy *me)
 			DoMove(me,ANIM_A4,512,1,me->dx,me->dy);
 			player.boredom=0;
 			player.shotsFired++;
-			Steam()->IncrementStat("shotsFired");
+			Steam()->IncrementStat("shotsFired", player.shotsFired, 1);
 			FireBullet(me->ID,me->x,me->y,FIXAMT*20+me->z,me->facing*32,BLT_BOOMAXE,DamageAmt(SpecificSkillVal(0,SKILL_AIRSTRIKE),GOOD));
 			player.reload=10;
 			return;
@@ -65,7 +65,7 @@ void LoonyFire(Guy *me)
 		me->frmAdvance=128;
 	}
 	player.shotsFired++;
-	Steam()->IncrementStat("shotsFired");
+	Steam()->IncrementStat("shotsFired", player.shotsFired, 1);
 
 	if(player.axe.magic==EM_GHOSTLY)
 	{
@@ -520,7 +520,7 @@ void CastSpell(Guy *me)
 		}
 	}
 	player.specialShotsFired++;
-	Steam()->IncrementStat("specialShotsFired");
+	Steam()->IncrementStat("specialShotsFired", player.specialShotsFired, 1);
 
 	switch(sp)
 	{

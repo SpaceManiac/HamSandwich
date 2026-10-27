@@ -416,7 +416,7 @@ void AchieveCheck(void)
 			Achieved(ACH_SKILL,i);
 		if(SpecificSkillLevel(i)>=18)
 			Achieved(ACH_SPECIAL,27);
-		skill_max = std::max(0, (int)SpecificSkillLevel(i));
+		skill_max = std::max(skill_max, (int)SpecificSkillLevel(i));
 	}
 	static int last_skill_max = 0;
 	if (last_skill_max != skill_max && Steam()->SetStat("skill_max", skill_max))
@@ -433,7 +433,7 @@ void AchieveCheck(void)
 	{
 		if(player.items[i].count==255)
 			Achieved(ACH_SPECIAL,66);
-		itemstack = std::max(0, (int)player.items[i].count);
+		itemstack = std::max(itemstack, (int)player.items[i].count);
 	}
 	static int last_itemstack = 0;
 	if (last_itemstack != itemstack && Steam()->SetStat("itemstack", itemstack))
