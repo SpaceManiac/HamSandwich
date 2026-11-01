@@ -407,39 +407,30 @@ void Achieved(byte type,byte val)
 
 void AchieveCheck(void)
 {
-	int i;
-
 	int skill_max = 0;
-	for(i=1;i<51;i++)
+	for(int i=1;i<51;i++)
 	{
-		if(SpecificSkillLevel(i)>=15)
+		int level = SpecificSkillLevel(i);
+		if (level >= 15)
 			Achieved(ACH_SKILL,i);
-		if(SpecificSkillLevel(i)>=18)
+		if (level >= 18)
 			Achieved(ACH_SPECIAL,27);
-		skill_max = std::max(skill_max, (int)SpecificSkillLevel(i));
+		skill_max = std::max(skill_max, level);
 	}
-	static int last_skill_max = 0;
-	if (last_skill_max != skill_max && Steam()->SetStat("skill_max", skill_max))
-	{
-		last_skill_max = skill_max;
-	}
+	Steam()->SetStat("skill_max", skill_max);
 
-	for(i=0;i<30;i++)
+	for(int i=0;i<30;i++)
 		if(player.talentLevel[i]==10)
 			Achieved(ACH_TALENT,i);
 
 	int itemstack = 0;
-	for(i=0;i<MAX_EQUIP;i++)
+	for(int i=0;i<MAX_EQUIP;i++)
 	{
 		if(player.items[i].count==255)
 			Achieved(ACH_SPECIAL,66);
 		itemstack = std::max(itemstack, (int)player.items[i].count);
 	}
-	static int last_itemstack = 0;
-	if (last_itemstack != itemstack && Steam()->SetStat("itemstack", itemstack))
-	{
-		last_itemstack = itemstack;
-	}
+	Steam()->SetStat("itemstack", itemstack);
 
 	if(player.money==MAX_MONEY)
 		Achieved(ACH_SPECIAL,88);

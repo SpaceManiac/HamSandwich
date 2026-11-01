@@ -211,20 +211,19 @@ public:
 		}
 	}
 
-	bool SetStat(const char* stat, int amount) override
+	void SetStat(const char* stat, int amount) override
 	{
 		if (!steam_stats_ready)
 		{
-			return false;
+			return;
 		}
 
 		int32_t steamValue;
-		if (SteamUserStats()->GetStat(stat, &steamValue) && steamValue != amount && SteamUserStats()->SetStat(stat, amount))
+		// NOTE: assumes LL2's stats are all Increment Only.
+		if (SteamUserStats()->GetStat(stat, &steamValue) && steamValue < amount && SteamUserStats()->SetStat(stat, amount))
 		{
 			stats_need_store = true;
 		}
-
-		return true;
 	}
 
 	void StoreStats()

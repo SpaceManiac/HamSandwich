@@ -22,7 +22,7 @@ public:
 	virtual void CompleteGalleryGoal(int goal) {}
 
 	virtual void IncrementStat(const char* stat, int currentAmount, int incrementAmount) {}
-	virtual bool SetStat(const char* stat, int amount) { return true; }
+	virtual void SetStat(const char* stat, int amount) {}
 };
 SteamManager* Steam();
 
