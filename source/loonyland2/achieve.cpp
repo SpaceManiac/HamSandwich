@@ -574,14 +574,25 @@ byte UpdateAchieveMenu(MGLDraw *mgl)
 
 static void AchieveBadge(int x,int y,byte w,byte cursOn)
 {
-	if(opt.achieve[w])
+	byte spr;
+	if (opt.achieve[w])
 	{
-		achSpr->GetSprite(1)->Draw(x+32,y+26,GetDisplayMGL());
+		spr = 1;
+		if (achievement[w].type == ACH_SKILL)
+			spr = 2;
+		else if (achievement[w].type == ACH_TALENT)
+			spr = 3;
+		else if ((w / 10) == (w % 10) || w == 27) // star
+			spr = 1;
+		else
+			spr = 4; // axe
+		achSpr->GetSprite(1)->Draw(x + 32, y + 26, GetDisplayMGL());
 	}
 	else
-	{
-		achSpr->GetSprite(0+2*cursOn)->Draw(x+32,y+26,GetDisplayMGL());
-	}
+		spr = 0;
+	if (cursOn)
+		spr += 6;
+	achSpr->GetSprite(spr)->Draw(x+32,y+26,GetDisplayMGL());
 }
 
 void RenderAchieveMenu(byte *backScr)
@@ -641,9 +652,10 @@ void RenderAchieveMenu(byte *backScr)
 		{
 			AchieveBadge(i*64,32+j*40,i+j*10,(subcursor==(i+j*10)));
 		}
+	AchieveBadge((subcursor%10) * 64, 32 + (subcursor/10) * 40, subcursor,1); // we have to redraw the one we're on so it overlaps neighbors
 
-	if(opt.achieve[subcursor])
-		achSpr->GetSprite(3)->Draw((subcursor%10)*64+32,(subcursor/10)*40+32+26,GetDisplayMGL());
+//	if(opt.achieve[subcursor])
+	//	achSpr->GetSprite(3)->Draw((subcursor%10)*64+32,(subcursor/10)*40+32+26,GetDisplayMGL());
 
 	PauseBox(0,435,639,479,10);
 

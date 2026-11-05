@@ -21,7 +21,7 @@ const int FIXSHIFT = 8;
 const int FIXAMT = 256;
 
 #ifdef _WIN32
-typedef int __unaligned unaligned_int;
+typedef int _unaligned unaligned_int;
 #else
 typedef int __attribute__((__aligned__(1))) unaligned_int;
 #endif
