@@ -491,10 +491,10 @@ byte UpdateShop(MGLDraw *mgl)
 	oldc=c;
 
 	HandleShopKeyPresses(mgl);
-	if(lastKey==27)	// hit ESC to exit shop
+	if(lastKey==27 || (GetGamepadButtons() & (1<<SDL_GAMEPAD_BUTTON_BACK)))	// hit ESC to exit shop
 	{
-		return 0;
 		lastKey=0;
+		return 0;
 	}
 
 	return 1;

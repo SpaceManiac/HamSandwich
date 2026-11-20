@@ -205,7 +205,7 @@ void MadcapPlayer(void)
 	// strip out all quest items, from stash too
 	for(i=0;i<MAX_EQUIP;i++)
 	{
-		if(player.items[i].count>0 && (ItemCost(&player.items[i],1)==0 || player.items[i].type==IT_ROPE || player.items[i].type==IT_TOYCRYSTAL))	// unsellable item, must be important!
+		if(player.items[i].count>0 && (ItemCost(&player.items[i],1)==0 || player.items[i].type==IT_ROPE || player.items[i].type==IT_TOYCRYSTAL || player.items[i].type == IT_STOLEN))	// unsellable item, must be important!
 		{
 			player.items[i].count=0;
 			player.items[i].type=IT_NONE;
@@ -214,7 +214,7 @@ void MadcapPlayer(void)
 	SortEquipment();
 	for(i=0;i<SHOP_SIZE;i++)
 	{
-		if(player.shopInv[SHOP_STASH][i].count>0 && (ItemCost(&player.shopInv[SHOP_STASH][i],1)==0 || player.shopInv[SHOP_STASH][i].type==IT_ROPE || player.shopInv[SHOP_STASH][i].type==IT_TOYCRYSTAL))	// unsellable item, must be important!
+		if(player.shopInv[SHOP_STASH][i].count>0 && (ItemCost(&player.shopInv[SHOP_STASH][i],1)==0 || player.shopInv[SHOP_STASH][i].type==IT_ROPE || player.shopInv[SHOP_STASH][i].type==IT_TOYCRYSTAL || player.shopInv[SHOP_STASH][i].type == IT_STOLEN))	// unsellable item, must be important!
 		{
 			player.shopInv[SHOP_STASH][i].count=0;
 			player.shopInv[SHOP_STASH][i].type=IT_NONE;
@@ -281,8 +281,11 @@ void PlayerWinLevel(byte w,byte l,byte isSecret)
 
 void SetPlayerHP(int hp)
 {
-	if(hp<player.hearts)
-		player.hitsTaken+=player.hearts-hp;
+	if (hp < player.hearts)
+	{
+		player.hitsTaken += player.hearts - hp;
+		Steam()->IncrementStat("hitsTaken", player.hitsTaken, player.hearts - hp);
+	}
 	player.hearts=(word)hp;
 }
 
@@ -497,6 +500,7 @@ byte PlayerGetItem(byte itm,int val1,int val2)
 			if(EquipAdd(itm,0,0))
 			{
 				player.herbsPicked++;
+				Steam()->IncrementStat("herbsPicked", player.herbsPicked, 1);
 				TalentPoint(TLT_HERBALISM,1);
 				// make herby noises
 				MakeNormalSound(SND_JUNKGET);
@@ -658,6 +662,7 @@ void PlayerGetExactXP(int amt)
 		amt=amt*3/2;
 	oldXP=player.xp;
 	player.xp+=(int)amt;
+	Steam()->IncrementStat("xp", player.xp, amt);
 	if(oldXP/MADCAP_XP<player.xp/MADCAP_XP && player.var[VAR_MADCAP])
 	{
 		char s[64];
@@ -1007,6 +1012,7 @@ void Dig(Map *map,int x,int y)
 				{
 					MakeNormalSound(SND_DIG);
 					player.holesDug++;
+					Steam()->IncrementStat("holesDug", player.holesDug, 1);
 					map->map[i+j*map->width].item=IT_NONE;
 					ExplodeParticles2(PART_SNOW2,xx,yy,2,20,2);
 					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
@@ -1019,6 +1025,7 @@ void Dig(Map *map,int x,int y)
 				{
 					MakeNormalSound(SND_DIG);
 					player.holesDug++;
+					Steam()->IncrementStat("holesDug", player.holesDug, 1);
 					map->map[i+j*map->width].item=IT_NONE;
 					ExplodeParticles2(PART_SNOW2,xx,yy,2,20,2);
 					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
@@ -1030,12 +1037,14 @@ void Dig(Map *map,int x,int y)
 				else if(map->map[i+j*map->width].item==IT_CRACK || map->map[i+j*map->width].item==IT_CRACKUNDER)
 				{
 					player.holesDug++;
+					Steam()->IncrementStat("holesDug", player.holesDug, 1);
 					map->map[i+j*map->width].item=IT_NONE;
 					MinedSpot(map,i,j);
 				}
 				else if(map->map[i+j*map->width].item==IT_SUPCRACK)
 				{
 					player.holesDug++;
+					Steam()->IncrementStat("holesDug", player.holesDug, 1);
 					map->map[i+j*map->width].item=IT_NONE;
 					ExplodeParticles2(PART_DIRT,xx,yy,0,30,6);
 					MakeNormalSound(SND_DIG);
@@ -1055,6 +1064,7 @@ void Dig(Map *map,int x,int y)
 		{
 			MakeNormalSound(SND_DIG);
 			player.holesDug++;
+			Steam()->IncrementStat("holesDug", player.holesDug, 1);
 
 			GetGuy(i-1)->tag=20;
 			FXRing(0,GetGuy(i-1)->x,GetGuy(i-1)->y,0,16,3);
@@ -1073,6 +1083,8 @@ void PlayerGetMoney(int amt)
 	else
 		player.money=MAX_MONEY;
 	player.gemsGotten+=amt;
+	Steam()->IncrementStat("gemsGotten", player.gemsGotten, amt);
+	Steam()->SetStat("money_held", player.money);
 }
 
 void PlayerAddKill(byte type)
@@ -1084,6 +1096,10 @@ void PlayerAddKill(byte type)
 
 	if(w<65535)
 		w++;
+
+	char buf[64];
+	sprintf(buf, "killcount_%d", (int)type);
+	Steam()->IncrementStat(buf, w, 1);
 
 	// check here for achievements
 	if(type==KC_PLANT && w>=5000)
@@ -1103,6 +1119,7 @@ void PlayerAddKill(byte type)
 	if(type==KC_MICE && w>=5000)
 		AchieveNow(90);
 	player.kills++;
+	Steam()->IncrementStat("kills", player.kills, 1);
 #ifdef DIRECTORS
 	if(type==KC_ONION && w>=500)
 	{

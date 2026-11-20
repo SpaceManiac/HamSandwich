@@ -479,7 +479,42 @@ Nothing!
 
 ## Loonyland 2: Winter Woods
 
-### HamSandwich (2019–present)
+### [Steam edition](https://store.steampowered.com/app/4499230/Loonyland_2_Winter_Woods/) special features
+
+* Earn Steam Achievements and track progress towards them across profiles.
+* Automatically transfer your saves across devices with Steam Cloud.
+* Save Winter Woods wherever you are with a native Steam Deck build.
+
+### HamSandwich (since last release)
+
+* Add a few new achievement icons (by Jamul).
+* Add higher quality and extended versions of the music (by Jamul).
+* Add a cheat to refund skill points.
+* Improve gamepad support.
+* Fix some of J.P. Toymonger's dialogue going offscreen.
+* Fix some sources of visual flicker in torch-lit maps.
+* Fix monsters spawning in unreachable spots on some maps.
+* Fix rare cases where the player or monsters could get stuck after being shoved (by CPE Gaebler, [#40], [#41]).
+* Fix Restoration curing enemies affected by Drain and Gale (by CPE Gaebler, [#36]).
+* Fix Magicsmith underchanging for golden amulets and parkas (by CPE Gaebler, [#34]).
+* Fix the Escape key allowing escape from an important situation it shouldn't (by CPE Gaebler, [#26]).
+* Madcap Mode:
+  * Fix Stolen Goods not being removed from inventory when Madcap begins (by CPE Gaebler, [#28]).
+  * Fix Madcap damage multiplier not applying for some sources while Plague is active (by CPE Gaebler, [#37]).
+  * Fix monster max health calculations when mind controlled in Madcap Mode (by CPE Gaebler, [#29]).
+  * Fix Clockbot vampiric healing not benefiting from Healing Madcap Crystals (by CPE Gaebler, [#30]).
+
+[#26]: https://github.com/SpaceManiac/HamSandwich/pull/26
+[#28]: https://github.com/SpaceManiac/HamSandwich/pull/28
+[#29]: https://github.com/SpaceManiac/HamSandwich/pull/29
+[#30]: https://github.com/SpaceManiac/HamSandwich/pull/30
+[#34]: https://github.com/SpaceManiac/HamSandwich/pull/34
+[#36]: https://github.com/SpaceManiac/HamSandwich/pull/36
+[#37]: https://github.com/SpaceManiac/HamSandwich/pull/37
+[#40]: https://github.com/SpaceManiac/HamSandwich/pull/40
+[#41]: https://github.com/SpaceManiac/HamSandwich/pull/41
+
+### HamSandwich (2019–2026)
 
 * Fix high Stone Spike damage numbers wrapping to low again
 * Fix player-aligned melee monsters (especially Bruisers) hitting themselves

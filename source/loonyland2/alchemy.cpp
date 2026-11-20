@@ -4,6 +4,7 @@
 #include "player.h"
 #include "game.h"
 #include "quest.h"
+#include "steam.h"
 
 void PlantAsbestos(Map *map,world_t *world,byte amt)
 {
@@ -197,7 +198,7 @@ void PlantHerbs(Map *map,world_t *world)
 void GuyDropPotion(byte level, byte *type, unaligned_int *val1, unaligned_int *val2)
 {
 	// some potions are likelier than others, odds add to 100
-	byte odds[20]={
+	static const byte odds[20]={
 		10, // Brain Juice
 		5, // Mudder's Milk
 		5, // Stone Soup
@@ -270,7 +271,7 @@ void GuyDropPotion(byte level, byte *type, unaligned_int *val1, unaligned_int *v
 
 int PotionDuration(byte type,byte lvl)
 {
-	int duration[20*2]={
+	static const int duration[20*2]={
 		10*30,60*30, // Brain Juice
 		10*30,120*30, // Mudder's Milk
 		10*30,120*30, // Stone Soup
@@ -299,7 +300,7 @@ int PotionDuration(byte type,byte lvl)
 
 int PotionEffect(byte type,byte lvl)
 {
-	int amt[20*2]={
+	static const int amt[20*2]={
 		30,30*3-10, // Brain Juice (how many ticks are subtracted from normal MAGIC_RATE, which is 30*3)
 		1,10, // Mudder's Milk (damage added)
 		1,10, // Stone Soup (damage blocked)
@@ -348,6 +349,7 @@ void DrinkPotion(byte type,byte lvl)
 	player.potionType=type;
 	player.potionPower=lvl;
 	player.potionsDrunk++;
+	Steam()->IncrementStat("potionsDrunk", player.potionsDrunk, 1);
 	TalentPoint(TLT_MIXOLOGY,1+lvl/2);
 	MakeNormalSound(SND_DRINKPOTION);
 	PlayerCalcStats();
@@ -356,7 +358,7 @@ void DrinkPotion(byte type,byte lvl)
 word PotionCost(equip_t *e)
 {
 	// chart is base cost, plus how much extra per level
-	word cost[20*2]={
+	static const word cost[20*2]={
 		30,20, // Brain Juice
 		30,20, // Mudder's Milk
 		30,20, // Stone Soup
@@ -384,7 +386,7 @@ word PotionCost(equip_t *e)
 
 void MixPotion(byte ing1,byte ing2,byte ing3)
 {
-	byte mixTab[20][3]={
+	static const byte mixTab[20][3]={
 		{IT_HERBC,IT_HERBE,IT_HERBF}, // Brain Juice
 		{IT_HERBA,IT_HERBB,IT_HERBD}, // Mudder's Milk
 		{IT_HERBA,IT_HERBE,IT_HERBF}, // Stone Soup

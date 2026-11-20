@@ -20,6 +20,9 @@ public:
 	virtual void ProfileReady() {}
 	virtual void CompleteAchievement(int ach) {}
 	virtual void CompleteGalleryGoal(int goal) {}
+
+	virtual void IncrementStat(const char* stat, int currentAmount, int incrementAmount) {}
+	virtual void SetStat(const char* stat, int amount) {}
 };
 SteamManager* Steam();
 

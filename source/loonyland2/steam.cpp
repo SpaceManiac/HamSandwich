@@ -127,6 +127,13 @@ public:
 					CompleteAchievement(ach);
 				}
 			}
+			for (int goal = 0; goal < 12; ++goal)
+			{
+				if (opt.galPix[goal])
+				{
+					CompleteGalleryGoal(goal);
+				}
+			}
 		}
 	}
 
@@ -173,6 +180,49 @@ public:
 				// Store achievements immediately so the message is triggered.
 				stats_store_cooldown = 2;
 			}
+		}
+	}
+
+	void IncrementStat(const char* stat, int currentAmount, int incrementAmount) override
+	{
+		if (!steam_stats_ready)
+		{
+			return;
+		}
+
+		int32_t steamValue;
+		if (SteamUserStats()->GetStat(stat, &steamValue))
+		{
+			if (steamValue <= INT32_MAX - incrementAmount)
+			{
+				steamValue += incrementAmount;
+			}
+			else
+			{
+				steamValue = INT32_MAX;
+			}
+
+			currentAmount = std::max(currentAmount, steamValue);
+
+			if (SteamUserStats()->SetStat(stat, currentAmount))
+			{
+				stats_need_store = true;
+			}
+		}
+	}
+
+	void SetStat(const char* stat, int amount) override
+	{
+		if (!steam_stats_ready)
+		{
+			return;
+		}
+
+		int32_t steamValue;
+		// NOTE: assumes LL2's stats are all Increment Only.
+		if (SteamUserStats()->GetStat(stat, &steamValue) && steamValue < amount && SteamUserStats()->SetStat(stat, amount))
+		{
+			stats_need_store = true;
 		}
 	}
 

@@ -7,7 +7,7 @@
 
 levelDef_t levelDef[NUM_LEVELS];
 
-levelDef_t baseLevelDef[NUM_LEVELS]={
+static const levelDef_t baseLevelDef[NUM_LEVELS]={
 	{LF_TOWN,{0,0,0,0,0},0,{0,0,0,0,0,0,0},SONG_TOWN}, // eisburg
 	{0,{0,0,0,0,0},0,{0,0,0,0,0,0,0},SONG_TOWN}, // cozy cabin
 	{LF_TOWN,{0,0,0,0,0},0,{0,0,0,0,0,0,0},SONG_TOWN}, // mickey's cabin
@@ -74,7 +74,7 @@ levelDef_t baseLevelDef[NUM_LEVELS]={
 	{0,{0,0,0,0,0},0,{0,0,0,0,0,0,0},SONG_BOSS}, // don't look down
 };
 
-char songList[6][20]={
+static const char songList[6][20]={
 	"SONG_UNDERWORLD",
 	"SONG_WINTER",
 	"SONG_CAVES",
@@ -83,7 +83,7 @@ char songList[6][20]={
 	"SONG_FACTORY",
 };
 
-char badguyList[NUM_MONSTERS][20]={
+static const char badguyList[NUM_MONSTERS][20]={
 	"0",
 	"MONS_LOONY",
 	"MONS_TEDDY",

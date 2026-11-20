@@ -13,6 +13,7 @@
 #include "achieve.h"
 #include "leveldef.h"
 #include "appdata.h"
+#include "steam.h"
 
 char pauseOption[PAUSE_CHOICES][32]={
 	"Resume",
@@ -1042,6 +1043,8 @@ void SaveGame(void)
 		f.reset();
 		AppdataSync();
 	}
+
+	Steam()->SetStat("completion", (int)CalcPercent(&player));
 }
 
 void SetupSkillPage(void)
@@ -1851,7 +1854,10 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		else if(subMode==SUBMODE_EQUIPYESNO)
 			subMode=SUBMODE_EQUIP;
 		else
+		{
 			subMode=SUBMODE_NONE;
+			SetHelpText();
+		}
 		lastKey=0;
 	}
 	lastGamepadButtons = GetGamepadButtons();
