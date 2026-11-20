@@ -4665,7 +4665,7 @@ void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,wo
 					guys[i].ignited = 0;
 					guys[i].shroomTime = 0;
 				}
-				else if(guys[i].GetShot(dx,dy,DamageAmt(dmg,team),curMap,&curWorld));
+				else if(guys[i].GetShot(dx,dy,DamageAmt(dmg,team),curMap,&curWorld))
 				{
 					if(effect==0)
 						guys[i].GetStunned(stun);
