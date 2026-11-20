@@ -115,6 +115,7 @@ class Map
 		void Init(world_t *wrld);
 		void Render(world_t *world,int camX,int camY,byte flags);
 		void ShowTags(int camX,int camY,int copyX,int copyY,int copyWid,int copyHei);
+		void ShowSpawns(const world_t *world, int camX, int camY);
 		byte DropItem(int x,int y,byte itm);
 		void PermaTorch(int x,int y,char brt);
 		void TempTorch(int x,int y,char brt);

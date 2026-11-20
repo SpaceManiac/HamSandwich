@@ -4,6 +4,8 @@
 #include "player.h"
 #include "options.h"
 #include "title.h"
+#include "steam.h"
+#include <algorithm>
 
 typedef struct achieve_t
 {
@@ -132,7 +134,7 @@ achieve_t achievement[100]={
 	{"Bofrffvir","100 bs rirel Znqpnc Pelfgny.",ACH_SPECIAL,0},
 };
 
-mod_t mod[MAX_MODS]={
+static const mod_t mod[MAX_MODS]={
 	{"None","You haven't chosen a Modifier yet."},
 	{"Easy","You do double damage, and enemies do half damage."},
 	{"Hard","You do half damage, enemies do double damage.  Combining with Easy is the same as neither!"},
@@ -159,8 +161,8 @@ mod_t mod[MAX_MODS]={
 	{"Even","Gain 3 Skill Points per level instead of an increasing amount."},
 };
 
-byte modHoriz[10]={MOD_LITERACY,MOD_KNIGHT,MOD_SKILLBOR,MOD_TRAMPLE,MOD_TIRELESS,MOD_HEIR,MOD_HAUNTED,MOD_TICKING,MOD_MERCHANT,MOD_EVEN};
-byte modVert[10]={MOD_EXPERT,MOD_CROWDED,MOD_TOY,MOD_RUSH,MOD_IRONMAN,MOD_DISCO,MOD_VAMPIRE,MOD_LIQUID,MOD_GANGSTA,MOD_ARENA};
+static const byte modHoriz[10]={MOD_LITERACY,MOD_KNIGHT,MOD_SKILLBOR,MOD_TRAMPLE,MOD_TIRELESS,MOD_HEIR,MOD_HAUNTED,MOD_TICKING,MOD_MERCHANT,MOD_EVEN};
+static const byte modVert[10]={MOD_EXPERT,MOD_CROWDED,MOD_TOY,MOD_RUSH,MOD_IRONMAN,MOD_DISCO,MOD_VAMPIRE,MOD_LIQUID,MOD_GANGSTA,MOD_ARENA};
 
 byte ModifierOn(byte mod)
 {
@@ -384,6 +386,7 @@ void Achieved(byte type,byte val)
 					opt.achieve[i]=1;
 					CheckForNewMods(i,m);
 					EnterAchieve(i,m[0],m[1]);
+					Steam()->CompleteAchievement(i);
 				}
 			}
 	}
@@ -396,6 +399,7 @@ void Achieved(byte type,byte val)
 			opt.achieve[val]=1;
 			CheckForNewMods(val,m);
 			EnterAchieve(val,m[0],m[1]);
+			Steam()->CompleteAchievement(val);
 		}
 	}
 	SaveOptions();
@@ -403,21 +407,31 @@ void Achieved(byte type,byte val)
 
 void AchieveCheck(void)
 {
-	int i;
-
-	for(i=1;i<51;i++)
+	int skill_max = 0;
+	for(int i=1;i<51;i++)
 	{
-		if(SpecificSkillLevel(i)>=15)
+		int level = SpecificSkillLevel(i);
+		if (level >= 15)
 			Achieved(ACH_SKILL,i);
-		if(SpecificSkillLevel(i)>=18)
+		if (level >= 18)
 			Achieved(ACH_SPECIAL,27);
+		skill_max = std::max(skill_max, level);
 	}
-	for(i=0;i<30;i++)
+	Steam()->SetStat("skill_max", skill_max);
+
+	for(int i=0;i<30;i++)
 		if(player.talentLevel[i]==10)
 			Achieved(ACH_TALENT,i);
-	for(i=0;i<MAX_EQUIP;i++)
+
+	int itemstack = 0;
+	for(int i=0;i<MAX_EQUIP;i++)
+	{
 		if(player.items[i].count==255)
 			Achieved(ACH_SPECIAL,66);
+		itemstack = std::max(itemstack, (int)player.items[i].count);
+	}
+	Steam()->SetStat("itemstack", itemstack);
+
 	if(player.money==MAX_MONEY)
 		Achieved(ACH_SPECIAL,88);
 }
@@ -465,10 +479,10 @@ void InitAchieveMenu(byte *backScr)
 	}
 	for(i=0;i<20;i++)
 	{
-		glowPos[i]=-100+rand()%800;
-		glowDir[i]=-10+(rand()%21);
+		glowPos[i]=-100+MGL_random(800);
+		glowDir[i]=-10+MGL_random(21);
 		while(glowDir[i]==0)
-			glowDir[i]=-10+(rand()%21);
+			glowDir[i]=-10+MGL_random(21);
 	}
 }
 
@@ -498,9 +512,9 @@ byte UpdateAchieveMenu(MGLDraw *mgl)
 		glowPos[i]+=glowDir[i];
 		if(glowPos[i]>700 || glowPos[i]<-100)
 		{
-			glowDir[i]=-10+(rand()%21);
+			glowDir[i]=-10+MGL_random(21);
 			while(glowDir[i]==0)
-				glowDir[i]=-10+(rand()%21);
+				glowDir[i]=-10+MGL_random(21);
 			if(glowDir[i]<0)
 				glowPos[i]=700;
 			if(glowDir[i]>0)
@@ -551,23 +565,33 @@ byte UpdateAchieveMenu(MGLDraw *mgl)
 	HandleAchieveKeyPresses(mgl);
 	if(lastKey==27)	// hit ESC to exit
 	{
-		return 1;
-
 		lastKey=0;
+		return 1;
 	}
 	return 0;
 }
 
 static void AchieveBadge(int x,int y,byte w,byte cursOn)
 {
-	if(opt.achieve[w])
+	byte spr;
+	if (opt.achieve[w])
 	{
-		achSpr->GetSprite(1)->Draw(x+32,y+26,GetDisplayMGL());
+		spr = 1;
+		if (achievement[w].type == ACH_SKILL)
+			spr = 2;
+		else if (achievement[w].type == ACH_TALENT)
+			spr = 3;
+		else if ((w / 10) == (w % 10) || w == 27) // star
+			spr = 1;
+		else
+			spr = 4; // axe
+		achSpr->GetSprite(1)->Draw(x + 32, y + 26, GetDisplayMGL());
 	}
 	else
-	{
-		achSpr->GetSprite(0+2*cursOn)->Draw(x+32,y+26,GetDisplayMGL());
-	}
+		spr = 0;
+	if (cursOn)
+		spr += 6;
+	achSpr->GetSprite(spr)->Draw(x+32,y+26,GetDisplayMGL());
 }
 
 void RenderAchieveMenu(byte *backScr)
@@ -627,9 +651,10 @@ void RenderAchieveMenu(byte *backScr)
 		{
 			AchieveBadge(i*64,32+j*40,i+j*10,(subcursor==(i+j*10)));
 		}
+	AchieveBadge((subcursor%10) * 64, 32 + (subcursor/10) * 40, subcursor,1); // we have to redraw the one we're on so it overlaps neighbors
 
-	if(opt.achieve[subcursor])
-		achSpr->GetSprite(3)->Draw((subcursor%10)*64+32,(subcursor/10)*40+32+26,GetDisplayMGL());
+//	if(opt.achieve[subcursor])
+	//	achSpr->GetSprite(3)->Draw((subcursor%10)*64+32,(subcursor/10)*40+32+26,GetDisplayMGL());
 
 	PauseBox(0,435,639,479,10);
 

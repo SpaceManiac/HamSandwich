@@ -8,6 +8,7 @@
 #include "glasses.h"
 #include "madcap.h"
 #include "achieve.h"
+#include "steam.h"
 
 #define PLYR_ACCEL	(FIXAMT*3/2)
 #define PLYR_DECEL	(FIXAMT*3/4)
@@ -29,6 +30,7 @@ void LoonyFire(Guy *me)
 			DoMove(me,ANIM_A4,512,1,me->dx,me->dy);
 			player.boredom=0;
 			player.shotsFired++;
+			Steam()->IncrementStat("shotsFired", player.shotsFired, 1);
 			FireBullet(me->ID,me->x,me->y,FIXAMT*20+me->z,me->facing*32,BLT_BOOMAXE,DamageAmt(SpecificSkillVal(0,SKILL_AIRSTRIKE),GOOD));
 			player.reload=10;
 			return;
@@ -63,11 +65,12 @@ void LoonyFire(Guy *me)
 		me->frmAdvance=128;
 	}
 	player.shotsFired++;
+	Steam()->IncrementStat("shotsFired", player.shotsFired, 1);
 
 	if(player.axe.magic==EM_GHOSTLY)
 	{
 		Guy *g;
-		g=AddGuy(me->x+Cosine(me->facing*32)*30-FIXAMT*20+(rand()%(FIXAMT*40+1)),me->y+Sine(me->facing*32)*30-FIXAMT*20+(rand()%(FIXAMT*40+1)),me->z+FIXAMT*20,MONS_GHOST);
+		g=AddGuy(me->x+Cosine(me->facing*32)*30-FIXAMT*20+MGL_random(FIXAMT*40+1),me->y+Sine(me->facing*32)*30-FIXAMT*20+MGL_random(FIXAMT*40+1),me->z+FIXAMT*20,MONS_GHOST);
 		if(g)
 			g->mind2=2;
 	}
@@ -111,11 +114,11 @@ void LoonyFire(Guy *me)
 			staCost=DamageAmt(player.axe.value,GOOD)/2;
 			if(staCost==0)
 				staCost=1;
-			FireBullet(me->ID,me->x,me->y,FIXAMT*20+me->z,me->facing*32-10+(rand()%21),BLT_PFIREBALL,staCost);
+			FireBullet(me->ID,me->x,me->y,FIXAMT*20+me->z,me->facing*32-10+MGL_random(21),BLT_PFIREBALL,staCost);
 			if(player.axe.magic==EM_SCORCHING)
 			{
-				FireBullet(me->ID,me->x,me->y,FIXAMT*20+me->z,me->facing*32-16-10+(rand()%21),BLT_PFIREBALL,staCost);
-				FireBullet(me->ID,me->x,me->y,FIXAMT*20+me->z,me->facing*32+16-10+(rand()%21),BLT_PFIREBALL,staCost);
+				FireBullet(me->ID,me->x,me->y,FIXAMT*20+me->z,me->facing*32-16-10+MGL_random(21),BLT_PFIREBALL,staCost);
+				FireBullet(me->ID,me->x,me->y,FIXAMT*20+me->z,me->facing*32+16-10+MGL_random(21),BLT_PFIREBALL,staCost);
 			}
 		}
 		MakeSound(SND_LOONYSWING,me->x,me->y,SND_CUTOFF|SND_RANDOM,1200);
@@ -133,7 +136,7 @@ void LoonyHitGuy(Guy *me,int n,world_t *world)
 
 	nebrogub=0;
 	if(player.axe.magic==EM_NEBROGUB)
-		nebrogub=rand()%4;
+		nebrogub=MGL_random(4);
 
 	if(me->z>0)
 		amt=2+(int)SpecificSkillVal(0,SKILL_BASH);
@@ -153,7 +156,7 @@ void LoonyHitGuy(Guy *me,int n,world_t *world)
 		dmg+=(int)SpecificSkillVal(1,SKILL_BASH);
 	if(player.potionType==POT_MUDMILK)
 		dmg+=PotionEffect(player.potionType,player.potionPower);
-	if((rand()%100)<SpecificSkillVal(0,SKILL_CRITICAL)+1)
+	if(MGL_random(100)<SpecificSkillVal(0,SKILL_CRITICAL)+1)
 	{
 		// add sparkling critical stuff and noise and all
 		MakeNormalSound(SND_CRITICAL);
@@ -174,23 +177,23 @@ void LoonyHitGuy(Guy *me,int n,world_t *world)
 		{
 			x=GetGuy((word)(n-1))->x;
 			y=GetGuy((word)(n-1))->y;
-			x=x-FIXAMT*30+(rand()%(FIXAMT*60+1));
-			y=y-FIXAMT*20+(rand()%(FIXAMT*40+1));
+			x=x-FIXAMT*30+MGL_random(FIXAMT*60+1);
+			y=y-FIXAMT*20+MGL_random(FIXAMT*40+1);
 			FireBullet(me->ID,x,y,0,0,BLT_FLAME,CurseDmg(1,GOOD));
 		}
 	}
-	if((player.axe.magic==EM_VAMPIRIC && (rand()%100)<5) || (player.axe.magic==EM_VAMPIRIC2 && (rand()%100)<10))
+	if((player.axe.magic==EM_VAMPIRIC && MGL_random(100)<5) || (player.axe.magic==EM_VAMPIRIC2 && MGL_random(100)<10))
 	{
 		HealGoodguy(RecoverAmt(1));
 	}
-	if((rand()%100)<SpecificSkillVal(0,SKILL_VAMPIRE))
+	if(MGL_random(100)<SpecificSkillVal(0,SKILL_VAMPIRE))
 	{
 		HealGoodguy(RecoverAmt(1));
 	}
 
 	if(nebrogub)
 	{
-		dmg=rand()%(dmg*2+1);
+		dmg=MGL_random(dmg*2+1);
 	}
 
 	if(player.amulet.magic==EM_IMAJICA)
@@ -233,7 +236,7 @@ void LoonyHitGuy(Guy *me,int n,world_t *world)
 		GetGuy((word)(n-1))->GetFrozen(15);
 
 	if(GetGuy((word)(n-1))->hp>0 && me->z>0 && !(monsType[GetGuy((word)(n-1))->type].location&ML_NOMIND) &&
-		((rand()%100)<SpecificSkillVal(0,SKILL_PERSUADE) || player.axe.magic==EM_PERSUADER))
+		(MGL_random(100)<SpecificSkillVal(0,SKILL_PERSUADE) || player.axe.magic==EM_PERSUADER))
 	{
 		if(player.magic>=SpecificSkillCost(1,SKILL_PERSUADE))
 		{
@@ -257,7 +260,7 @@ void LoonyHitGuy(Guy *me,int n,world_t *world)
 
 		for(i=0;i<2;i++)
 		{
-			b=FireBullet(me->ID,GetGuy((word)(n-1))->x,GetGuy((word)(n-1))->y,GetGuy((word)(n-1))->z+FIXAMT*20,rand()%256,BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
+			b=FireBullet(me->ID,GetGuy((word)(n-1))->x,GetGuy((word)(n-1))->y,GetGuy((word)(n-1))->z+FIXAMT*20,MGL_random(256),BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
 			if(b)
 				b->canthit=n;
 		}
@@ -274,7 +277,7 @@ void LoonyHitGuyThrow(float factor,word dmg,Guy *me,int n,world_t *world)
 
 	nebrogub=0;
 	if(player.axe.magic==EM_NEBROGUB)
-		nebrogub=rand()%4;
+		nebrogub=MGL_random(4);
 
 	amt=(int)(2*factor);
 	if(player.axe.magic==EM_SMASHING)
@@ -293,7 +296,7 @@ void LoonyHitGuyThrow(float factor,word dmg,Guy *me,int n,world_t *world)
 
 	if(nebrogub)
 	{
-		dmg=rand()%(dmg*2+1);
+		dmg=MGL_random(dmg*2+1);
 	}
 
 	if(player.amulet.magic==EM_IMAJICA)
@@ -338,7 +341,7 @@ void LoonyHitGuyThrow(float factor,word dmg,Guy *me,int n,world_t *world)
 		GetGuy((word)(n-1))->GetFrozen(30*2);
 	if(nebrogub==3)
 		GetGuy((word)(n-1))->GetFrozen(15);
-	if((player.axe.magic==EM_VAMPIRIC && (rand()%100)<5) || (player.axe.magic==EM_VAMPIRIC2 && (rand()%100)<10))
+	if((player.axe.magic==EM_VAMPIRIC && MGL_random(100)<5) || (player.axe.magic==EM_VAMPIRIC2 && MGL_random(100)<10))
 	{
 		HealGoodguy(RecoverAmt(1));
 	}
@@ -368,7 +371,7 @@ void LoonyWhirlHit(Guy *me,world_t *world)
 
 			if(player.axe.magic==EM_NEBROGUB)
 			{
-				dmg=rand()%(dmg*2+1);
+				dmg=MGL_random(dmg*2+1);
 			}
 			if(player.amulet.magic==EM_IMAJICA)
 			{
@@ -389,8 +392,8 @@ void LoonyWhirlHit(Guy *me,world_t *world)
 				{
 					x=GetGuy((word)(id-1))->x;
 					y=GetGuy((word)(id-1))->y;
-					x=x-FIXAMT*30+(rand()%(FIXAMT*60+1));
-					y=y-FIXAMT*20+(rand()%(FIXAMT*40+1));
+					x=x-FIXAMT*30+MGL_random(FIXAMT*60+1);
+					y=y-FIXAMT*20+MGL_random(FIXAMT*40+1);
 					FireBullet(me->ID,x,y,0,0,BLT_FLAME,CurseDmg(1,GOOD));
 				}
 			}
@@ -402,13 +405,13 @@ byte PlaceBramble(int x,int y,int cx,int cy,int value,Map *map)
 {
 	if(map->map[x+y*map->width].item==0 && map->map[x+y*map->width].wall==0)
 	{
-		if(Distance(x*FIXAMT,y*FIXAMT,cx*FIXAMT,cy*FIXAMT)<=(int)(SpecificSkillVal(0,SKILL_BRAMBLES)*FIXAMT) && (rand()%3)==0)
+		if(Distance(x*FIXAMT,y*FIXAMT,cx*FIXAMT,cy*FIXAMT)<=(int)(SpecificSkillVal(0,SKILL_BRAMBLES)*FIXAMT) && MGL_random(3)==0)
 		{
 			bullet_t *b;
 			int xx,yy;
 
-			xx=(x*TILE_WIDTH+(rand()%TILE_WIDTH))*FIXAMT;
-			yy=(y*TILE_HEIGHT+(rand()%TILE_HEIGHT))*FIXAMT;
+			xx=(x*TILE_WIDTH+MGL_random(TILE_WIDTH))*FIXAMT;
+			yy=(y*TILE_HEIGHT+MGL_random(TILE_HEIGHT))*FIXAMT;
 			b=FireBullet(goodguy->ID,xx,yy,0,0,BLT_BRAMBLE1,0);
 		}
 	}
@@ -499,7 +502,7 @@ void CastSpell(Guy *me)
 	else
 		DoMove(me,ANIM_A1,128,1,0,0);
 
-	if(player.amulet.magic==EM_SOLID && (rand()%100)<10)
+	if(player.amulet.magic==EM_SOLID && MGL_random(100)<10)
 	{
 		ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
 		MakeNormalSound(SND_MAGICFAIL);
@@ -513,10 +516,11 @@ void CastSpell(Guy *me)
 	{
 		for(i=0;i<(int)TalentBonus(TLT_SCORCHING);i++)
 		{
-			b=FireBullet(me->ID,me->x,me->y,FIXAMT*20,rand()%256,BLT_PFIREBALL2,(word)(1.0f*SpellDamageBoost(SC_FIRE)/100.0f));
+			b=FireBullet(me->ID,me->x,me->y,FIXAMT*20,MGL_random(256),BLT_PFIREBALL2,(word)(1.0f*SpellDamageBoost(SC_FIRE)/100.0f));
 		}
 	}
 	player.specialShotsFired++;
+	Steam()->IncrementStat("specialShotsFired", player.specialShotsFired, 1);
 
 	switch(sp)
 	{
@@ -628,7 +632,7 @@ void CastSpell(Guy *me)
 			// stone spike
 			for(i=0;i<SpecificSkillVal(0,SKILL_SPIKE);i++)
 			{
-				x=me->facing*32-8*(int)SpecificSkillVal(0,SKILL_SPIKE)+(rand()%((int)(16*((int)SpecificSkillVal(0,SKILL_SPIKE))+1)));
+				x=me->facing*32-8*(int)SpecificSkillVal(0,SKILL_SPIKE)+(MGL_random((int)(16*((int)SpecificSkillVal(0,SKILL_SPIKE))+1)));
 				FireBullet(me->ID,me->x,me->y,0,x,BLT_STONESPIKE,(word)(SpecificSkillVal(1,SKILL_SPIKE)*(SpellDamageBoost(SC_NATURE))/100.0f));
 			}
 			MakeNormalSound(SND_STONERUMBLE);
@@ -697,7 +701,7 @@ void CastSpell(Guy *me)
 				g=SummonGuy(goodguy->x,goodguy->y,FIXAMT*96,MONS_TOASTY);
 				if(g)
 				{
-					g->reload=rand()%(30*3);
+					g->reload=MGL_random(30*3);
 				}
 			}
 			MakeNormalSound(SND_IGNITE);
@@ -769,7 +773,7 @@ void CastSpell(Guy *me)
 				g->mind=60;
 				g->mind2=3;
 				g->tag=255;
-				g->mind3=rand()%256;
+				g->mind3=MGL_random(256);
 			}
 		}
 	}
@@ -827,8 +831,8 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 			monsType[player.monsType].offc[0]=4;
 		else if(player.monsType==MONS_PLAYTHUG)
 			monsType[player.monsType].offc[0]=0;
-		monsType[player.monsType].offc[1]=rand()%8;
-		monsType[player.monsType].offc[2]=-4+(rand()%9);
+		monsType[player.monsType].offc[1]=MGL_random(8);
+		monsType[player.monsType].offc[2]=-4+MGL_random(9);
 		if((player.timeToFinish%30)==0)
 			NovaGuys(GOOD,goodguy->x,goodguy->y,FIXAMT*50,0,20,0);
 	}
@@ -841,7 +845,7 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 		// randomly swap if you have both
 		if((player.timeToFinish%30)==0)
 		{
-			if(rand()%2)
+			if(MGL_random(2))
 				player.monsType=MONS_PLAYTHUG;
 			else
 				player.monsType=MONS_PLAYBUNNY;
@@ -900,7 +904,7 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 		{
 			int t;
 			t=BulletFindTargetClosest(me->team,me->x,me->y,0,90*FIXAMT,curMap,world);
-			LightningBolt(me->x,me->y-me->z-FIXAMT*20,me->x-10*FIXAMT+(rand()%(20*FIXAMT+1)),me->y-me->z-FIXAMT*10-20*FIXAMT+(rand()%(40*FIXAMT+1)));
+			LightningBolt(me->x,me->y-me->z-FIXAMT*20,me->x-10*FIXAMT+MGL_random(20*FIXAMT+1),me->y-me->z-FIXAMT*10-20*FIXAMT+MGL_random(40*FIXAMT+1));
 			if(t!=0)
 			{
 				meleeAttacker=NULL;
@@ -912,7 +916,7 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 		}
 		if(player.potionType==POT_ROCKETSAUCE && (player.potionClock%PotionEffect(player.potionType,player.potionPower)==0))
 		{
-			FireBullet(me->ID,me->x,me->y,me->z,rand()%256,BLT_FLAMEB,CurseDmg(1,GOOD));
+			FireBullet(me->ID,me->x,me->y,me->z,MGL_random(256),BLT_FLAMEB,CurseDmg(1,GOOD));
 		}
 		if(player.potionType==POT_STAMINO)
 			player.stamina=player.maxStamina;
@@ -947,9 +951,9 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 	if(player.berserkClock)
 	{
 		player.berserkClock--;
-		if(player.amulet.magic==EM_HOTFOOT && (rand()%10)==0)
+		if(player.amulet.magic==EM_HOTFOOT && MGL_random(10)==0)
 		{
-			FireBullet(me->ID,me->x,me->y,me->z,rand()%256,BLT_FLAMEB,CurseDmg(1,GOOD));
+			FireBullet(me->ID,me->x,me->y,me->z,MGL_random(256),BLT_FLAMEB,CurseDmg(1,GOOD));
 		}
 		player.stamina=player.maxStamina;
 		if(!player.berserkClock)
@@ -1138,14 +1142,14 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 		return;
 	}
 #ifdef DIRECTORS
-	if(player.parka.magic==EM_IMAGINARY && (rand()%100)<4)
+	if(player.parka.magic==EM_IMAGINARY && MGL_random(100)<4)
 	{
 		if(player.invinc<5)
 			player.invinc=5;
 	}
-	if(player.amulet.magic==EM_SP && (rand()%100)<10)
+	if(player.amulet.magic==EM_SP && MGL_random(100)<10)
 	{
-		FireBullet(me->ID,me->x,me->y,FIXAMT*30+me->z,rand()%256,BLT_PFIREBALL2,1);
+		FireBullet(me->ID,me->x,me->y,FIXAMT*30+me->z,MGL_random(256),BLT_PFIREBALL2,1);
 	}
 #endif
 

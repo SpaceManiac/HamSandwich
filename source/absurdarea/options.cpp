@@ -7,6 +7,7 @@
 #include "pause.h"
 #include "music.h"
 #include "appdata.h"
+#include "steam.h"
 
 static byte subcursor=0;
 static char lastKey=0;
@@ -90,7 +91,30 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 		}
 		if((c&CONTROL_LF) && (!reptCounter))
 		{
-			if(subcursor>2 && subcursor<15)	// in the arrow key area
+			if(subcursor == 0)
+			{
+				// sound
+				if(opt.sound < 26)
+					opt.sound = 127;
+				else if(opt.sound == 127)
+					opt.sound = 4 * 26;
+				else
+					opt.sound -= 26;
+				JamulSoundVolume(opt.sound*2);
+				MakeNormalSound(SND_MENUSELECT);
+			}
+			else if (subcursor == 1)
+			{
+				// music
+				if(opt.music < 26)
+					opt.music = 127;
+				else if(opt.music == 127)
+					opt.music = 4 * 26;
+				else
+					opt.music -= 26;
+				SetMusicVolume(opt.music*2);
+			}
+			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
 				if(subcursor%3)
 					subcursor--;
@@ -107,7 +131,34 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 		}
 		if((c&CONTROL_RT) && (!reptCounter))
 		{
-			if(subcursor>2 && subcursor<15)	// in the arrow key area
+			if(subcursor == 0)
+			{
+				// sound
+				if(opt.sound>=127)
+					opt.sound=0;
+				else
+				{
+					opt.sound+=26;
+					if(opt.sound>127)
+						opt.sound=127;
+				}
+				JamulSoundVolume(opt.sound*2);
+				MakeNormalSound(SND_MENUSELECT);
+			}
+			else if (subcursor == 1)
+			{
+				// music
+				if(opt.music>=127)
+					opt.music=0;
+				else
+				{
+					opt.music+=26;
+					if(opt.music>127)
+						opt.music=127;
+				}
+				SetMusicVolume(opt.music*2);
+			}
+			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
 				if(subcursor%3)
 					subcursor--;
@@ -148,7 +199,6 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 							opt.music=127;
 					}
 					SetMusicVolume(opt.music*2);
-					MakeNormalSound(SND_MENUSELECT);
 					break;
 				case 2:	// commentary
 					break;
@@ -417,6 +467,7 @@ void LoadOptions(void)
 		f.reset();
 	}
 	ApplyControlSettings();
+	Steam()->ProfileReady();
 }
 
 void SaveOptions(void)

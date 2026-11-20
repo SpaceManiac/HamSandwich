@@ -2,6 +2,7 @@
 #define GLASSES_H
 
 #include "mgldraw.h"
+#include "winpch.h"
 
 // glass effects
 #define GE_STAMINA	(0)
@@ -37,7 +38,7 @@ void DescribeGlasses(int x,int y);
 char *LensName(byte lens);
 byte GlassAmount(void);
 byte GlassEffect(void);
-void GuyDropLens(byte level,byte *type,int *val1,int *val2);
+void GuyDropLens(byte level, byte *type, unaligned_int *val1, unaligned_int *val2);
 byte AddLens(byte type);
 
 #endif
