@@ -5,6 +5,7 @@
 #include "quest.h"
 #include "achieve.h"
 #include "gallery.h"
+#include "steam.h"
 
 arenaMatch_t arenaMatch[MAX_MATCHES]=
 {
@@ -1362,9 +1363,9 @@ int FindRandomSpawn(Map *map)
 {
 	int pos;
 
-	pos=rand()%(map->width*map->height);
+	pos=MGL_random(map->width*map->height);
 	while(map->map[pos].tag!=1)
-		pos=rand()%(map->width*map->height);
+		pos=MGL_random(map->width*map->height);
 
 	return pos;
 }
@@ -1461,7 +1462,7 @@ void ScatterSwords(Map *map)
 	n=10;
 	while(n>0)
 	{
-		i=rand()%(map->width*(map->height-1));	// can't be in bottommost row
+		i=MGL_random(map->width*(map->height-1));	// can't be in bottommost row
 		if(map->map[i].wall==0 && map->map[i].item==0 && (map->map[i+map->width].wall==0))
 		{
 			map->map[i].item=IT_SWORD;
@@ -1540,8 +1541,11 @@ void WinArena(void)
 		if (!bFound)
 			AchieveNow(9);
 	}
-	//if(player.var[VAR_ARENAWINS]>=100)
-	//	AchieveNow(9);
+	Steam()->IncrementStat("arena_wins", player.var[VAR_ARENAWINS], 1);
+#if 0 // AA
+	if(player.var[VAR_ARENAWINS]>=100)
+		AchieveNow(9);
+#endif
 	SendMessageToGame(MSG_GOTOMAP,LVL_ARENALOBBY);
 	TalentPoint(TLT_GLADIATOR,arenaMatch[player.arenaLvl].rank+1);
 	goodguy->poison=0;

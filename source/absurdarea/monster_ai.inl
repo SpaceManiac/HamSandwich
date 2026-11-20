@@ -149,13 +149,13 @@ void AI_Villager(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind1 = 0;
 			me->mind2 = 0;
 			me->facing = idle_anim[me->tag][me->mind1];
-			if ((rand() % (idleOdds[me->tag])) == 0)
+			if (MGL_random(idleOdds[me->tag]) == 0)
 				MakeSound(SND_VILLAGERBORED + me->tag, me->x, me->y, SND_CUTOFF | SND_RANDOM, 1200);
 		}
 		else
 		{
 			me->facing = firstFrame[me->tag];
-			if ((rand() % (idleOdds[me->tag])) == 0 && me->tag != 14 && (me->tag != 22 || player.levelNum != LVL_GORGE))
+			if (MGL_random(idleOdds[me->tag]) == 0 && me->tag != 14 && (me->tag != 22 || player.levelNum != LVL_GORGE))
 			{
 				me->mind = 1;	// idle anim
 				MakeSound(SND_VILLAGERBORED + me->tag, me->x, me->y, SND_CUTOFF | SND_RANDOM, 1200);
@@ -230,7 +230,7 @@ void AI_SemiVillager(Guy* me, Map* map, world_t* world, Guy* badguy)
 		return;
 	}
 
-	if (me->type == MONS_THUG && (rand() % 300) == 0)
+	if (me->type == MONS_THUG && MGL_random(300) == 0)
 		DoMove(me, ANIM_A1, 64, 1, 0, 0);	// wave at me!
 
 	me->dx = 0;
@@ -517,7 +517,7 @@ void AI_Bonehead(Guy* me, Map* map, world_t* world, Guy* badguy)
 		if (x < FIXAMT * 64)	// got close
 		{
 			me->mind2 = 2;
-			me->facing = rand() % 8;
+			me->facing = MGL_random(8);
 		}
 	}
 	if (me->mind2 == 2)	// close to Loony, so wander randomly until either too far away or a badguy is near
@@ -595,8 +595,8 @@ void AI_Mouse(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	if (!goodguy)
 		return;
 
-	if (me->type == MONS_SPICEMICE && (rand() % 10) == 0)
-		FireBullet(me->ID, me->x, me->y, 0, 0, BLT_FLAMEB, FlameDmg(monsType[me->type].damage, me->team));
+	if (me->type == MONS_SPICEMICE && MGL_random(10) == 0)
+		FireBullet(me->ID, me->x, me->y, 0, 0, BLT_FLAMEB, CurseDmg(monsType[me->type].damage, me->team));
 
 	if (me->type == MONS_MOUSE2 || me->type == MONS_ICEMICE || me->type == MONS_SPICEMICE)
 	{
@@ -621,7 +621,7 @@ void AI_Mouse(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			}
 			me->reload = 30;
 			me->mind1 = 10;
-			me->mind = 1 + (rand() % 2);
+			me->mind = 1 + MGL_random(2);
 		}
 	}
 
@@ -631,7 +631,7 @@ void AI_Mouse(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	}
 	else
 	{
-		switch (rand() % 8)
+		switch (MGL_random(8))
 		{
 		case 0:
 			me->mind = 1;
@@ -646,7 +646,7 @@ void AI_Mouse(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind = 0;
 			break;
 		}
-		me->mind1 = 1 + (rand() % 20);
+		me->mind1 = 1 + MGL_random(20);
 	}
 
 	if (me->mind == 0)	// heading straight at guy
@@ -830,8 +830,8 @@ void AI_Shroom(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	if (me->seq != ANIM_MOVE)
 		DoMove(me, ANIM_MOVE, 64, 0, me->dx, me->dy);
 
-	if ((rand() % 20) == 0)
-		me->facing = (me->facing + 1 - (rand() % 3)) & 7;
+	if (MGL_random(20) == 0)
+		me->facing = (me->facing + 1 - MGL_random(3)) & 7;
 
 	if (me->shroomTime)
 		me->shroomTime--;
@@ -1049,7 +1049,7 @@ void AI_SockMonkey(Guy* me, Map* map, world_t* world, Guy* goodguy)
 		{
 			int t;
 			t = BulletFindTargetClosest(me->team, me->x, me->y, 0, 90 * FIXAMT, curMap, world);
-			LightningBolt(me->x, me->y - me->z - FIXAMT * 20, me->x - 10 * FIXAMT + (rand() % (20 * FIXAMT + 1)), me->y - me->z - FIXAMT * 10 - 20 * FIXAMT + (rand() % (40 * FIXAMT + 1)));
+			LightningBolt(me->x, me->y - me->z - FIXAMT * 20, me->x - 10 * FIXAMT + MGL_random(20 * FIXAMT + 1), me->y - me->z - FIXAMT * 10 - 20 * FIXAMT + MGL_random(40 * FIXAMT + 1));
 			map->BrightTorch(me->mapx, me->mapy, 10, 2);
 			if (t != 0)
 			{
@@ -1089,7 +1089,7 @@ void AI_SockMonkey(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			{
 				byte ang;
 				ang = AngleFrom(me->x, me->y, GetGuy((word)(i - 1))->x, GetGuy((word)(i - 1))->y);
-				if (rand() % 2)
+				if (MGL_random(2))
 					ang += 48;
 				else
 					ang -= 48;	// knock you off at a near sideways angle
@@ -1210,7 +1210,7 @@ void AI_Klonk(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			{
 				for (i = 0; i < 6; i++)
 				{
-					FireBullet(me->ID, x - FIXAMT * 40 + (rand() % (FIXAMT * 80 + 1)), y - FIXAMT * 40 + (rand() % (FIXAMT * 80 + 1)), 0, 0, BLT_FLAMEB, FlameDmg(1, me->team));
+					FireBullet(me->ID, x - FIXAMT * 40 + MGL_random(FIXAMT * 80 + 1), y - FIXAMT * 40 + MGL_random(FIXAMT * 80 + 1), 0, 0, BLT_FLAMEB, CurseDmg(1, me->team));
 				}
 			}
 		}
@@ -1250,7 +1250,7 @@ void AI_Toasty(Guy* me, Map* map, world_t* world, Guy* badguy)
 			f = AngleFrom(me->x, me->y, badguy->x, badguy->y);
 			MakeSound(SND_FIRESHOOT, me->x, me->y, SND_CUTOFF | SND_RANDOM, 100);
 			FireBullet(goodguy->ID, me->x, me->y, FIXAMT * 20, f, BLT_PFIREBALL, (word)((float)monsType[me->type].damage * SpellDamageBoost(SC_FIRE) / 100.0f) + DamageAmt(3 * (player.amulet.magic == EM_SUMMONERS), GOOD));
-			me->reload = 30 * 3 - 20 + (rand() % 21);
+			me->reload = 30 * 3 - 20 + MGL_random(21);
 		}
 	}
 	else
@@ -1258,23 +1258,23 @@ void AI_Toasty(Guy* me, Map* map, world_t* world, Guy* badguy)
 
 	if (me->x < goodguy->x)
 	{
-		me->dx += FIXAMT + (rand() % (FIXAMT / 4));
-		me->dy -= FIXAMT / 2 + (rand() % (FIXAMT / 8));
+		me->dx += FIXAMT + MGL_random(FIXAMT / 4);
+		me->dy -= FIXAMT / 2 + MGL_random(FIXAMT / 8);
 	}
 	if (me->x > goodguy->x)
 	{
-		me->dx -= FIXAMT + (rand() % (FIXAMT / 4));
-		me->dy += FIXAMT / 2 + (rand() % (FIXAMT / 8));
+		me->dx -= FIXAMT + MGL_random(FIXAMT / 4);
+		me->dy += FIXAMT / 2 + MGL_random(FIXAMT / 8);
 	}
 	if (me->y < goodguy->y)
 	{
-		me->dy += FIXAMT + (rand() % (FIXAMT / 4));
-		me->dx += FIXAMT / 2 + (rand() % (FIXAMT / 8));
+		me->dy += FIXAMT + MGL_random(FIXAMT / 4);
+		me->dx += FIXAMT / 2 + MGL_random(FIXAMT / 8);
 	}
 	if (me->y > goodguy->y)
 	{
-		me->dy -= FIXAMT + (rand() % (FIXAMT / 4));
-		me->dx -= FIXAMT / 2 + (rand() % (FIXAMT / 8));
+		me->dy -= FIXAMT + MGL_random(FIXAMT / 4);
+		me->dx -= FIXAMT / 2 + MGL_random(FIXAMT / 8);
 	}
 
 	Clamp(&me->dx, monsType[me->type].speed);
@@ -1314,7 +1314,7 @@ void AI_Rose(Guy* me, Map* map, world_t* world, Guy* goodguy)
 				f = AngleFrom(me->x, me->y, goodguy->x, goodguy->y);
 				b = FireBullet(me->ID, me->x, me->y, FIXAMT * 50, f, BLT_GRENADE, DamageAmt(monsType[me->type].damage, me->team));
 				if (b)
-					b->speed = FIXAMT * (rand() % 10);
+					b->speed = FIXAMT * MGL_random(10);
 			}
 			else if (me->type == MONS_ROSE3 || me->type == MONS_ROSE4)	// yellow rose
 			{
@@ -1325,9 +1325,9 @@ void AI_Rose(Guy* me, Map* map, world_t* world, Guy* goodguy)
 				f = AngleFrom(me->x, me->y, goodguy->x, goodguy->y);
 				for (i = 0; i < 4; i++)
 				{
-					b = FireBullet(me->ID, me->x, me->y, FIXAMT * 30, (f - 20 + (rand() % 41)) & 255, BLT_WOODSHARD, DamageAmt(monsType[me->type].damage, me->team));
+					b = FireBullet(me->ID, me->x, me->y, FIXAMT * 30, (f - 20 + MGL_random(41)) & 255, BLT_WOODSHARD, DamageAmt(monsType[me->type].damage, me->team));
 					if (b)
-						b->speed = FIXAMT * (6 + (rand() % 6));
+						b->speed = FIXAMT * (6 + MGL_random(6));
 				}
 			}
 			else if (me->type == MONS_ROSE5)	// doom daisy
@@ -1335,7 +1335,7 @@ void AI_Rose(Guy* me, Map* map, world_t* world, Guy* goodguy)
 				me->reload = 30;
 
 				f = AngleFrom(me->x, me->y, goodguy->x, goodguy->y);
-				b = FireBullet(me->ID, me->x, me->y, FIXAMT * 30, (f - 20 + (rand() % 41)) & 255, BLT_HOMER, DamageAmt(monsType[me->type].damage, me->team));
+				b = FireBullet(me->ID, me->x, me->y, FIXAMT * 30, (f - 20 + MGL_random(41)) & 255, BLT_HOMER, DamageAmt(monsType[me->type].damage, me->team));
 			}
 		}
 		if (me->seq == ANIM_MOVE && me->frm == 8)
@@ -1345,8 +1345,8 @@ void AI_Rose(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			tries = 0;
 			while ((tries++) < 200)
 			{
-				x = goodguy->x - FIXAMT * 100 + (rand() % (FIXAMT * 200 + 1));
-				y = goodguy->y - FIXAMT * 100 + (rand() % (FIXAMT * 200 + 1));
+				x = goodguy->x - FIXAMT * 100 + MGL_random(FIXAMT * 200 + 1);
+				y = goodguy->y - FIXAMT * 100 + MGL_random(FIXAMT * 200 + 1);
 				if (me->CanWalkNoMons(x, y, map, world))
 				{
 					me->x = x;
@@ -1431,7 +1431,7 @@ void AI_Hound(Guy* me, Map* map, world_t* world, Guy* goodguy)
 		{
 			byte f;
 
-			f = me->facing * 32 - 10 + (rand() % 21);
+			f = me->facing * 32 - 10 + MGL_random(21);
 			x = me->x + Cosine(me->facing * 32) * 64;
 			y = me->y + Sine(me->facing * 32) * 64;
 			FireBullet(me->ID, x, y, FIXAMT * 30, f, BLT_CRYO, DamageAmt(monsType[me->type].damage / 2 + 1, me->team));
@@ -1487,7 +1487,7 @@ void AI_Toymaker(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			Guy* g;
 			byte t;
 			byte monsChart[8] = { MONS_TEDDY,MONS_MOUSE,MONS_PUPPET,MONS_TINGUY,MONS_MOUSE2,MONS_TEDDY2,MONS_MONKEY,MONS_PUPPET3 };
-			t = monsChart[(rand() % 8)];
+			t = monsChart[MGL_random(8)];
 
 			g = AddGuy(me->x, me->y + 48 * FIXAMT, 0, t);
 			if (g)
@@ -1506,7 +1506,7 @@ void AI_Toymaker(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	if (me->mind == 0)
 	{
 		me->mind = 1;
-		me->reload = rand() % 90;
+		me->reload = MGL_random(90);
 	}
 	if (me->reload == 0)
 	{
@@ -1539,9 +1539,9 @@ void AI_Toypower(Guy* me, Map* map, world_t* world, Guy* goodguy)
 		if (me->seq == ANIM_DIE)
 		{
 			me->frmAdvance = 256;
-			if (goodguy && (rand() % 8))
+			if (goodguy && MGL_random(8))
 			{
-				FireBullet(goodguy->ID, me->x - FIXAMT * 40 + (rand() % (FIXAMT * 81)), me->y - FIXAMT * 40 + (rand() % (FIXAMT * 81)), 0, 0, BLT_KABOOM, DamageAmt(10, GOOD));
+				FireBullet(goodguy->ID, me->x - FIXAMT * 40 + MGL_random(FIXAMT * 81), me->y - FIXAMT * 40 + MGL_random(FIXAMT * 81), 0, 0, BLT_KABOOM, DamageAmt(10, GOOD));
 				MakeSound(SND_BOOM, me->x, me->y, SND_CUTOFF | SND_RANDOM, 800);
 			}
 		}
@@ -1551,11 +1551,11 @@ void AI_Toypower(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	if (me->mind == 0)
 	{
 		me->mind = 1;
-		me->reload = rand() % 60;
+		me->reload = MGL_random(60);
 	}
 	if (me->reload == 0)
 	{
-		FireBullet(me->ID, me->x, me->y, FIXAMT * 100, (byte)rand() % 256, BLT_GRENADE, DamageAmt(monsType[me->type].damage, me->team));
+		FireBullet(me->ID, me->x, me->y, FIXAMT * 100, (byte)MGL_random(256), BLT_GRENADE, DamageAmt(monsType[me->type].damage, me->team));
 		MakeSound(SND_POWERLOB, me->x, me->y, SND_CUTOFF | SND_RANDOM, 1200);
 		me->reload = 30;
 	}
@@ -1587,13 +1587,13 @@ void AI_Toycrystal(Guy* me, Map* map, world_t* world, Guy* goodguy)
 
 	if (me->reload == 0)
 	{
-		x = me->mapx - 10 + (rand() % 21);
-		y = me->mapy - 10 + (rand() % 21);
+		x = me->mapx - 10 + MGL_random(21);
+		y = me->mapy - 10 + MGL_random(21);
 
 		while (x < 0 || y < 0 || x >= map->width || y >= map->height || map->map[x + y * map->width].wall)
 		{
-			x = me->mapx - 10 + (rand() % 21);
-			y = me->mapy - 10 + (rand() % 21);
+			x = me->mapx - 10 + MGL_random(21);
+			y = me->mapy - 10 + MGL_random(21);
 		}
 		x = (x * TILE_WIDTH + TILE_WIDTH / 2) * FIXAMT;
 		y = (y * TILE_HEIGHT + TILE_HEIGHT / 2) * FIXAMT;
@@ -1618,7 +1618,7 @@ void AI_Lifeberry(Guy* me, Map* map, world_t* world, Guy* goodguy)
 		if (me->seq == ANIM_ATTACK && me->frm == 2 && me->reload == 0)
 		{
 			me->reload = 2;
-			FireBullet(me->ID, me->x, me->y, FIXAMT * 15, (byte)rand() % 256, BLT_BERRY, (word)(SpecificSkillVal(0, SKILL_LIFEBERRY) * SpellDamageBoost(SC_NATURE) / 100.0f));
+			FireBullet(me->ID, me->x, me->y, FIXAMT * 15, (byte)MGL_random(256), BLT_BERRY, (word)(SpecificSkillVal(0, SKILL_LIFEBERRY) * SpellDamageBoost(SC_NATURE) / 100.0f));
 		}
 		return;	// can't do nothin' right now
 	}
@@ -1639,7 +1639,7 @@ void AI_Lifeberry(Guy* me, Map* map, world_t* world, Guy* goodguy)
 		DoMove(me, ANIM_DIE, 128, 1, 0, 0);
 	}
 
-	if (me->reload == 0 && (rand() % 60) == 0)
+	if (me->reload == 0 && MGL_random(60) == 0)
 	{
 		DoMove(me, ANIM_ATTACK, 128, 1, 0, 0);
 		MakeSound(SND_BERRYSPIT, me->x, me->y, SND_CUTOFF | SND_RANDOM, 500);
@@ -1652,8 +1652,8 @@ void AI_Lion(Guy* me, Map* map, world_t* world, Guy* goodguy)
 
 	BasicAI(me, SND_PLANTOUCH, SND_PLANTDIE, map, world, goodguy);
 
-	if (me->type == MONS_BURNINGBUSH && (rand() % 5) == 0)
-		FireBullet(me->ID, me->x, me->y, 0, 0, BLT_FLAMEB, FlameDmg(monsType[me->type].damage, me->team));
+	if (me->type == MONS_BURNINGBUSH && MGL_random(5) == 0)
+		FireBullet(me->ID, me->x, me->y, 0, 0, BLT_FLAMEB, CurseDmg(monsType[me->type].damage, me->team));
 
 	if (me->action == ACTION_BUSY)
 	{
@@ -1764,7 +1764,7 @@ void AI_Ghost(Guy* me, Map* map, world_t* world, Guy* goodguy)
 		rightAng = me->mind1;
 		me->mind = TurnToward(me->mind, rightAng, 6);
 		if (me->mind == me->mind1)
-			me->mind1 = (rand() % 256);
+			me->mind1 = MGL_random(256);
 
 		me->facing = ((me->mind + 16) / 32) & 7;
 		me->dx = Cosine(me->mind) * monsType[me->type].speed / FIXAMT;
@@ -2258,7 +2258,7 @@ void AI_BunnyBoss(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	{
 		me->mind = 1;
 		me->mind1 = 90;	// 3 seconds
-		me->facing = rand() % 8;
+		me->facing = MGL_random(8);
 		DoMove(me, ANIM_MOVE, 128, 0, Cosine(me->facing * 32) * monsType[me->type].speed, Sine(me->facing * 32) * monsType[me->type].speed);
 	}
 	else if (me->mind == 1)	// wandering
@@ -2283,9 +2283,9 @@ void AI_BunnyBoss(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			DoMove(me, ANIM_MOVE, 128, 0, Cosine(me->facing * 32) * monsType[me->type].speed / FIXAMT, Sine(me->facing * 32) * monsType[me->type].speed / FIXAMT);
 			me->wallBump = 0;
 		}
-		if ((rand() % 40) == 0)
+		if (MGL_random(40) == 0)
 		{
-			me->facing = rand() % 8;
+			me->facing = MGL_random(8);
 			DoMove(me, ANIM_MOVE, 128, 0, Cosine(me->facing * 32) * monsType[me->type].speed / FIXAMT, Sine(me->facing * 32) * monsType[me->type].speed / FIXAMT);
 		}
 		if (me->seq != ANIM_MOVE)
@@ -2299,7 +2299,7 @@ void AI_BunnyBoss(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind1 = 90;
 			return;
 		}
-		if (me->ouch && (rand() % 4) == 0)
+		if (me->ouch && MGL_random(4) == 0)
 		{
 			// 25% chance when hit to do block
 			DoMove(me, ANIM_A1, 128, 1, 0, 0);
@@ -2369,8 +2369,8 @@ void ClockPursue(Guy* me, int tgtx, int tgty)
 
 	if (tgtx == 0 && tgty == 0)
 	{
-		tgtx = me->x - 500 * FIXAMT + rand() % (1000 * FIXAMT + 1);
-		tgty = me->y - 500 * FIXAMT + rand() % (1000 * FIXAMT + 1);
+		tgtx = me->x - 500 * FIXAMT + MGL_random(1000 * FIXAMT + 1);
+		tgty = me->y - 500 * FIXAMT + MGL_random(1000 * FIXAMT + 1);
 	}
 
 	if (me->mind1)
@@ -2379,7 +2379,7 @@ void ClockPursue(Guy* me, int tgtx, int tgty)
 	}
 	else
 	{
-		switch (rand() % 8)
+		switch (MGL_random(8))
 		{
 		case 0:
 			me->mind = 1;
@@ -2394,7 +2394,7 @@ void ClockPursue(Guy* me, int tgtx, int tgty)
 			me->mind = 0;
 			break;
 		}
-		me->mind1 = 1 + (rand() % 20);
+		me->mind1 = 1 + MGL_random(20);
 	}
 	me->mind = 0;
 
@@ -2475,7 +2475,7 @@ void AI_ClockBot(Guy* me, Map* map, world_t* world, Guy* badguy)
 			if ((player.timeToFinish % x) == 0)
 			{
 				x = BulletFindTargetClosest(me->team, me->x, me->y, 0, 90 * FIXAMT, curMap, world);
-				LightningBolt(me->x, me->y - me->z - FIXAMT * 20, me->x - 10 * FIXAMT + (rand() % (20 * FIXAMT + 1)), me->y - me->z - FIXAMT * 10 - 20 * FIXAMT + (rand() % (40 * FIXAMT + 1)));
+				LightningBolt(me->x, me->y - me->z - FIXAMT * 20, me->x - 10 * FIXAMT + MGL_random(20 * FIXAMT + 1), me->y - me->z - FIXAMT * 10 - 20 * FIXAMT + MGL_random(40 * FIXAMT + 1));
 				if (x != 0)
 				{
 					meleeAttacker = NULL;
@@ -2538,7 +2538,7 @@ void AI_ClockBot(Guy* me, Map* map, world_t* world, Guy* badguy)
 
 							for (j = 0; j < player.var[VAR_CLOCKBOT - IT_LOG + IT_CLAW]; j++)
 							{
-								b = FireBullet(me->ID, badguy->x, badguy->y, FIXAMT * 20, rand() % 256, BLT_AXESHARD, (1 + 2 * (ModifierOn(MOD_TICKING))) * bulDef[BLT_AXESHARD].damage);
+								b = FireBullet(me->ID, badguy->x, badguy->y, FIXAMT * 20, MGL_random(256), BLT_AXESHARD, (1 + 2 * (ModifierOn(MOD_TICKING))) * bulDef[BLT_AXESHARD].damage);
 								if (b)
 									b->canthit = badguy->ID + 1;
 							}
@@ -2644,7 +2644,7 @@ void AI_Crab(Guy* me, Map* map, world_t* world, Guy* goodguy)
 				goodguy->GetShot(Cosine(me->facing * 32) * 2, Sine(me->facing * 32) * 2, DamageAmt(monsType[me->type].damage, me->team), map, world);
 				me->reload = 10;
 				me->mind1 = 10;
-				me->mind = 1 + (rand() % 2);
+				me->mind = 1 + MGL_random(2);
 			}
 			if (me->type == MONS_SOCKCRAB)
 			{
@@ -2683,7 +2683,7 @@ void AI_Crab(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	}
 	else
 	{
-		switch (rand() % 8)
+		switch (MGL_random(8))
 		{
 		case 0:
 			me->mind = 1;
@@ -2698,7 +2698,7 @@ void AI_Crab(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind = 0;
 			break;
 		}
-		me->mind1 = 1 + (rand() % 20);
+		me->mind1 = 1 + MGL_random(20);
 	}
 
 	if (me->mind == 0)	// heading straight at guy
@@ -2954,7 +2954,7 @@ void AI_BigPlant(Guy* me, Map* map, world_t* world, Guy* badguy)
 		{
 			MakeSound(SND_PLANTSHOOT, me->x, me->y, SND_CUTOFF | SND_RANDOM, 1200);
 
-			b = FireBullet(me->ID, me->x, me->y, FIXAMT * 40, (me->mind - 30 + (rand() % 61)), BLT_ROSESEED, 0);
+			b = FireBullet(me->ID, me->x, me->y, FIXAMT * 40, (me->mind - 30 + MGL_random(61)), BLT_ROSESEED, 0);
 			if (b && goodguy)
 			{
 				r = Distance(me->x, me->y, goodguy->x, goodguy->y);
@@ -3002,13 +3002,13 @@ void AI_Stonewall(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			MakeRingParticle(me->x, me->y, 0, 60, 32);
 			curMap->BrightTorch(me->mapx, me->mapy, 20, 5);
 			MakeSound(SND_IGNITE, me->x, me->y, SND_CUTOFF | SND_RANDOM, 1200);
-			me->mind3 = 5 + (rand() % 20);
+			me->mind3 = 5 + MGL_random(20);
 			DestroyBulletsOther(me->x, me->y, (GOOD + EVIL - me->team), 100 * FIXAMT, PART_FIRE);
 		}
 		else
 		{
 			--me->mind3;
-			if (rand() % 5 == 0)
+			if (MGL_random(5) == 0)
 				curMap->BrightTorch(me->mapx, me->mapy, 20, 5);
 		}
 	}
@@ -3094,10 +3094,10 @@ void AI_Bokbok(Guy* me, Map* map, world_t* world, Guy* badguy)
 		return;	// can't do nothin' right now
 	}
 
-	if (me->reload == 0 && (rand() % 100) == 0)
+	if (me->reload == 0 && MGL_random(100) == 0)
 	{
 		MakeSound(SND_VILLAGERBORED + 37, me->x, me->y, SND_CUTOFF | SND_RANDOM, 400);
-		DoMove(me, ANIM_ATTACK, 128 + (rand() % 129), 1, 0, 0);
+		DoMove(me, ANIM_ATTACK, 128 + MGL_random(129), 1, 0, 0);
 		me->reload = 30;
 		return;
 	}
@@ -3123,8 +3123,8 @@ void AI_Bokbok(Guy* me, Map* map, world_t* world, Guy* badguy)
 		{
 			if (RangeToTarget(me, goodguy) < FIXAMT * 50)
 			{
-				me->mind = 1 + (rand() % 2);
-				me->mind1 = 10 + (rand() % 20);
+				me->mind = 1 + MGL_random(2);
+				me->mind1 = 10 + MGL_random(20);
 			}
 			else if (RangeToTarget(me, goodguy) > FIXAMT * 600)	// off screen, teleport in
 			{
@@ -3136,13 +3136,13 @@ void AI_Bokbok(Guy* me, Map* map, world_t* world, Guy* badguy)
 			else
 			{
 				me->mind = 0;
-				me->mind1 = 10 + (rand() % 20);
+				me->mind1 = 10 + MGL_random(20);
 			}
 		}
 		else	// wander if unfound or already delivered
 		{
-			me->mind = 1 + (rand() % 3);
-			me->mind1 = 10 + (rand() % 20);
+			me->mind = 1 + MGL_random(3);
+			me->mind1 = 10 + MGL_random(20);
 		}
 	}
 
@@ -3219,7 +3219,7 @@ void AI_Bokbok2(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	if (goodguy)
 		rightAng = AngleFrom(me->x, me->y, goodguy->x, goodguy->y);
 	else
-		rightAng = rand() % 256;
+		rightAng = MGL_random(256);
 
 	me->mind3 = TurnToward(me->mind3, rightAng, 7);
 
@@ -3364,7 +3364,7 @@ void AI_BunnyBoss2(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	{
 		me->mind = 1;
 		me->mind1 = 90;	// 1 seconds
-		me->facing = rand() % 8;
+		me->facing = MGL_random(8);
 		DoMove(me, ANIM_MOVE, 128, 0, Cosine(me->facing * 32) * monsType[me->type].speed, Sine(me->facing * 32) * monsType[me->type].speed);
 	}
 	else if (me->mind == 1)	// wandering
@@ -3389,9 +3389,9 @@ void AI_BunnyBoss2(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			DoMove(me, ANIM_MOVE, 128, 0, Cosine(me->facing * 32) * monsType[me->type].speed / FIXAMT, Sine(me->facing * 32) * monsType[me->type].speed / FIXAMT);
 			me->wallBump = 0;
 		}
-		if ((rand() % 40) == 0)
+		if (MGL_random(40) == 0)
 		{
-			me->facing = rand() % 8;
+			me->facing = MGL_random(8);
 			DoMove(me, ANIM_MOVE, 128, 0, Cosine(me->facing * 32) * monsType[me->type].speed / FIXAMT, Sine(me->facing * 32) * monsType[me->type].speed / FIXAMT);
 		}
 		if (me->seq != ANIM_MOVE)
@@ -3405,7 +3405,7 @@ void AI_BunnyBoss2(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind1 = 90;
 			return;
 		}
-		if (me->ouch && (rand() % 4) == 0)
+		if (me->ouch && MGL_random(4) == 0)
 		{
 			// 25% chance when hit to do block
 			DoMove(me, ANIM_A1, 128, 1, 0, 0);
@@ -3439,7 +3439,7 @@ void AI_TitanBig(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			i = 0;
 			NovaGuys(me->team, 1, x, y, FIXAMT * 80, monsType[me->type].damage, 30, 12 * FIXAMT);
 			for (i = 0; i < 3; i++)
-				FireBullet(me->ID, x, y, 0, me->mind3 - 32 + (rand() % 65), BLT_EVILSPIKE2, DamageAmt(17, me->team));
+				FireBullet(me->ID, x, y, 0, me->mind3 - 32 + MGL_random(65), BLT_EVILSPIKE2, DamageAmt(17, me->team));
 			me->reload = 30;
 		}
 		if (me->seq == ANIM_A1 && me->frm >= 4 && me->frm <= 10)
@@ -3638,7 +3638,7 @@ void AI_PuppetPal(Guy* me, Map* map, world_t* world, Guy* badguy)
 		if (x < FIXAMT * 64)	// got close
 		{
 			me->mind2 = 2;
-			me->facing = rand() % 8;
+			me->facing = MGL_random(8);
 		}
 	}
 	if (me->mind2 == 2)	// close to Loony, so wander randomly until either too far away or a badguy is near
@@ -3736,7 +3736,7 @@ void AI_ManyMouse(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	}
 	else
 	{
-		switch (rand() % 8)
+		switch (MGL_random(8))
 		{
 		case 0:
 			me->mind = 1;
@@ -3751,7 +3751,7 @@ void AI_ManyMouse(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind = 0;
 			break;
 		}
-		me->mind1 = 1 + (rand() % 20);
+		me->mind1 = 1 + MGL_random(20);
 	}
 
 	if (me->mind == 0)	// heading straight at guy
@@ -3789,19 +3789,19 @@ void AI_Mimic(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	// insert here things for when not actually fighting the mimic
 	if (player.levelNum == LVL_SOUTHWOOD)
 	{
-		if ((rand() % 100) == 0)
-			DoMove(me, ANIM_MOVE, 64 + (rand() % 192), 0, 0, 0);
-		if ((rand() % 400) == 0)
-			DoMove(me, ANIM_A1, 64 + (rand() % 192), 0, 0, 0);
+		if (MGL_random(100) == 0)
+			DoMove(me, ANIM_MOVE, 64 + MGL_random(192), 0, 0, 0);
+		if (MGL_random(400) == 0)
+			DoMove(me, ANIM_A1, 64 + MGL_random(192), 0, 0, 0);
 		return;
 	}
 	if (levelDef[player.levelNum].flags & LF_TOWN)
 	{
 		// can bump it for stash usage
-		if ((rand() % 100) == 0)
-			DoMove(me, ANIM_MOVE, 64 + (rand() % 192), 0, 0, 0);
-		if ((rand() % 400) == 0)
-			DoMove(me, ANIM_A1, 64 + (rand() % 192), 0, 0, 0);
+		if (MGL_random(100) == 0)
+			DoMove(me, ANIM_MOVE, 64 + MGL_random(192), 0, 0, 0);
+		if (MGL_random(400) == 0)
+			DoMove(me, ANIM_A1, 64 + MGL_random(192), 0, 0, 0);
 		return;
 	}
 
@@ -3857,7 +3857,7 @@ void AI_Mimic(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			if (me->mind2 == 5)
 			{
 				for (x = 0; x < 30; x++)
-					Smoke(me->x, me->y, rand() % (FIXAMT * 30));
+					Smoke(me->x, me->y, MGL_random(FIXAMT * 30));
 				me->type = MONS_NONE;
 				if (!(player.var[VAR_TAMED] & 1))
 				{
@@ -3878,7 +3878,7 @@ void AI_Mimic(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	if (!goodguy)
 		return;
 
-	if (RangeToTarget(me, goodguy) < 60 * FIXAMT && me->reload == 0 && (rand() % 20) == 0)
+	if (RangeToTarget(me, goodguy) < 60 * FIXAMT && me->reload == 0 && MGL_random(20) == 0)
 	{
 		FaceGoodguy(me, goodguy);
 		DoMove(me, ANIM_ATTACK, 128, 1, 0, 0);
@@ -3891,7 +3891,7 @@ void AI_Mimic(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	}
 	else
 	{
-		switch (rand() % 8)
+		switch (MGL_random(8))
 		{
 		case 0:
 			me->mind = 1;
@@ -3906,7 +3906,7 @@ void AI_Mimic(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind = 0;
 			break;
 		}
-		me->mind1 = 1 + (rand() % 20);
+		me->mind1 = 1 + MGL_random(20);
 	}
 
 	if (me->mind == 0)	// heading straight at guy
@@ -4047,7 +4047,7 @@ void AI_Baron(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	}
 	else
 	{
-		switch (rand() % 8)
+		switch (MGL_random(8))
 		{
 		case 0:
 			me->mind = 1;
@@ -4062,7 +4062,7 @@ void AI_Baron(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind = 0;
 			break;
 		}
-		me->mind1 = 1 + (rand() % 20);
+		me->mind1 = 1 + MGL_random(20);
 	}
 
 	if (me->mind == 0)	// heading straight (doesn't care where you are anyway!)
@@ -4098,9 +4098,9 @@ void AI_UberTitan(Guy* me, Map* map, world_t* world, Guy* badguy)
 
 	BasicAI(me, SND_TITANOUCH, SND_TITANDIE, map, world, goodguy);
 
-	x = me->x + (-150 + (rand() % 301)) * FIXAMT;
-	y = me->y + (-60 + (rand() % 151)) * FIXAMT;
-	a = FIXAMT * 10 + (rand() % (FIXAMT * 80));
+	x = me->x + (-150 + MGL_random(301)) * FIXAMT;
+	y = me->y + (-60 + MGL_random(151)) * FIXAMT;
+	a = FIXAMT * 10 + MGL_random(FIXAMT * 80);
 	ExplodeParticles2(PART_WATER, x, y, a, 1, 1);
 	if (me->action == ACTION_BUSY)
 	{
@@ -4258,8 +4258,8 @@ void AI_BigBadger(Guy* me, Map* map, world_t* world, Guy* goodguy)
 		switch (me->mind1)
 		{
 		case 0:	// not yet setup
-			me->mind1 = (rand() % 3);
-			me->mind = 30 + (rand() % (30 * 2));
+			me->mind1 = MGL_random(3);
+			me->mind = 30 + MGL_random(30 * 2);
 			break;
 		case 1:	// standing still
 			me->facing = 2;
@@ -4347,7 +4347,7 @@ void AI_Bird(Guy* me, Map* map, world_t* world, Guy* goodguy)
 				BeginChatting(43);
 				player.var[VAR_BIRDCHAT] = 1;
 				me->mind = 0;
-				me->mind2 = rand() % 3;	// battle mode
+				me->mind2 = MGL_random(3);	// battle mode
 			}
 		}
 		return;
@@ -4370,10 +4370,10 @@ void AI_Bird(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	if (!goodguy)
 		return;
 
-	if ((rand() % 100) == 0)
+	if (MGL_random(100) == 0)
 	{
 		rightAng = me->mind2;
-		me->mind2 = rand() % 3;
+		me->mind2 = MGL_random(3);
 		if (me->mind2 != rightAng)	// switched modes
 		{
 			MakeSound(SND_CANTBUY, me->x, me->y, SND_CUTOFF, 1200);
@@ -4385,15 +4385,15 @@ void AI_Bird(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	switch (me->mind2)
 	{
 	case 0:	// ice mode
-		if (!(rand() % 50))
+		if (!MGL_random(50))
 			FireBullet(me->ID, me->x, me->y, 0, 0, BLT_ICEMINE, DamageAmt(monsType[me->type].damage / 2, me->team));
 		break;
 	case 1:	// fire mode
-		if (!(rand() % 5))
-			FireBullet(me->ID, me->x, me->y, 0, 0, BLT_FLAMEB, FlameDmg(1, me->team));
+		if (!MGL_random(5))
+			FireBullet(me->ID, me->x, me->y, 0, 0, BLT_FLAMEB, CurseDmg(1, me->team));
 		break;
 	case 2:	// earth mode
-		if (!(rand() % 20))
+		if (!MGL_random(20))
 			FireBullet(me->ID, me->x, me->y, 0, 0, BLT_EVILSPIKE2, DamageAmt(monsType[me->type].damage / 2, me->team));
 		break;
 	}
@@ -4403,19 +4403,19 @@ void AI_Bird(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	switch (me->mind2)
 	{
 	case 0:	// ice mode
-		if (!(rand() % 10))
+		if (!MGL_random(10))
 		{
 			MakeSound(SND_CRYSTALZAP, me->x, me->y, SND_CUTOFF, 1200);
 			FireBullet(me->ID, me->x, me->y, FIXAMT * 30, rightAng, BLT_CRYO2, DamageAmt(monsType[me->type].damage, me->team));
 		}
 		break;
 	case 1:	// fire mode
-		if (!(rand() % 20))
+		if (!MGL_random(20))
 		{
 			MakeSound(SND_PLANTSHOOT, me->x, me->y, SND_CUTOFF, 1200);
 			b = FireBullet(me->ID, me->x, me->y, FIXAMT * 30, rightAng, BLT_GRENADE, DamageAmt(monsType[me->type].damage, me->team));
 			if (b)
-				b->speed = FIXAMT * 2 + (rand() % (FIXAMT * 4 + 1));
+				b->speed = FIXAMT * 2 + MGL_random(FIXAMT * 4 + 1);
 		}
 		break;
 	case 2:	// earth mode
@@ -4428,7 +4428,7 @@ void AI_Bird(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	}
 	else
 	{
-		switch (rand() % 8)
+		switch (MGL_random(8))
 		{
 		case 0:
 			me->mind = 1;
@@ -4443,7 +4443,7 @@ void AI_Bird(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind = 0;
 			break;
 		}
-		me->mind1 = 1 + (rand() % 20);
+		me->mind1 = 1 + MGL_random(20);
 	}
 
 	if (me->mind == 0)	// heading straight at guy
@@ -4510,7 +4510,7 @@ void AI_Killbor(Guy* me, Map* map, world_t* world, Guy* goodguy)
 				g->team = EVIL;
 				g->mind2 = monsType[me->type].damage;
 				g->tag = 255;
-				g->mind3 = rand() % 256;
+				g->mind3 = MGL_random(256);
 			}
 		}
 
@@ -4563,7 +4563,7 @@ void AI_ToyBadger(Guy* me, Map* map, world_t* world, Guy* badguy)
 		return;	// can't do nothin' right now
 	}
 
-	if (badguy && me->reload == 0 && (rand() % 30) == 0 && RangeToTarget(me, badguy) < FIXAMT * 30)
+	if (badguy && me->reload == 0 && MGL_random(30) == 0 && RangeToTarget(me, badguy) < FIXAMT * 30)
 	{
 		MakeSound(SND_BADGERSLASH, me->x, me->y, SND_CUTOFF | SND_RANDOM, 400);
 		DoMove(me, ANIM_ATTACK, 200, 1, 0, 0);
@@ -4578,8 +4578,8 @@ void AI_ToyBadger(Guy* me, Map* map, world_t* world, Guy* badguy)
 	{
 		if (RangeToTarget(me, goodguy) < FIXAMT * 50)
 		{
-			me->mind = 1 + (rand() % 2);
-			me->mind1 = 10 + (rand() % 20);
+			me->mind = 1 + MGL_random(2);
+			me->mind1 = 10 + MGL_random(20);
 		}
 		else if (RangeToTarget(me, goodguy) > FIXAMT * 600)	// off screen, teleport in
 		{
@@ -4591,7 +4591,7 @@ void AI_ToyBadger(Guy* me, Map* map, world_t* world, Guy* badguy)
 		else
 		{
 			me->mind = 0;
-			me->mind1 = 10 + (rand() % 20);
+			me->mind1 = 10 + MGL_random(20);
 		}
 	}
 
@@ -4685,11 +4685,11 @@ void AI_GhostEvil(Guy* me, Map* map, world_t* world, Guy* goodguy)
 		}
 		if (!me->mind1)
 		{
-			me->mind = rand() % 4;
+			me->mind = MGL_random(4);
 			if (me->mind != 1)
 				me->mind = 0;
-			me->mind1 = 10 + (rand() % 30);
-			me->mind2 = rand() % 256;
+			me->mind1 = 10 + MGL_random(30);
+			me->mind2 = MGL_random(256);
 		}
 		else
 			me->mind1--;
@@ -4704,11 +4704,11 @@ void AI_GhostEvil(Guy* me, Map* map, world_t* world, Guy* goodguy)
 
 		if (!me->mind1)
 		{
-			me->mind = rand() % 4;
+			me->mind = MGL_random(4);
 			if (me->mind != 1)
 				me->mind = 0;
-			me->mind1 = 10 + (rand() % 30);
-			me->mind2 = rand() % 256;
+			me->mind1 = 10 + MGL_random(30);
+			me->mind2 = MGL_random(256);
 		}
 		else
 			me->mind1--;
@@ -4731,7 +4731,7 @@ void AI_HotDog(Guy* me, Map* map, world_t* world, Guy* goodguy)
 		{
 			byte f;
 
-			f = me->facing * 32 - 10 + (rand() % 21);
+			f = me->facing * 32 - 10 + MGL_random(21);
 			x = me->x + Cosine(me->facing * 32) * 64;
 			y = me->y + Sine(me->facing * 32) * 64;
 			FireBullet(me->ID, x, y, FIXAMT * 30, f, BLT_FLAMETRAIL, DamageAmt(monsType[me->type].damage, me->team));
@@ -4792,7 +4792,7 @@ void AI_Icebox(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	}
 	else
 	{
-		switch (rand() % 8)
+		switch (MGL_random(8))
 		{
 		case 0:
 			me->mind = 1;
@@ -4807,7 +4807,7 @@ void AI_Icebox(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind = 0;
 			break;
 		}
-		me->mind1 = 1 + (rand() % 20);
+		me->mind1 = 1 + MGL_random(20);
 	}
 
 	if (me->mind == 0)	// heading straight at guy
@@ -4846,12 +4846,12 @@ void AI_Deathberry(Guy* me, Map* map, world_t* world, Guy* goodguy)
 		if (me->seq == ANIM_ATTACK && me->frm == 2 && me->reload == 0)
 		{
 			me->reload = 10;
-			FireBullet(me->ID, me->x, me->y, FIXAMT * 15, (byte)rand() % 256, BLT_BERRY2, 0);
+			FireBullet(me->ID, me->x, me->y, FIXAMT * 15, (byte)MGL_random(256), BLT_BERRY2, 0);
 		}
 		return;	// can't do nothin' right now
 	}
 
-	if (me->reload == 0 && (rand() % 60) == 0)
+	if (me->reload == 0 && MGL_random(60) == 0)
 	{
 		DoMove(me, ANIM_ATTACK, 128, 1, 0, 0);
 		MakeSound(SND_BERRYSPIT, me->x, me->y, SND_CUTOFF | SND_RANDOM, 500);
@@ -4968,7 +4968,7 @@ void AI_RedBaron(Guy* me, Map* map, world_t* world, Guy* goodguy)
 	}
 	else
 	{
-		switch (rand() % 8)
+		switch (MGL_random(8))
 		{
 		case 0:
 			me->mind = 1;
@@ -4983,7 +4983,7 @@ void AI_RedBaron(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			me->mind = 0;
 			break;
 		}
-		me->mind1 = 1 + (rand() % 20);
+		me->mind1 = 1 + MGL_random(20);
 	}
 
 	if (me->mind == 0)	// heading straight (doesn't care where you are anyway!)

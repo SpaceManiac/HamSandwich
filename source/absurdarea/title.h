@@ -4,7 +4,9 @@
 #include "winpch.h"
 #include "display.h"
 
-#define MAX_CHARS	(32)
+#define VERSION_NO	       "Version 1.3 AA"
+#define COPYRIGHT_YEARS    "2007-2026"
+#define COPYRIGHT_COMPANY  "CPE Gaebler & Hamumu Games, Inc."
 
 #ifdef DIRECTORS
 #define TITLEBMP	"graphics/title_aa.bmp"

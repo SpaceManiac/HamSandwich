@@ -47,7 +47,7 @@ void LoadGalPic(byte p,byte *backScr)
 	// AA scramble!
 	srand(dword(p) * 10000);
 	for (int i = 0; i < 640 * 480; ++i)
-		GetDisplayMGL()->GetScreen()[i] += byte(rand() % 256);
+		GetDisplayMGL()->GetScreen()[i] += byte(MGL_random(256));
 	srand(timeGetTime());
 	if (opt.galPix[p-1]==1)
 	{

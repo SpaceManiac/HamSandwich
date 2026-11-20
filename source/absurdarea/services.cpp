@@ -329,7 +329,7 @@ void RenderYourJunkJunk(MGLDraw *mgl)
 	y=0;
 	PauseBox(202,32,638,298,234);
 	PauseBox(202,300,638,378,234);
-	
+
 	ConvertEquipmentForShow(1);
 	for(i=0;i<10;i++)
 		for(j=0;j<6;j++)
@@ -709,7 +709,7 @@ void JunksmithItem(bool makeItem)
 			return;
 		}
 	}
-	if(makeItem && ((rand()%100)>75+(int)TalentBonus(TLT_JUNKSMITH)))
+	if(makeItem && (MGL_random(100)>75+(int)TalentBonus(TLT_JUNKSMITH)))
 	{
 		NewMessage("You broke the junk!",0);
 		MakeNormalSound(SND_BOOM);
@@ -832,7 +832,7 @@ void JunksmithItem(bool makeItem)
 		picToDrop = 0;
 #endif
 	}
-	b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*20,rand()%256,BLT_ITEM,0);
+	b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*20,MGL_random(256),BLT_ITEM,0);
 	if(b)
 	{
 		b->speed=0;
@@ -1668,7 +1668,7 @@ byte UpdateService(MGLDraw *mgl)
 	oldc=c;
 
 	HandleServiceKeyPresses(mgl);
-	if (lastKey == 27 || GetGamepadStart())	// hit ESC to exit shop		// AA or gamepad start
+	if(lastKey==27 || (GetGamepadButtons() & (1<<SDL_GAMEPAD_BUTTON_BACK)))	// hit ESC to exit shop
 	{
 		FreezeGamepadStart();
 		if(shopType==SVC_ALCHEMY)
@@ -1694,7 +1694,7 @@ byte UpdateService(MGLDraw *mgl)
 		}
 		else if (shopType==SVC_ONION)
 			return 1;
-		lastKey = 0;
+		lastKey=0;
 		return 0;
 	}
 

@@ -2,6 +2,7 @@
 #define EQUIP_H
 
 #include "mgldraw.h"
+#include "winpch.h"
 
 #define MAX_EQUIP		(60)
 
@@ -132,7 +133,7 @@ byte EquipAbsurd(byte item, int val1, equip_t* eqp);
 void SortEquipment(void);
 void SmithItems(equip_t *e1,equip_t *e2);
 
-void EquipCreateItem(byte level,byte *type,int *val1,int *val2);
+void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int *val2);
 
 void EquipTest(void);
 byte EquipCount(byte item);

@@ -7,7 +7,7 @@
 
 levelDef_t levelDef[NUM_LEVELS];
 
-levelDef_t baseLevelDef[NUM_LEVELS]={	// AA leveldefs
+static const levelDef_t baseLevelDef[NUM_LEVELS]={	// AA leveldefs
 	{LF_TOWN,{0,0,0,0,0},0,{0,2,0,0,0,0,0},SONG_NATCAVES}, //0, Einsburg
 	{0,{0,0,0,0,0},0,{0,0,0,0,0,0,0},SONG_TITLE}, //1, Select an Upgrade
 	{LF_TOWN,{0,0,0,0,0},0,{0,0,0,0,0,0,0},SONG_TITLE}, //2, Halls of Mastery
@@ -138,7 +138,7 @@ levelDef_t baseLevelDef[NUM_LEVELS]={	// AA leveldefs
 	//{0,{0,0,0,0,0},0,{0,0,0,0,0,0,0},SONG_BOSS}, // don't look down
 };
 
-char songList[16][20]={
+static const char songList[16][20]={
 	"SONG_GUARDIAN",
 	"SONG_STORAGE",
 	"SONG_COREALT",
@@ -157,7 +157,7 @@ char songList[16][20]={
 	"SONG_ANNIHILATOR",
 };
 
-char badguyList[NUM_MONSTERS][20]={
+static const char badguyList[NUM_MONSTERS][20]={
 	"0",
 	"MONS_LOONY",
 	"MONS_TEDDY",

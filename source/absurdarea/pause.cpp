@@ -13,6 +13,7 @@
 #include "achieve.h"
 #include "leveldef.h"
 #include "appdata.h"
+#include "steam.h"
 
 char pauseOption[PAUSE_CHOICES][32]={
 	"Resume",
@@ -40,6 +41,7 @@ static char askingTxt[64];
 static char statText[6][32],statNum[6];
 static byte statClock[3];
 static dword lastBtn = 0;
+static dword lastGamepadButtons = 0;
 
 void NewStatText(byte n)
 {
@@ -48,7 +50,7 @@ void NewStatText(byte n)
 
 	while(1)
 	{
-		b=rand()%25;
+		b=MGL_random(25);
 		j=0;
 		for(i=0;i<6;i++)
 			if(i!=n && statNum[i]==b)
@@ -1213,6 +1215,8 @@ void SaveGame(void)
 		f.reset();
 		AppdataSync();
 	}
+
+	Steam()->SetStat("completion", (int)CalcPercent(&player));
 }
 
 void SetupSkillPage(void)
@@ -1235,6 +1239,7 @@ void InitPauseMenu(void)
 {
 	MakeNormalSound(SND_PAUSE);
 	lastKey=0;
+	lastGamepadButtons = GetGamepadButtons();
 	subMode=0;
 	cursor=0;
 	darkness=0;
@@ -1465,7 +1470,30 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		}
 		if((c&CONTROL_LF) && (!reptCounter))
 		{
-			if(subcursor>2 && subcursor<15)	// in the arrow key area
+			if (subcursor == 0)
+			{
+				// sound
+				if(player.var[VAR_SOUND] < 26)
+					player.var[VAR_SOUND] = 127;
+				else if(player.var[VAR_SOUND] == 127)
+					player.var[VAR_SOUND] = 4 * 26;
+				else
+					player.var[VAR_SOUND] -= 26;
+				JamulSoundVolume(player.var[VAR_SOUND]*2);
+				MakeNormalSound(SND_MENUSELECT);
+			}
+			else if (subcursor == 1)
+			{
+				// music
+				if(player.var[VAR_MUSIC] < 26)
+					player.var[VAR_MUSIC] = 127;
+				else if(player.var[VAR_MUSIC] == 127)
+					player.var[VAR_MUSIC] = 4 * 26;
+				else
+					player.var[VAR_MUSIC] -= 26;
+				SetMusicVolume(player.var[VAR_MUSIC]*2);
+			}
+			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
 				if(subcursor%3)
 					subcursor--;
@@ -1482,7 +1510,34 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		}
 		if((c&CONTROL_RT) && (!reptCounter))
 		{
-			if(subcursor>2 && subcursor<15)	// in the arrow key area
+			if (subcursor == 0)
+			{
+				// sound
+				if(player.var[VAR_SOUND]>=127)
+					player.var[VAR_SOUND]=0;
+				else
+				{
+					player.var[VAR_SOUND]+=26;
+					if(player.var[VAR_SOUND]>127)
+						player.var[VAR_SOUND]=127;
+				}
+				JamulSoundVolume(player.var[VAR_SOUND]*2);
+				MakeNormalSound(SND_MENUSELECT);
+			}
+			else if (subcursor == 1)
+			{
+				// music
+				if(player.var[VAR_MUSIC]>=127)
+					player.var[VAR_MUSIC]=0;
+				else
+				{
+					player.var[VAR_MUSIC]+=26;
+					if(player.var[VAR_MUSIC]>127)
+						player.var[VAR_MUSIC]=127;
+				}
+				SetMusicVolume(player.var[VAR_MUSIC]*2);
+			}
+			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
 				if(subcursor%3)
 					subcursor--;
@@ -1523,7 +1578,6 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 							player.var[VAR_MUSIC]=127;
 					}
 					SetMusicVolume(player.var[VAR_MUSIC]*2);
-					MakeNormalSound(SND_MENUSELECT);
 					break;
 				case 2:	// commentary
 #ifdef DIRECTORS
@@ -2023,7 +2077,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 	oldc=c;
 
 	HandlePauseKeyPresses(mgl);
-	if(lastKey == 27 || GetGamepadStart())	// hit ESC to exit pause menu	// AA or gamepad start
+	if(lastKey==27 || (GetGamepadButtons() & ~lastGamepadButtons & (1<<SDL_GAMEPAD_BUTTON_START)))	// hit ESC to exit pause menu
 	{
 		FreezeGamepadStart();
 		if(subMode==SUBMODE_NONE)
@@ -2039,5 +2093,6 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		}
 		lastKey=0;
 	}
+	lastGamepadButtons = GetGamepadButtons();
 	return PAUSE_PAUSED;
 }

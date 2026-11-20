@@ -12,11 +12,7 @@
 #include "appdata.h"
 #include "ioext.h"
 
-#ifdef DIRECTORS
-#define VERSION_NO	"Version 1.3 AA"//"Version 1.2CE"
-#else
-#define VERSION_NO	"Version 1.0O"
-#endif
+#define MAX_CHARS	(32)
 
 #ifdef DIRECTORS
 #define MM_PLAY			0
@@ -489,7 +485,7 @@ void MainMenuDisplay(MGLDraw *mgl)
 	RightPrint(638,3,VERSION_NO,1,1);
 	RightPrint(637,2,VERSION_NO,0,1);
 	// Copyright:
-	strcpy(s,"Copyright 2007, Hamumu Software");
+	strcpy(s,"Copyright " COPYRIGHT_YEARS ", " COPYRIGHT_COMPANY);
 	Print(2-1,467-1,s,0,1);
 	Print(2+1,467+1,s,0,1);
 	Print(2+1,467-1,s,0,1);
@@ -628,6 +624,7 @@ TASK(byte) MainMenuUpdate(int *lastTime,MGLDraw *mgl)
 							opt.lastProfile=gameToLoad;
 							submode=MENU_MODE_NEW;
 							subcursor=SC_NONE;
+							mgl->StartTextInput(250, 105, 500, 135);
 						}
 						else
 						{
@@ -676,6 +673,8 @@ TASK(byte) MainMenuUpdate(int *lastTime,MGLDraw *mgl)
 			if(k=='e' || k=='E')
 				CO_RETURN MENU_EDITOR;
 #endif
+			if(k=='c')
+				timeToCred=30*20;
 		}
 		else if(submode==MENU_MODE_ERASE)	// sure you want to delete?
 		{
@@ -734,6 +733,11 @@ TASK(byte) MainMenuUpdate(int *lastTime,MGLDraw *mgl)
 				if(subcursor>SC_START_GAME)
 					subcursor=SC_START_GAME;
 				MakeNormalSound(SND_MENUCLICK);
+
+				if(subcursor==SC_PLAYER_NAME)
+					mgl->StartTextInput(250, 105, 500, 135);
+				else
+					mgl->StopTextInput();
 			}
 			if((c&CONTROL_DN) && !(oldc&CONTROL_DN))
 			{
@@ -741,6 +745,11 @@ TASK(byte) MainMenuUpdate(int *lastTime,MGLDraw *mgl)
 				if(subcursor>SC_START_GAME)
 					subcursor=SC_PLAYER_NAME;
 				MakeNormalSound(SND_MENUCLICK);
+
+				if(subcursor==SC_PLAYER_NAME)
+					mgl->StartTextInput(250, 105, 500, 135);
+				else
+					mgl->StopTextInput();
 			}
 			if((c&CONTROL_LF) && !(oldc&CONTROL_LF))
 			{
@@ -805,14 +814,14 @@ TASK(byte) MainMenuUpdate(int *lastTime,MGLDraw *mgl)
 						break;
 				}
 			}
-			if(k==27)
+			if(k==27 || (GetGamepadButtons() & (1 << SDL_GAMEPAD_BUTTON_BACK)))
 			{
 				MakeNormalSound(SND_MENUCANCEL);
 				subcursor=SC_NONE;
 				submode=MENU_MODE_NORMAL;
 				cursor=0;
 			}
-			if(k==8 && subcursor==SC_PLAYER_NAME)
+			if(subcursor==SC_PLAYER_NAME && (k==8 || (GetGamepadButtons() & (1 << SDL_GAMEPAD_BUTTON_WEST))))
 			{
 				// backspace
 				if(strlen(save[curChar].name)>0)
@@ -821,7 +830,7 @@ TASK(byte) MainMenuUpdate(int *lastTime,MGLDraw *mgl)
 					MakeNormalSound(SND_MENUCLICK);
 				}
 			}
-			if(k==13 && subcursor==0)
+			if(subcursor==SC_PLAYER_NAME && k==13)
 			{
 				MakeNormalSound(SND_MENUCLICK);
 				subcursor=1;
