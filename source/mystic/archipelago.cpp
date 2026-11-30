@@ -594,7 +594,7 @@ void Archipelago::Update()
 		{
 			if (change->new_value->isLong())
 			{
-				GainMoney(TotalMoney() - change->new_value->getLong());
+				GainMoney(change->new_value->getLong() - TotalMoney());
 			}
 		}
 		else if (ap->is_storage_private(change->key, "spell"))
