@@ -600,8 +600,8 @@ void RenderShop(void)
 	int shopSize = VeryClassicMode() ? 4 : 5;
 
 	int oldx = scrx, oldy = scry;
-	scrx = 0;
-	scry = 0;
+	scrx = SCRWID/2;
+	scry = SCRHEI/2;
 	dispList->ClearList();
 	for(i=0;i<shopSize;i++)
 	{
@@ -666,6 +666,8 @@ void RenderShop(void)
 			}
 		}
 	}
+	scrx = 0;
+	scry = 0;
 	dispList->Render();
 	scrx = oldx;
 	scry = oldy;
