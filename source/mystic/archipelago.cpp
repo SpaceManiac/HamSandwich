@@ -587,7 +587,7 @@ void Archipelago::Update()
 		{
 			if (change->new_value->isLong())
 			{
-				player.prevExp = player.experience = change->new_value->getLong();
+				player.score = change->new_value->getLong();
 			}
 		}
 		else if (ap->is_storage_private(change->key, "money"))
