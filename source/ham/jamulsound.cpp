@@ -158,6 +158,25 @@ static owned::SDL_IOStream OpenSoundFile(int which)
 	return rw;
 }
 
+static owned::MIX_Audio LoadAudioNoLoops(MIX_Mixer *mixer, owned::SDL_IOStream io, bool predecode)
+{
+	owned::MIX_Audio audio = nullptr;
+	if (io) {
+		const SDL_PropertiesID props = SDL_CreateProperties();
+		SDL_SetPointerProperty(props, MIX_PROP_AUDIO_LOAD_PREFERRED_MIXER_POINTER, mixer);
+		SDL_SetPointerProperty(props, MIX_PROP_AUDIO_LOAD_IOSTREAM_POINTER, io.release());
+		SDL_SetBooleanProperty(props, MIX_PROP_AUDIO_LOAD_CLOSEIO_BOOLEAN, true);
+		SDL_SetBooleanProperty(props, MIX_PROP_AUDIO_LOAD_PREDECODE_BOOLEAN, predecode);
+		// Ignore looping directives in sound effect fiels, which weren't
+		// supported in previous engine versions and may have been included
+		// accidentally. Looping sounds must be explicitly specified in code.
+		SDL_SetBooleanProperty(props, MIX_PROP_AUDIO_LOAD_IGNORE_LOOPS_BOOLEAN, true);
+		audio.reset(MIX_LoadAudioWithProperties(props));
+		SDL_DestroyProperties(props);
+	}
+	return audio;
+}
+
 // pan: -128 (left) to 127 (right)
 // vol: -255 (silent) to 0 (no attenuation)
 bool JamulSoundPlay(int which, long pan, long vol, int playFlags, int priority)
@@ -195,7 +214,7 @@ bool JamulSoundPlay(int which, long pan, long vol, int playFlags, int priority)
 		}
 
 		// Now try to load it
-		soundList[which].sample = owned::MIX_LoadAudio_IO(mixer.get(), rw.get(), true);
+		soundList[which].sample = LoadAudioNoLoops(mixer.get(), std::move(rw), true);
 		if(soundList[which].sample==NULL)
 		{
 			LogError("LoadAudio(%d): %s", which, SDL_GetError());
