@@ -20,6 +20,7 @@
 #define EDITMODE_SPECIAL	10
 #define EDITMODE_TILELOAD	11
 #define EDITMODE_PICKRANDOM 12
+#define EDITMODE_MAPSCREEN	13
 
 static char lastKey=0;
 static byte showPwrUps;
@@ -755,6 +756,11 @@ byte EditorMouseClick(void)
 		TerrainMouseClick();
 		return 0;
 	}
+	else if(editMode==EDITMODE_MAPSCREEN)
+	{
+		MapScreenClick(mouseX,mouseY);
+		return 0;
+	}
 
 	x1=tileX-(editopt.brushSize-1);
 	x2=tileX+(editopt.brushSize-1);
@@ -1470,6 +1476,14 @@ void EditorDraw(void)
 			RenderEditMenu();
 			RenderSpclDialog(mouseX,mouseY,editmgl);
 			break;
+		case EDITMODE_MAPSCREEN:
+			if(editopt.displayFlags&MAP_SHOWBADGUYS)
+				RenderGuys(editopt.displayFlags&MAP_SHOWLIGHTS);
+			RenderItAll(&world,curMap,editopt.displayFlags);
+			ShowSpecials();
+			RenderEditMenu();
+			RenderMapScreen(mouseX,mouseY,editmgl);
+			break;
 	}
 
 	if(showPwrUps)
@@ -1939,6 +1953,10 @@ static void HandleKeyPresses(void)
 				editMode=EDITMODE_MAPMENU;
 				InitMapDialog(&world,curMapNum);
 				break;
+			case '\t':
+				editMode=EDITMODE_MAPSCREEN;
+				InitMapScreen(&world,curMapNum);
+				break;
 			case ' ':
 				editopt.plopMode++;
 				if(editopt.plopMode>=MAXPLOP)
@@ -2243,6 +2261,18 @@ static void HandleKeyPresses(void)
 				editMode=EDITMODE_EDIT;
 				lastKey=0;
 				break;
+		}
+	}
+	else if(editMode==EDITMODE_MAPSCREEN)
+	{
+		if(k)
+		{
+			if (!MapScreenKey(lastKey))
+			{
+				editMode=EDITMODE_EDIT;
+				ExitMapScreen();
+			}
+			lastKey=0;
 		}
 	}
 	else
