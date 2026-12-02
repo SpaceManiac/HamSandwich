@@ -3836,7 +3836,10 @@ void DoChatAction(byte a)
 		case 48:
 			// finish skill quest
 			PlayerSetVar(VAR_QUESTDONE+QUEST_SKILLS,1);
-			player.skillPts+=5;
+			if(player.skillPts<250)
+				player.skillPts+=5;
+			else
+				player.skillPts=255;
 			NewMessage("You got 5 Skill Points!",0);
 			break;
 		case 49:
