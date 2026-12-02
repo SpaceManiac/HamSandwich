@@ -610,12 +610,18 @@ void PlayerLevelUp(void)
 	}
 	else if(ModifierOn(MOD_EVEN))
 	{
-		player.skillPts+=3;
+		if(player.skillPts<252)
+			player.skillPts+=3;
+		else
+			player.skillPts=255;
 	}
 	else
 	{
 		sp=(player.level/10)+1;
-		player.skillPts+=sp;
+		if(player.skillPts<255-sp)
+			player.skillPts+=sp;
+		else
+			player.skillPts=255;
 	}
 	PlayerCalcStats();
 	sprintf(s,"LEVEL UP! You are level %d.",player.level);
