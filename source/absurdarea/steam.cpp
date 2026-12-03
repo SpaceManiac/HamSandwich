@@ -145,7 +145,7 @@ public:
 		}
 
 		char name[64];
-		ham_sprintf(name, "ach_%d", ach);
+		ham_sprintf(name, "absurd_ach_%d", ach);
 
 		bool steamAchieved;
 		if (SteamUserStats()->GetAchievement(name, &steamAchieved) && !steamAchieved)
@@ -168,7 +168,7 @@ public:
 		}
 
 		char name[64];
-		ham_sprintf(name, "gallery_%d", goal);
+		ham_sprintf(name, "absurd_gallery_%d", goal);
 
 		bool steamAchieved;
 		if (SteamUserStats()->GetAchievement(name, &steamAchieved) && !steamAchieved)
