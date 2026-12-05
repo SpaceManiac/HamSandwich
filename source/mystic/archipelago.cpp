@@ -659,6 +659,7 @@ ArchipelagoMenu(MGLDraw* mgl)
 	// Init
 	InitPlayer(INIT_GAME, 0, 0);
 	InitMessage();
+	player.templePuzzleDone = 1;
 
 	while (running)
 	{
