@@ -38,29 +38,24 @@ static bool CheckAudioFile(owned::SDL_IOStream stream)
 		.freq = 44100,
 	};
 
-	std::vector<uint8_t> pcm;
+	std::vector<uint8_t> pcm(4096);
 	while (true)
 	{
-		size_t start = pcm.size();
-		size_t end = (start + 4096) * 2;
-		pcm.resize(end);
-		int read = MIX_DecodeAudio(decoder.get(), &pcm[start], end - start, &spec);
+		int read = MIX_DecodeAudio(decoder.get(), pcm.data(), pcm.size(), &spec);
 		if (read < 0)
 		{
 			return false;
 		}
-		pcm.resize(start + read);
 		if (read == 0)
 		{
 			break;
 		}
-	}
-
-	for (size_t i = 0; i < pcm.size(); ++i)
-	{
-		if (pcm[i])
+		for (size_t i = 0; i < pcm.size(); ++i)
 		{
-			return true;
+			if (pcm[i])
+			{
+				return true;
+			}
 		}
 	}
 	SDL_SetError("Decoded to silence");
