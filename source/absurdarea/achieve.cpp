@@ -22,56 +22,56 @@ typedef struct mod_t
 achieve_t achievement[100]={
 	// row 1
 	{"Ureb","Lbh jba gur tnzr!",ACH_SPECIAL,0},
-	{"Pubc Fhrl","Yriry 10 Pubccvat Gnyrag.",ACH_TALENT,TLT_CHOPPING},
+	{"Pubc Fhrl","Yriry 5 Pubccvat Gnyrag.",ACH_TALENT,TLT_CHOPPING},
 	{"Nkr Znfgre","Yriry 15 Nkr Znfgrel Fxvyy.",ACH_SKILL,SKILL_AXEMASTERY},
 	{"Onfushy","Yriry 15 Onfu Fxvyy.",ACH_SKILL,SKILL_BASH},
 	{"Qrsraqre","Yriry 15 Qrsrafr Fxvyy.",ACH_SKILL,SKILL_DEFENSE},
 	{"Fgbzcrqr","Yriry 15 Fgbzc Fxvyy.",ACH_SKILL,SKILL_STOMP},
 	{"Ra Tneqr","Yriry 15 Cneel Fxvyy.",ACH_SKILL,SKILL_PARRY},
 	{"Fghaavat","Yriry 15 Fgha Fxvyy.",ACH_SKILL,SKILL_STUN},
-	{"X.B.","Yriry 10 Xabpxbhg Gnyrag.",ACH_TALENT,TLT_KNOCKOUT},
+	{"X.B.","Yriry 5 Xabpxbhg Gnyrag.",ACH_TALENT,TLT_KNOCKOUT},
 	{"Gur Terng Tbamnyrf","Jba Rnpu Aba-Znqpnc Neran Zngpu",ACH_SPECIAL,0},	// AA change
 	// row 2
-	{"Ubg Fghss","Yriry 10 Fpbepuvat Gnyrag.",ACH_TALENT,TLT_SCORCHING},
+	{"Ubg Fghss","Yriry 5 Fpbepuvat Gnyrag.",ACH_TALENT,TLT_SCORCHING},
 	{"Pbzcyrgvfg","Lbh tbg 100% pbzcyrgr!",ACH_SPECIAL,0},
-	{"Gjb Guhzof Hc","Yriry 10 Pevgvpvfz Gnyrag.",ACH_TALENT,TLT_CRITICISM},
+	{"Gjb Guhzof Hc","Yriry 5 Pevgvpvfz Gnyrag.",ACH_TALENT,TLT_CRITICISM},
 	{"Cvpxl Cvpxl","Yriry 15 Pevgvpny Fxvyy.",ACH_SKILL,SKILL_CRITICAL},
 	{"Gbhtu Yhpx","Yriry 15 Gbhtuarff Fxvyy.",ACH_SKILL,SKILL_TOUGHNESS},
 	{"Fgebat Yvxr Uhyx","Yriry 15 Fgeratgu Fxvyy.",ACH_SKILL,SKILL_STRENGTH},
 	{"Fyhecl","Yriry 15 Inzcvevfz Fxvyy.",ACH_SKILL,SKILL_VAMPIRE},
-	{"Zvfrel","Yriry 10 Zvfre Gnyrag.",ACH_TALENT,TLT_MISER},
+	{"Zvfrel","Yriry 5 Zvfre Gnyrag.",ACH_TALENT,TLT_MISER},
 	{"Frperg Gb Rirelobql","Sbhaq Xvalbin.",ACH_SPECIAL,0},						// AA change
-	{"Negshy Qbqtvat","Yriry 10 Svarffr Gnyrag.",ACH_TALENT,TLT_FINESSE},
+	{"Negshy Qbqtvat","Yriry 5 Svarffr Gnyrag.",ACH_TALENT,TLT_FINESSE},
 		// row 3
 	{"Vtavgvba","Yriry 15 Vtavgr Fxvyy.",ACH_SKILL,SKILL_IGNITE},
-	{"Xvaqyvat","Yriry 10 Pbzohfgvba Gnyrag.",ACH_TALENT,TLT_COMBUSTION},
+	{"Xvaqyvat","Yriry 5 Pbzohfgvba Gnyrag.",ACH_TALENT,TLT_COMBUSTION},
 	{"Znqzna","Lbh svavfurq Znqpnc zbqr!",ACH_SPECIAL,0},
-	{"Zl Fubrf Uheg","Yriry 10 Zbovyvgl Gnyrag.",ACH_TALENT,TLT_MOBILITY},
+	{"Zl Fubrf Uheg","Yriry 5 Zbovyvgl Gnyrag.",ACH_TALENT,TLT_MOBILITY},
 	{"Zbagntr","Yriry 15 Genvavat Fxvyy.",ACH_SKILL,SKILL_TRAINING},
 	{"Cevapr Punezvat","Yriry 15 Crefhnfvba Fxvyy.",ACH_SKILL,SKILL_PERSUADE},
-	{"Jura Va Ebzr","Yriry 10 Tynqvngbe Gnyrag.",ACH_TALENT,TLT_GLADIATOR},
-	{"Fxvyy Znfgre","Yriry 18 va nal fxvyy!",ACH_SPECIAL,0},
-	{"Onmnne Orunivbe","Yriry 10 Unttyvat Gnyrag.",ACH_TALENT,TLT_HAGGLING},
+	{"Jura Va Ebzr","Yriry 5 Tynqvngbe Gnyrag.",ACH_TALENT,TLT_GLADIATOR},
+	{"Fxvyy Znfgre","Yriry 15 va nal fxvyy!",ACH_SPECIAL,0},
+	{"Onmnne Orunivbe","Yriry 5 Unttyvat Gnyrag.",ACH_TALENT,TLT_HAGGLING},
 	{"Trg Bhggn Qbqtr","Yriry 15 Qbqtr Fxvyy.",ACH_SKILL,SKILL_DODGE},
 	// row 4
 	{"Crnfnagf Orjner","Yriry 15 Oheavangr Fxvyy.",ACH_SKILL,SKILL_BURNINATE},
 	{"Fubpx Inyhr","Yriry 15 Fubpx Fxvyy.",ACH_SKILL,SKILL_SHOCK},
-	{"Obbtnybb","Yriry 10 Ryrpgebphgvba Gnyrag.",ACH_TALENT,TLT_ELECTROCUTION},
+	{"Obbtnybb","Yriry 5 Ryrpgebphgvba Gnyrag.",ACH_TALENT,TLT_ELECTROCUTION},
 	{"Zvavznyvfg","Jba jvgu ng zbfg 15 Hctenqrf!",ACH_SPECIAL,0},	// AA change
 	{"Tbvat Ahgf","Yriry 15 Orefrex Fxvyy.",ACH_SKILL,SKILL_BERSERK},
 	{"Jbbqfzna","Yriry 15 Genpxvat Fxvyy.",ACH_SKILL,SKILL_TRACKING},
 	{"Fvzcyl Onananf","Sbhaq gur Zbaxrl Tebggb.",ACH_SPECIAL,0},	// AA change
-	{"Ihygher","Yriry 10 Fpniratvat Gnyrag.",ACH_TALENT,TLT_SCAVENGING},
+	{"Ihygher","Yriry 5 Fpniratvat Gnyrag.",ACH_TALENT,TLT_SCAVENGING},
 	{"Ebnfg Ornfg","Yriry 15 Synzr Fxvyy.",ACH_SKILL,SKILL_FLAME},
 	{"Enoovg'f Sbbg","Yriry 15 Yhpx Fxvyy.",ACH_SKILL,SKILL_LUCK},
 	// row 5
 	{"Gbnfgznfgre","Yriry 15 Gbnfgvrf Fxvyy.",ACH_SKILL,SKILL_TOASTIES},
 	{"N Zvtugl Jvaq","Yriry 15 Tnyr Fxvyy.",ACH_SKILL,SKILL_GALE},
 	{"Juvgr Abvfr","Yriry 15 Fgngvp Fxvyy.",ACH_SKILL,SKILL_STATIC},
-	{"Cbyvgvpny Nfcvengvbaf","Yriry 10 Jvaqont Gnyrag.",ACH_TALENT,TLT_WINDBAG},
+	{"Cbyvgvpny Nfcvengvbaf","Yriry 5 Jvaqont Gnyrag.",ACH_TALENT,TLT_WINDBAG},
 	{"Gur Fhcre Frperg","Sbhaq gur Obbz Cnexn!",ACH_SPECIAL,0},	// AA change
 	{"Cvabppuvb","Sbhaq gur Chccrg Vfynaq.",ACH_SPECIAL,0},			// AA change
-	{"Fcel Thl","Yriry 10 Ivinpvgl Gnyrag.",ACH_TALENT,TLT_VIVACITY},
+	{"Fcel Thl","Yriry 5 Ivinpvgl Gnyrag.",ACH_TALENT,TLT_VIVACITY},
 	{"Unat Va Gurer","Yriry 15 Raqhenapr Fxvyy.",ACH_SKILL,SKILL_ENDURANCE},
 	{"Obzoneqvre","Yriry 15 Nvefgevxr Fxvyy.",ACH_SKILL,SKILL_AIRSTRIKE},
 	{"Gevpx Fubbgre","Yriry 15 Evpbpurg Fxvyy.",ACH_SKILL,SKILL_RICOCHET},
@@ -79,56 +79,56 @@ achieve_t achievement[100]={
 	{"Jnez & Pbml","Yriry 15 Urng Fuvryq Fxvyy.",ACH_SKILL,SKILL_HEATSHIELD},
 	{"Qreivfu","Yriry 15 Juvey Fxvyy.",ACH_SKILL,SKILL_WHIRL},
 	{"Abg Va Xnafnf","Yriry 15 Gbeanqb Fxvyy.",ACH_SKILL,SKILL_TORNADO},
-	{"Fhpxre Chapu","Yriry 10 Farnx Nggnpx Gnyrag.",ACH_TALENT,TLT_SNEAKATTACK},
+	{"Fhpxre Chapu","Yriry 5 Farnx Nggnpx Gnyrag.",ACH_TALENT,TLT_SNEAKATTACK},
 	{"Onqtre Onqtre Onqtre","Sbhaq gur Obqmun Arfg.",ACH_SPECIAL,0},			// AA change
 	{"Wnpx Bs Nyy Genqrf","Chepunfrq nyy 30 Hctenqrf!",ACH_SPECIAL,0},	// AA change
-	{"Ebqragvn","Yriry 10 Cnpxeng Gnyrag.",ACH_TALENT,TLT_PACKRAT},
+	{"Ebqragvn","Yriry 5 Cnpxeng Gnyrag.",ACH_TALENT,TLT_PACKRAT},
 	{"Fgbby Cvtrba","Yriry 15 Ubzvat Fxvyy.",ACH_SKILL,SKILL_HOMING},
 	{"Guerr Gvzrf N Ybbal","Yriry 15 Gevcyr Fxvyy.",ACH_SKILL,SKILL_TRIPLE},
 	{"Onjql Cvrepvatf","Yriry 15 Cvrepvat Fxvyy.",ACH_SKILL,SKILL_PIERCE},
 	// row 7
 	{"Qe. Mbvqoret","Yriry 15 Pelbmbvq Fxvyy.",ACH_SKILL,SKILL_CRYOZOID},
 	{"Wnpx Sebfg","Yriry 15 Pbyq Jnir Fxvyy.",ACH_SKILL,SKILL_COLDWAVE},
-	{"Qvt Qbja Qrrc","Yriry 10 Zvavat Gnyrag.",ACH_TALENT,TLT_MINING},
+	{"Qvt Qbja Qrrc","Yriry 5 Zvavat Gnyrag.",ACH_TALENT,TLT_MINING},
 	{"Qba'g Ovgr Gurz","Sbhaq gur Cbvfbabhf Cvg.",ACH_SPECIAL},			// AA change
-	{"Obb!","Yriry 10 Fcbbxvarff Gnyrag.",ACH_TALENT,TLT_SPOOKYBONES},
-	{"Gerruhttre","Yriry 10 Terra Guhzo Gnyrag.",ACH_TALENT,TLT_GREENTHUMB},
+	{"Obb!","Yriry 5 Fcbbxvarff Gnyrag.",ACH_TALENT,TLT_SPOOKYBONES},
+	{"Gerruhttre","Yriry 5 Terra Guhzo Gnyrag.",ACH_TALENT,TLT_GREENTHUMB},
 	{"Cvyr Bs Frpergf","Sbhaq bar bs gur Uvqqra Gevnyf.",ACH_SPECIAL,0},	// AA change
-	{"Ntrag Fzvgu","Yriry 10 Whaxfzvgu Gnyrag.",ACH_TALENT,TLT_JUNKSMITH},
+	{"Ntrag Fzvgu","Yriry 5 Whaxfzvgu Gnyrag.",ACH_TALENT,TLT_JUNKSMITH},
 	{"Vg'f N Genc!","Yriry 15 Nkr Genc Fxvyy.",ACH_SKILL,SKILL_TURRET},
 	{"Ohggresvatref","Yriry 15 Funggre Fxvyy.",ACH_SKILL,SKILL_SHATTER},
 	// row 8
 	{"Ba Gur Ebpxf","Yriry 15 Vpr Phor Fxvyy.",ACH_SKILL,SKILL_ICECUBE},
-	{"Pbyq Urnegrq","Yriry 10 Serrmvat Gnyrag.",ACH_TALENT,TLT_FREEZING},
+	{"Pbyq Urnegrq","Yriry 5 Serrmvat Gnyrag.",ACH_TALENT,TLT_FREEZING},
 	{"Ornezntrqqba","Sbhaq gur Orne Ynve.",ACH_SPECIAL,0},			// AA change
-	{"Nggragvir","Yriry 10 Zragny Sbphf Gnyrag.",ACH_TALENT,TLT_FOCUS},
+	{"Nggragvir","Yriry 5 Zragny Sbphf Gnyrag.",ACH_TALENT,TLT_FOCUS},
 	{"Qrnqurnqf","Yriry 15 Obarurnq Fxvyy.",ACH_SKILL,SKILL_BONEHEAD},
 	{"Oreel Tbbq","Yriry 15 Yvsroreel Fxvyy.",ACH_SKILL,SKILL_LIFEBERRY},
-	{"Jrrq Cvpxre","Yriry 10 Ureonyvfz Gnyrag.",ACH_TALENT,TLT_HERBALISM},
+	{"Jrrq Cvpxre","Yriry 5 Ureonyvfz Gnyrag.",ACH_TALENT,TLT_HERBALISM},
 	{"Qhzo","Qvq Fbzrguvat Ernyyl Fghcvq.",ACH_SPECIAL,0},			// AA change
-	{"Pybooreva' Gvzr","Yriry 10 Pybpxjbex Gnyrag.",ACH_TALENT,TLT_CLOCKWORK},
+	{"Pybooreva' Gvzr","Yriry 5 Pybpxjbex Gnyrag.",ACH_TALENT,TLT_CLOCKWORK},
 	{"Nkr Njnl","Yriry 15 Guebjvat Fxvyy.",ACH_SKILL,SKILL_THROWING},
 	// row 9
-	{"Vaivapvoyr","Yriry 10 Fgbarfxva Gnyrag.",ACH_TALENT,TLT_STONESKIN},
+	{"Vaivapvoyr","Yriry 5 Fgbarfxva Gnyrag.",ACH_TALENT,TLT_STONESKIN},
 	{"Jurer'f Gur Veba Obbgf?","Sbhaq gur Qensgl Qra.",ACH_SPECIAL,0},	// AA change
-	{"Puvyqcebbs Pnc","Yriry 10 Nefravp Gnyrag.",ACH_TALENT,TLT_ARSENIC},
+	{"Puvyqcebbs Pnc","Yriry 5 Nefravp Gnyrag.",ACH_TALENT,TLT_ARSENIC},
 	{"Fxhyy & Obarf","Yriry 15 Cbvfba Fxvyy.",ACH_SKILL,SKILL_POISON},
 	{"Dhnenagvar","Yriry 15 Cynthr Fxvyy.",ACH_SKILL,SKILL_PLAGUE},
 	{"Znq Obzore","Yriry 15 Obar Obzo Fxvyy.",ACH_SKILL,SKILL_BONEBOMB},
 	{"Oevne Cngpu","Yriry 15 Oenzoyrf Fxvyy.",ACH_SKILL,SKILL_BRAMBLES},
-	{"Co -> Nh","Yriry 10 Nypurzl Gnyrag.",ACH_TALENT,TLT_ALCHEMY},
+	{"Co -> Nh","Yriry 5 Nypurzl Gnyrag.",ACH_TALENT,TLT_ALCHEMY},
 	{"Funatev-Yn","Erfrg Fxvyyf jvgu 100 Cbvagf.",ACH_SPECIAL,0},		// AA change
-	{"Fgebatnez","Yriry 10 Gbffvat Gnyrag.",ACH_TALENT,TLT_TOSSING},
+	{"Fgebatnez","Yriry 5 Gbffvat Gnyrag.",ACH_TALENT,TLT_TOSSING},
 	// row 10
 	{"RkGrezvangbe","Sbhaq gur Vasrfgrq Jbbqf.",ACH_SPECIAL,0},		// AA change
-	{"Buzzzz","Yriry 10 Zrqvgngvba Gnyrag.",ACH_TALENT,TLT_MEDITATION},
+	{"Buzzzz","Yriry 5 Zrqvgngvba Gnyrag.",ACH_TALENT,TLT_MEDITATION},
 	{"Xnezvp Onynapr","Yriry 15 Erfgbengvba Fxvyy.",ACH_SKILL,SKILL_RESTORE},
 	{"Bhgjvg & Bhgynfg","Yriry 15 Fheiviny Fxvyy.",ACH_SKILL,SKILL_SURVIVAL},
 	{"Syhfurq","Yriry 15 Qenva Fxvyy.",ACH_SKILL,SKILL_DRAIN},
 	{"Rneguzbire","Yriry 15 Fgbar Fcvxr Fxvyy.",ACH_SKILL,SKILL_SPIKE},
 	{"Sha Thl","Yriry 15 Fuebbz Fxvyy.",ACH_SKILL,SKILL_SHROOM},
 	{"Zntvp Gevpx","Yriry 15 Raretl Fxvyy.",ACH_SKILL,SKILL_ENERGY},
-	{"Gjvfg Bs Yrzba","Yriry 10 Zvkbybtl Gnyrag.",ACH_TALENT,TLT_MIXOLOGY},
+	{"Gjvfg Bs Yrzba","Yriry 5 Zvkbybtl Gnyrag.",ACH_TALENT,TLT_MIXOLOGY},
 	{"Pbzchyfvir","100 gbgny Znqpnc Pelfgnyf.",ACH_SPECIAL,0},	// AA change
 };
 
@@ -421,13 +421,13 @@ void AchieveCheck(void)
 
 	for(i=1;i<51;i++)
 	{
+		//if(SpecificSkillLevel(i)>=15)
+		//	Achieved(ACH_SKILL,i);
 		if(SpecificSkillLevel(i)>=15)
-			Achieved(ACH_SKILL,i);
-		if(SpecificSkillLevel(i)>=18)
 			Achieved(ACH_SPECIAL,27);
 	}
 	for(i=0;i<30;i++)
-		if(player.talentLevel[i]==10)
+		if(player.talentLevel[i]>=5)
 			Achieved(ACH_TALENT,i);
 	//for(i=0;i<MAX_EQUIP;i++)
 	//	if(player.items[i].count==255)
