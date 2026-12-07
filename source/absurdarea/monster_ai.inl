@@ -1055,7 +1055,7 @@ void AI_SockMonkey(Guy* me, Map* map, world_t* world, Guy* goodguy)
 			{
 				meleeAttacker = NULL;
 				bulletHittingType = 0;
-				bulletHittingOwner = 65535;	// AA bear fix
+				bulletHittingOwner = me->ID;	// AA bear fix
 				GetGuy(t - 1)->GetShotReal(0, 0, ShockDmg(1, me->team), curMap, world);
 				LightningBolt(me->x, me->y - me->z, GetGuy(t - 1)->x, GetGuy(t - 1)->y - FIXAMT * 20);
 			}
@@ -2480,7 +2480,7 @@ void AI_ClockBot(Guy* me, Map* map, world_t* world, Guy* badguy)
 				{
 					meleeAttacker = NULL;
 					bulletHittingType = 0;
-					bulletHittingOwner = 65535;	// AA bear fix
+					bulletHittingOwner = me->ID;	// AA bear fix
 					GetGuy(x - 1)->GetShotReal(0, 0, (1 + 2 * (ModifierOn(MOD_TICKING))) * ShockDmg(1, me->team), curMap, world);
 					TalentPoint(TLT_ELECTROCUTION, ShockDmg(1, me->team));	// AA fix
 					LightningBolt(me->x, me->y - me->z, GetGuy(x - 1)->x, GetGuy(x - 1)->y - FIXAMT * 20);

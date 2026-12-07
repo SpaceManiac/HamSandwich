@@ -2333,6 +2333,7 @@ void UpdateBullet(bullet_t *me,Map *map,world_t *world)
 					if(t!=0 && curMap->CheckLOS(mapx,mapy,8,GetGuy(t-1)->mapx,GetGuy(t-1)->mapy))
 					{
 						bulletHittingType=me->type;
+						bulletHittingOwner=me->owner;
 						meleeAttacker=NULL;
 						GetGuy(t-1)->GetShotReal(0,0,ShockDmg(staticSkill,GOOD),map,world);
 						TalentPoint(TLT_ELECTROCUTION,staticSkill);

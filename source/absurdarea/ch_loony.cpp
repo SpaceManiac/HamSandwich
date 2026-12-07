@@ -917,7 +917,7 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 			{
 				meleeAttacker=NULL;
 				bulletHittingType=0;
-				bulletHittingOwner = 65535;	// AA bear
+				bulletHittingOwner = me->ID;	// AA bear
 				GetGuy(t-1)->GetShotReal(0,0,ShockDmg(1,GOOD),curMap,world);
 				TalentPoint(TLT_ELECTROCUTION,ShockDmg(1,GOOD));	// AA fix)
 				LightningBolt(me->x,me->y-me->z-FIXAMT*20,GetGuy(t-1)->x,GetGuy(t-1)->y-FIXAMT*20);
@@ -1030,7 +1030,7 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 			{
 				meleeAttacker=NULL;
 				bulletHittingType=0;
-				bulletHittingOwner = 65535;	// AA bear
+				bulletHittingOwner = me->ID;	// AA bear
 				GetGuy(t-1)->GetShotReal(0,0,ShockDmg(1,GOOD),curMap,world);
 				TalentPoint(TLT_ELECTROCUTION,ShockDmg(1,GOOD));	// AA fix
 				LightningBolt(me->x,me->y-me->z-FIXAMT*20,GetGuy(t-1)->x,GetGuy(t-1)->y-FIXAMT*20);
