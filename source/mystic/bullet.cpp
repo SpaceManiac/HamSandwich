@@ -1196,7 +1196,7 @@ void UpdateBullet(bullet_t *me,Map *map,world_t *world)
 
 	mapx=(me->x/TILE_WIDTH)>>FIXSHIFT;
 	mapy=(me->y/TILE_HEIGHT)>>FIXSHIFT;
-	if(me->x<0 || me->x>=map->width*TILE_WIDTH*FIXAMT || me->y<0 || me->y>=map->height*TILE_WIDTH*FIXAMT)
+	if (mapx < 0 || mapx >= map->width || mapy < 0 || mapy >= map->height)
 	{
 		me->type=BLT_NONE;
 		return;
