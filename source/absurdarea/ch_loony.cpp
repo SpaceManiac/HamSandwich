@@ -16,6 +16,9 @@
 #define MAGIC_RATE	(30*3)
 #define STAMINA_RATE	(20)
 
+static byte controls=255;
+static byte taps;
+
 void LoonyFire(Guy *me)
 {
 	word staCost,magCost;
@@ -1086,6 +1089,10 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 	}
 
 	SkillsUpdate();
+
+	byte oldcontrols=controls;
+	controls=GetControls();
+	taps=controls&~oldcontrols;
 }
 
 void LoonyControlStunned(Guy *me,mapTile_t *mapTile,world_t *world)
@@ -1227,7 +1234,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 				me->facing=(me->facing+1)&7;
 				me->frm=3;
 				me->frmTimer=0;
-				c=GetControls();
+				c=controls;
 				if(EquipCount(IT_ICESKATE) || !(world->terrain[mapTile->floor].flags&TF_ICE))
 				{
 					if(c&CONTROL_UP)
@@ -1246,7 +1253,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 			}
 			else
 			{
-				c=GetTaps();
+				c=taps;
 				if((c&CONTROL_B2) && player.spclMove==0 && SpecificSkillVal(0,SKILL_WHIRL)!=0 && player.axeMode==0)
 				{
 					// begin whirling!
@@ -1300,7 +1307,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 			}
 			else
 			{
-				c=GetTaps();
+				c=taps;
 				if((c&CONTROL_B1) && player.reload==0)
 				{
 					LoonyFire(me);
@@ -1412,7 +1419,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 		player.reload=0;
 
 	// not busy, let's see if you want to do something
-	c=GetControls();
+	c=controls;
 
 	if(c==0)	// not pushing anything, recover stamina faster
 	{
