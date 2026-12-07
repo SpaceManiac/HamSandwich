@@ -678,12 +678,6 @@ byte TempNormalLightCallback(int x,int y,int cx,int cy,int value,Map *map)
 			return 1;
 	}
 
-	// AA add for correction!
-	if (map->map[x+y*map->width].light>0)
-		brt+=map->map[x+y*map->width].light;
-	if (brt>MAX_LIGHT)
-		brt=MAX_LIGHT;
-
 	b=map->map[x+y*map->width].templight;	// AA fix!
 	if(b>brt)
 		return 1;	// already bright enough here
