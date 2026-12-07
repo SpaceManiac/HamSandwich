@@ -287,7 +287,7 @@ void PrintUpgradeName(byte n, char* s)
 	
 	u = GetUpgrade(n);
 	if (u->level == 255)
-		sprintf(s, u->name);
+		sprintf(s, "%s", u->name);
 	else
 		sprintf(s, "%s %d", u->name, u->level);
 }
