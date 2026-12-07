@@ -1231,7 +1231,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 				{
 					LoonyWhirlHit(me,world);
 				}
-				me->facing=(me->facing+1)&7;
+				me->facing=(me->facing-1)&7;
 				me->frm=3;
 				me->frmTimer=0;
 				c=controls;
