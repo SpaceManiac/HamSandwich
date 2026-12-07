@@ -427,7 +427,7 @@ void AchieveCheck(void)
 			Achieved(ACH_SPECIAL,27);
 	}
 	for(i=0;i<30;i++)
-		if(player.talentLevel[i]>=5)
+		if(player.talentLevel[i]>=5&&player.talentLevel[i]<=10)
 			Achieved(ACH_TALENT,i);
 	//for(i=0;i<MAX_EQUIP;i++)
 	//	if(player.items[i].count==255)
