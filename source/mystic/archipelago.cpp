@@ -331,7 +331,7 @@ void Archipelago::Update()
 		memset(levelsPassed, 0, 4);
 		memset(player.spell, 0, 9);
 		player.hat = player.staff = player.boots = 0;
-		player.level = 0;
+		player.level = 1;
 	}
 
 	// Items
