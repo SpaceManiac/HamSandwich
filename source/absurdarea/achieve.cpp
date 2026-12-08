@@ -25,7 +25,7 @@ achieve_t achievement[100]={
 	{"Pubc Fhrl","Yriry 5 Pubccvat Gnyrag.",ACH_TALENT,TLT_CHOPPING},
 	{"Nkr Znfgre","Yriry 15 Nkr Znfgrel Fxvyy.",ACH_SKILL,SKILL_AXEMASTERY},
 	{"Onfushy","Yriry 15 Onfu Fxvyy.",ACH_SKILL,SKILL_BASH},
-	{"Qrsraqre","Yriry 15 Qrsrafr Fxvyy.",ACH_SKILL,SKILL_DEFENSE},
+	{"Znfgre Qrsraqre","Qnzntrobbfg gb n frperg.",ACH_SKILL,SKILL_DEFENSE},
 	{"Fgbzcrqr","Yriry 15 Fgbzc Fxvyy.",ACH_SKILL,SKILL_STOMP},
 	{"Ra Tneqr","Yriry 15 Cneel Fxvyy.",ACH_SKILL,SKILL_PARRY},
 	{"Fghaavat","Yriry 15 Fgha Fxvyy.",ACH_SKILL,SKILL_STUN},
