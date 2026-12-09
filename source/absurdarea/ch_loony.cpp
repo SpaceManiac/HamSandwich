@@ -496,6 +496,7 @@ void CastSpell(Guy *me)
 	Guy *g;
 	word w;
 	bullet_t *b;
+	byte cost;
 
 	sp=player.spell;
 	if(SpecificSkillLevel(sp)==0 || player.magic<SpecificSkillCost(1,sp))
@@ -507,7 +508,8 @@ void CastSpell(Guy *me)
 		return;
 	}
 
-	player.magic-=(byte)SpecificSkillCost(1,sp);
+	cost=(byte)SpecificSkillCost(1,sp);
+	player.magic-=cost;
 	if(curWorld.terrain[curMap->map[me->mapx+me->mapy*curMap->width].floor].flags&TF_ICE)
 		DoMove(me,ANIM_A1,128,1,me->dx,me->dy);
 	else
@@ -552,7 +554,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -668,7 +670,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -724,7 +726,7 @@ void CastSpell(Guy *me)
 				// refund for having no target
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -740,7 +742,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -789,7 +791,21 @@ void CastSpell(Guy *me)
 		}
 	}
 	if(!(levelDef[player.levelNum].flags&LF_TOWN))
-		TalentPoint(TLT_MEDITATION,(byte)SpecificSkillCost(1,sp));
+	{
+		TalentPoint(TLT_MEDITATION,cost);
+
+		if (player.var[VAA_ENERGYTIME]==0)
+		{
+			player.var[VAA_ENERGYTIME]=150;
+			player.var[VAA_ENERGYMP]=cost;
+		}
+		else
+		{
+			player.var[VAA_ENERGYMP]+=cost;
+		}
+		if (player.var[VAA_ENERGYMP]>=100)
+			player.var[VAA_ENERGYACH]=1;
+	}
 }
 
 byte MagicRate(void)
@@ -1086,6 +1102,18 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 			if(player.stamina<player.maxStamina)
 				player.stamina++;
 		}
+	}
+
+	if (player.var[VAA_ENERGYTIME])
+	{
+		--player.var[VAA_ENERGYTIME];
+		if (!player.var[VAA_ENERGYTIME])
+			player.var[VAA_ENERGYMP]=0;
+	}
+	if (player.var[VAA_ENERGYACH])
+	{
+		player.var[VAA_ENERGYACH]=0;
+		AchieveNow(97);
 	}
 
 	SkillsUpdate();
