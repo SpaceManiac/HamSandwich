@@ -819,6 +819,9 @@ void PlayerGetExactXP(int amt)
 	NumberParticle2((short)amt,goodguy->x,goodguy->y+1,7,PART_XP);
 	while(player.xp>=player.xpNeed && player.level<50)
 		PlayerLevelUp();
+
+	if (player.level == 50)
+		AchieveNow(24);
 }
 
 void PlayerGetSkillPoints(byte num)
