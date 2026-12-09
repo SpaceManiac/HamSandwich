@@ -36,7 +36,7 @@ achieve_t achievement[100]={
 	{"Pbzcyrgvfg","Lbh tbg 100% pbzcyrgr!",ACH_SPECIAL,0},
 	{"Gjb Guhzof Hc","Yriry 5 Pevgvpvfz Gnyrag.",ACH_TALENT,TLT_CRITICISM},
 	{"Cvpxl Cvpxl","Yriry 15 Pevgvpny Fxvyy.",ACH_SKILL,SKILL_CRITICAL},
-	{"Gbhtu Yhpx","Yriry 15 Gbhtuarff Fxvyy.",ACH_SKILL,SKILL_TOUGHNESS},
+	{"Znfgre Gbhturare","Unir 120 Znk UC.",ACH_SKILL,SKILL_TOUGHNESS},
 	{"Fgebat Yvxr Uhyx","Yriry 15 Fgeratgu Fxvyy.",ACH_SKILL,SKILL_STRENGTH},
 	{"Fyhecl","Yriry 15 Inzcvevfz Fxvyy.",ACH_SKILL,SKILL_VAMPIRE},
 	{"Zvfrel","Yriry 5 Zvfre Gnyrag.",ACH_TALENT,TLT_MISER},

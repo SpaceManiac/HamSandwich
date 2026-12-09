@@ -1004,6 +1004,8 @@ void PlayerCalcStats(void)
 	}
 
 	player.maxHearts=(player.maxHearts*(100+player.var[VAR_MADGEM+MC_LIFE]*10)/100);
+	if (player.maxHearts >= 120)
+		AchieveNow(14);
 
 	player.maxStamina=player.startHearts+player.parka.speed+player.level;
 	if(player.axe.magic==EM_BEEFY)
