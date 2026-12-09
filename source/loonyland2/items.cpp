@@ -300,7 +300,7 @@ void RenderItem(int x,int y,int z,byte type,byte info,char bright)
 	else
 		SprDraw(x,y,z,255,bright,itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
 	if(itemInfo[type].flags&IF_SHADOW)
-		SprDraw(x,y,0,255,bright,itmSpr[itemInfo[type].sprset]->GetSprite(frm),DISPLAY_DRAWME|DISPLAY_SHADOW);
+		SprDraw(x,y,0,255,bright,itmSpr[itemInfo[type].sprset]->GetSprite(frm),DISPLAY_DRAWME|DISPLAY_SHADOW|(itemInfo[type].flags & IF_BOTTOM ? DISPLAY_BOTTOM : 0));
 }
 
 void RenderClock(int x,int y,MGLDraw *mgl)

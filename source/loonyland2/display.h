@@ -42,6 +42,8 @@ struct DisplayObj
 	word hue;
 	int bright;
 	char light[9];
+
+	void Draw();
 };
 bool operator<(const DisplayObj& lhs, const DisplayObj& rhs);
 
