@@ -297,6 +297,10 @@ void RenderItem(int x,int y,int z,byte type,byte info,char bright)
 
 	if(type==IT_PICTURE)
 		OffSprDraw(x,y,z,1,2,bright-8+(rand()%8),itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
+	else if (type==IT_INVISO)
+		OffSprDraw(x,y,z,4,2,bright,itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
+	else if (type==IT_INVISOWALK)
+		OffSprDraw(x,y,z,1,2,bright,itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
 	else
 		SprDraw(x,y,z,255,bright,itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
 	if(itemInfo[type].flags&IF_SHADOW)
