@@ -499,7 +499,8 @@ void CastSpell(Guy *me)
 	byte cost;
 
 	sp=player.spell;
-	if(SpecificSkillLevel(sp)==0 || player.magic<SpecificSkillCost(1,sp))
+	cost=(byte)SpecificSkillCost(1,sp);
+	if(SpecificSkillLevel(sp)==0 || player.magic<cost)
 	{
 		// you don't have this spell or lack the magic needed
 		// effects please
@@ -508,7 +509,6 @@ void CastSpell(Guy *me)
 		return;
 	}
 
-	cost=(byte)SpecificSkillCost(1,sp);
 	player.magic-=cost;
 	if(curWorld.terrain[curMap->map[me->mapx+me->mapy*curMap->width].floor].flags&TF_ICE)
 		DoMove(me,ANIM_A1,128,1,me->dx,me->dy);
