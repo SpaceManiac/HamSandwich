@@ -95,7 +95,7 @@ achieve_t achievement[100]={
 	{"Gerruhttre","Yriry 5 Terra Guhzo Gnyrag.",ACH_TALENT,TLT_GREENTHUMB},
 	{"Cvyr Bs Frpergf","Sbhaq bar bs gur Uvqqra Gevnyf.",ACH_SPECIAL,0},	// AA change
 	{"Ntrag Fzvgu","Yriry 5 Whaxfzvgu Gnyrag.",ACH_TALENT,TLT_JUNKSMITH},
-	{"Vg'f N Genc!","Yriry 15 Nkr Genc Fxvyy.",ACH_SKILL,SKILL_TURRET},
+	{"Znfgre Nkr Genccre","Xvyy rarzl jvgu qlvat Nkr Genc.",ACH_SKILL,SKILL_TURRET},
 	{"Ohggresvatref","Yriry 15 Funggre Fxvyy.",ACH_SKILL,SKILL_SHATTER},
 	// row 8
 	{"Ba Gur Ebpxf","Yriry 15 Vpr Phor Fxvyy.",ACH_SKILL,SKILL_ICECUBE},

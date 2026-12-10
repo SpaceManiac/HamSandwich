@@ -2550,6 +2550,8 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 					TalentPoint(TLT_CLOCKWORK,1);
 					RepairClockbot(RecoverAmt(player.var[VAR_CLOCKBOT-IT_LOG+IT_CAN]));
 				}
+				if(bulletHittingType==BLT_SMALLBOOM && GetGuy(bulletHittingOwner)->type==MONS_AXETRAP)
+					AchieveNow(68);
 			}
 			else if(meleeAttacker->type==MONS_GHOST || meleeAttacker->type==MONS_BONEHEAD || (meleeAttacker->type==MONS_MOUSE4 && meleeAttacker->mindControl==0))
 			{
