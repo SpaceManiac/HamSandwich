@@ -762,6 +762,7 @@ void CastSpell(Guy *me)
 			x=me->x+Cosine(me->facing*32)*24;
 			y=me->y+Sine(me->facing*32)*24;
 			FireBullet(goodguy->ID,x,y,FIXAMT*20,me->facing*32,BLT_BURNINATE,(word)(SpecificSkillVal(0,SKILL_BURNINATE)*(SpellDamageBoost(SC_FIRE))/100.0f));
+			player.var[VAA_COMBOOM]=0;
 			break;
 		case SKILL_PLAGUE:
 			MakeNormalSound(SND_POISON);

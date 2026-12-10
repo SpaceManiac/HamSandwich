@@ -2276,7 +2276,7 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 		picToDrop = 2;
 		if (meleeAttacker != NULL || bulletHittingType != BLT_KABOOM)
 			player.var[VAA_COMBOOM] = 0;
-		else if (player.var[VAA_COMBOOM] < 255)
+		else if (player.var[VAA_COMBOOM]<255 && player.potionClock && player.potionType == POT_EXPLOSIVO)
 			player.var[VAA_COMBOOM]++;
 		if (player.var[VAA_COMBOOM]>=50 && opt.galPix[picToDrop - 1] == 0) // && player.var[VAR_TEMP+15]==0)
 		{
