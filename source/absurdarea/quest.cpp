@@ -2495,6 +2495,15 @@ void QuestReportEvent(byte event,int val)
 				ReportQuestReport(QUEST_FOREST);
 			if(val>=VAR_BOKFOUND && val<VAR_BOKFOUND+10)
 				ReportQuestReport(QUEST_BOKBOK);
+			if (val >= VAR_BOKFOUND && val <= VAR_BOKGIVEN)
+			{
+				byte c=0;
+				for (int i=VAR_BOKFOUND; i<VAR_BOKGIVEN; ++i)
+					if (player.var[i])
+						++c;
+				if (c==10)
+					AchieveNow(35);
+			}
 			//if(val>=VAR_TITANIC && val<VAR_TITANIC+10)
 			//	ReportQuestReport(QUEST_TITANS2);	// AA removed
 			if(val==VAR_TAMED)
@@ -4370,7 +4379,7 @@ void DoChatAction(byte a)
 			for(i=0;i<10;i++)
 				if(player.var[VAR_BOKFOUND+i])
 					amt++;
-			player.var[VAR_BOKGIVEN]=amt;
+			PlayerSetVar(VAR_BOKGIVEN,amt);
 			i=GuyList_First();
 			while(i!=65535)
 			{
@@ -4381,7 +4390,7 @@ void DoChatAction(byte a)
 			break;
 		case 109:	// bokbok quest done
 			PlayerSetVar(VAR_QUESTDONE+QUEST_BOKBOK,1);
-			player.var[VAR_BOKGIVEN]=10;
+			PlayerSetVar(VAR_BOKGIVEN,10);
 			i=GuyList_First();
 			while(i!=65535)
 			{
