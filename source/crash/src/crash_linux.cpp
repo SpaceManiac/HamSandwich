@@ -17,7 +17,7 @@
 #include <ucontext.h>
 #include <unistd.h>
 
-constexpr int BACKTRACE_MAX = 256;
+static constexpr int BACKTRACE_MAX = 256;
 
 typedef ElfW(Phdr) Phdr;
 typedef ElfW(Nhdr) Nhdr;
@@ -272,7 +272,7 @@ static std::span<const uint8_t> GetBuildId(const dl_phdr_info *info)
 		const Phdr *phdr = &info->dlpi_phdr[i];
 		if (phdr->p_type == PT_NOTE)
 		{
-			const uint8_t *memory = (const uint8_t *)(info->dlpi_addr + phdr->p_offset);
+			const uint8_t *memory = (const uint8_t *)(info->dlpi_addr + phdr->p_vaddr);
 			auto note = (const Nhdr *)memory;
 			const uint8_t *name = note->n_namesz == 0 ? nullptr : memory + sizeof(*note);
 			const uint8_t *desc = note->n_descsz == 0 ? nullptr : memory + sizeof(*note) + AlignUp(note->n_namesz, 4);

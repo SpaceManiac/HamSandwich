@@ -10,6 +10,7 @@
 #include "extern.h"
 #include "ico.h"
 #include "string_extras.h"
+#include "crash.h"
 
 #include <SDL3_image/SDL_image.h>
 
@@ -229,6 +230,7 @@ void MGLDraw::SetMouseRelative(bool relative)
 
 bool MGLDraw::Process(void)
 {
+	Crash_Update();
 	UpdateMusic();
 
 	// Peep the queue to get quit events immediately without having to drain it.
@@ -401,6 +403,8 @@ static void TranslateKey(SDL_KeyboardEvent* sym)
 
 TASK(void) MGLDraw::FinishFlip(void)
 {
+	Crash_Update();
+
 	float scale = std::max(1.0f, std::min((float)winWidth / xRes, (float)winHeight / yRes));
 	SDL_FRect dest = {
 		(float)(int)((winWidth - xRes * scale) / 2),
