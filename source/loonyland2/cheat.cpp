@@ -7,11 +7,14 @@
 #include "map.h"
 #include "game.h"
 #include "string_extras.h"
+#include "leveldef.h"
+#include "music.h"
 
 static const char cheatCode[][16] = {
 	"controls",		  // reset this character's controls to the
 	"goodbye",		  // deal 9999 damage to the player
 	"idemandarefund", // refund all skill points
+	"tellmemore",     // force enable commentary
 };
 
 static char lastKeys[17];	// the last 16 letter keys pressed
@@ -76,5 +79,11 @@ void DoCheat(byte w)
 			NewMessage(message, 0);
 			break;
 		}
+		case 3: // tellmemore
+			opt.modifier[29] = true;
+			player.var[VAR_COMMENTARY] = !player.var[VAR_COMMENTARY];
+			StopSong();
+			Song(levelDef[player.levelNum].song);
+			break;
 	}
 }
