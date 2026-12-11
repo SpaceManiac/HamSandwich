@@ -2333,6 +2333,9 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 		player.var[VAR_QUESTASSIGN+QUEST_FURNACE]=1;
 		hp=1;
 	}
+	if (team==EVIL && type==MONS_TURRET && (meleeAttacker!=NULL || bulletHittingType!=BLT_TURRET))
+		mind3=1;
+
 	if(hp<=0)
 	{
 		hp=0;
@@ -2558,6 +2561,8 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 				}
 				picToDrop=0;
 #endif
+				if (team==EVIL && type==MONS_TURRET && bulletHittingType==BLT_TURRET && mind3==0)
+					AchieveNow(6);
 			}
 			else if(meleeAttacker->type==MONS_GHOST || meleeAttacker->type==MONS_BONEHEAD || (meleeAttacker->type==MONS_MOUSE4 && meleeAttacker->mindControl==0))
 			{
