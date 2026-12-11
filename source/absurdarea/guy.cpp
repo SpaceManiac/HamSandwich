@@ -4652,7 +4652,10 @@ void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,wo
 				if (effect == 2)
 				{
 					if (guys[i]->type == player.monsType)
+					{
 						HealGoodguy(RecoverAmt(dmg));
+						AchieveNow(25);
+					}
 					else
 					{
 						guys[i]->hp += HealAmtTeams(dmg, team);

@@ -48,7 +48,7 @@ achieve_t achievement[100]={
 	{"Znqzna","Lbh svavfurq Znqpnc zbqr!",ACH_SPECIAL,0},
 	{"Zl Fubrf Uheg","Yriry 5 Zbovyvgl Gnyrag.",ACH_TALENT,TLT_MOBILITY},
 	{"Znfgre Genvare","Ernpu Yriry 50.",ACH_SKILL,SKILL_TRAINING},
-	{"Cevapr Punezvat","Yriry 15 Crefhnfvba Fxvyy.",ACH_SKILL,SKILL_PERSUADE},
+	{"Znfgre Crefhnqre","Trg urnyrq ol n Avpr Gvgna.",ACH_SKILL,SKILL_PERSUADE},
 	{"Jura Va Ebzr","Yriry 5 Tynqvngbe Gnyrag.",ACH_TALENT,TLT_GLADIATOR},
 	{"Fxvyy Znfgre","Yriry 15 va nal fxvyy!",ACH_SPECIAL,0},
 	{"Onmnne Orunivbe","Yriry 5 Unttyvat Gnyrag.",ACH_TALENT,TLT_HAGGLING},
