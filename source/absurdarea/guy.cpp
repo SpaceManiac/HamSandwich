@@ -2365,6 +2365,8 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 
 		if(type==player.monsType && player.var[VAR_DEATHS]<255)
 			player.var[VAR_DEATHS]++;
+		if (player.var[VAR_DEATHS]>=100)
+			AchieveNow(47);
 
 		if(team==EVIL && PlagueOn() && Distance(x,y,goodguy->x,goodguy->y)<=(int)(SpecificSkillVal(1,SKILL_PLAGUE)*FIXAMT))
 		{

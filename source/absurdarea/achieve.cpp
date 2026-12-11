@@ -72,7 +72,7 @@ achieve_t achievement[100]={
 	{"Gur Fhcre Frperg","Sbhaq gur Obbz Cnexn!",ACH_SPECIAL,0},	// AA change
 	{"Cvabppuvb","Sbhaq gur Chccrg Vfynaq.",ACH_SPECIAL,0},			// AA change
 	{"Fcel Thl","Yriry 5 Ivinpvgl Gnyrag.",ACH_TALENT,TLT_VIVACITY},
-	{"Unat Va Gurer","Yriry 15 Raqhenapr Fxvyy.",ACH_SKILL,SKILL_ENDURANCE},
+	{"Znfgre Raqhere","Qvrq 100 gvzrf.",ACH_SKILL,SKILL_ENDURANCE},
 	{"Obzoneqvre","Yriry 15 Nvefgevxr Fxvyy.",ACH_SKILL,SKILL_AIRSTRIKE},
 	{"Gevpx Fubbgre","Yriry 15 Evpbpurg Fxvyy.",ACH_SKILL,SKILL_RICOCHET},
 	// row 6
