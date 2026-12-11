@@ -1,4 +1,4 @@
-#if (defined(linux) || defined(__linux) || defined(__linux__))
+#if (defined(linux) || defined(__linux) || defined(__linux__)) && !__ANDROID__
 #include "crash.h"
 #include <SDL3/SDL.h>
 #include <elf.h>
