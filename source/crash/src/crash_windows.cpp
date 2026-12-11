@@ -300,6 +300,7 @@ static DebugIdentity ReadGuid(std::span<const uint8_t> file, std::vector<Section
 static void WriteContext(FILE *f, const CONTEXT *c)
 {
 	fprintf(f, "context: {{{hexdict:\n");
+#ifdef _WIN64
 	fprintf(f, "RIP: 0x%llx\n", c->Rip);
 	fprintf(f, "EFL: 0x%lx\n", c->EFlags);
 	fprintf(f, "RAX: 0x%llx\n", c->Rax);
@@ -318,6 +319,18 @@ static void WriteContext(FILE *f, const CONTEXT *c)
 	fprintf(f, "R13: 0x%llx\n", c->R13);
 	fprintf(f, "R14: 0x%llx\n", c->R14);
 	fprintf(f, "R15: 0x%llx\n", c->R15);
+#else
+	fprintf(f, "EIP: 0x%lx\n", c->Eip);
+	fprintf(f, "EFL: 0x%lx\n", c->EFlags);
+	fprintf(f, "EAX: 0x%lx\n", c->Eax);
+	fprintf(f, "EBX: 0x%lx\n", c->Ebx);
+	fprintf(f, "ECX: 0x%lx\n", c->Ecx);
+	fprintf(f, "EDX: 0x%lx\n", c->Edx);
+	fprintf(f, "ESI: 0x%lx\n", c->Esi);
+	fprintf(f, "EDI: 0x%lx\n", c->Edi);
+	fprintf(f, "ESP: 0x%lx\n", c->Esp);
+	fprintf(f, "EBP: 0x%lx\n", c->Ebp);
+#endif
 	fprintf(f, "}}}\n");
 }
 
@@ -351,7 +364,7 @@ static void WriteCrashReport(FILE *log, EXCEPTION_POINTERS *info, std::span<void
 				{
 					if (section.characteristics & (IMAGE_SCN_CNT_CODE | IMAGE_SCN_CNT_INITIALIZED_DATA))
 					{
-						fprintf(log, "  {{{mmap:0x%llx:0x%x:load:%zu:", (uintptr_t)info.lpBaseOfDll + section.virtual_address, section.virtual_size, i);
+						fprintf(log, "  {{{mmap:0x%llx:0x%x:load:%zu:", (unsigned long long)info.lpBaseOfDll + section.virtual_address, section.virtual_size, i);
 						if (section.characteristics & IMAGE_SCN_MEM_READ)
 							fprintf(log, "r");
 						if (section.characteristics & IMAGE_SCN_MEM_WRITE)
@@ -363,7 +376,7 @@ static void WriteCrashReport(FILE *log, EXCEPTION_POINTERS *info, std::span<void
 				}
 				if (sections.empty())
 				{
-					fprintf(log, "  {{{mmap:0x%llx:0x%lx:load:%zu:rwx:0x%lx}}}\n", (uintptr_t)info.lpBaseOfDll, info.SizeOfImage, i, 0L);
+					fprintf(log, "  {{{mmap:0x%llx:0x%lx:load:%zu:rwx:0x%lx}}}\n", (unsigned long long)info.lpBaseOfDll, info.SizeOfImage, i, 0L);
 				}
 			}
 		}
@@ -373,7 +386,7 @@ static void WriteCrashReport(FILE *log, EXCEPTION_POINTERS *info, std::span<void
 	fprintf(log, "backtrace:\n");
 	for (size_t i = 0; i < trace.size(); ++i)
 	{
-		fprintf(log, "{{{bt:%zu:0x%llx:ra}}}\n", i, (uintptr_t)trace[i]);
+		fprintf(log, "{{{bt:%zu:0x%llx:ra}}}\n", i, (unsigned long long)trace[i]);
 	}
 	if (trace.size() == BACKTRACE_MAX)
 	{
@@ -388,12 +401,12 @@ static void WriteCrashReport(FILE *log, EXCEPTION_POINTERS *info, std::span<void
 		auto iter = addr_to_name.upper_bound(addr);
 		if (iter == addr_to_name.begin())
 		{
-			fprintf(log, "[0x%llx]\n", addr);
+			fprintf(log, "[0x%llx]\n", (unsigned long long)addr);
 		}
 		else
 		{
 			--iter;
-			fprintf(log, "%s(+0x%llx) [0x%llx]\n", iter->second.c_str(), addr - iter->first, addr);
+			fprintf(log, "%s(+0x%llx) [0x%llx]\n", iter->second.c_str(), (unsigned long long)(addr - iter->first), (unsigned long long)addr);
 		}
 	}
 	if (trace.size() == BACKTRACE_MAX)
@@ -410,16 +423,19 @@ static void WriteCrashReport(FILE *log, EXCEPTION_POINTERS *info, std::span<void
 	{
 		fprintf(log, "exception: 0x%lx\n", record->ExceptionCode);
 		fprintf(log, "flags: 0x%lx\n", record->ExceptionFlags);
-		fprintf(log, "address: {{{pc:0x%llx:pc}}}\n", (uintptr_t)record->ExceptionAddress);
+		fprintf(log, "address: {{{pc:0x%llx:pc}}}\n", (unsigned long long)record->ExceptionAddress);
 		for (size_t i = 0; i < record->NumberParameters && i < EXCEPTION_MAXIMUM_PARAMETERS; ++i)
 		{
-			fprintf(log, "param %zu: 0x%llx\n", i, record->ExceptionInformation[i]);
+			fprintf(log, "param %zu: 0x%llx\n", i, (unsigned long long)record->ExceptionInformation[i]);
 		}
 		fprintf(log, "\n");
 		record = record->ExceptionRecord;
 	}
 }
 
+#ifndef _WIN64
+__stdcall
+#endif
 static long ExceptionHandler(EXCEPTION_POINTERS *info)
 {
 	fflush(stdout);
