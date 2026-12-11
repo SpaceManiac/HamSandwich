@@ -485,7 +485,13 @@ void MainMenuDisplay(MGLDraw *mgl)
 	RightPrint(638,3,VERSION_NO,1,1);
 	RightPrint(637,2,VERSION_NO,0,1);
 	// Copyright:
-	strcpy(s,"Copyright " COPYRIGHT_YEARS ", " COPYRIGHT_COMPANY);
+	strcpy(s, "Copyright " COPYRIGHT_YEARS ",");
+	Print(2-1,467-13-1,s,0,1);
+	Print(2+1,467-13+1,s,0,1);
+	Print(2+1,467-13-1,s,0,1);
+	Print(2-1,467-13+1,s,0,1);
+	PrintDark(2,467-13,s,1);
+	strcpy(s, COPYRIGHT_COMPANY);
 	Print(2-1,467-1,s,0,1);
 	Print(2+1,467+1,s,0,1);
 	Print(2+1,467-1,s,0,1);

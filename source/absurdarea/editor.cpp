@@ -20,7 +20,7 @@
 #define EDITMODE_SPECIAL	10
 #define EDITMODE_TILELOAD	11
 #define EDITMODE_PICKRANDOM 12
-#define EDITMODE_MAPSCREEN	13	// AA added
+#define EDITMODE_MAPSCREEN	13
 
 static char lastKey=0;
 static byte showPwrUps;
@@ -789,9 +789,9 @@ byte EditorMouseClick(void)
 		TerrainMouseClick();
 		return 0;
 	}
-	else if (editMode == EDITMODE_MAPSCREEN)	// AA added
+	else if(editMode==EDITMODE_MAPSCREEN)
 	{
-		MapScreenClick(mouseX, mouseY);
+		MapScreenClick(mouseX,mouseY);
 		return 0;
 	}
 
@@ -1525,13 +1525,13 @@ void EditorDraw(void)
 			RenderEditMenu();
 			RenderSpclDialog(mouseX,mouseY,editmgl);
 			break;
-		case EDITMODE_MAPSCREEN:	// AA added
-			if (editopt.displayFlags & MAP_SHOWBADGUYS)
-				RenderGuys(editopt.displayFlags & MAP_SHOWLIGHTS);
-			RenderItAll(&world, curMap, editopt.displayFlags);
+		case EDITMODE_MAPSCREEN:
+			if(editopt.displayFlags&MAP_SHOWBADGUYS)
+				RenderGuys(editopt.displayFlags&MAP_SHOWLIGHTS);
+			RenderItAll(&world,curMap,editopt.displayFlags);
 			ShowSpecials();
 			RenderEditMenu();
-			RenderMapScreen(mouseX, mouseY, editmgl);
+			RenderMapScreen(mouseX,mouseY,editmgl);
 			break;
 	}
 
@@ -2363,7 +2363,7 @@ static void HandleKeyPresses(void)
 				break;
 			case '\t':
 				editMode=EDITMODE_MAPSCREEN;
-				InitMapScreen(&world, curMapNum);
+				InitMapScreen(&world,curMapNum);
 				break;
 			case ' ':
 				editopt.plopMode++;
@@ -2732,9 +2732,9 @@ static void HandleKeyPresses(void)
 				break;
 		}
 	}
-	else if (editMode == EDITMODE_MAPSCREEN)	// AA added
+	else if(editMode==EDITMODE_MAPSCREEN)
 	{
-		if (k)
+		if(k)
 		{
 			if (!MapScreenKey(lastKey))
 			{
