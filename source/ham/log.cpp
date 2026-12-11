@@ -1,5 +1,6 @@
 #include "log.h"
 #include "appdata.h"
+#include "crash.h"
 #include <stdio.h>
 #include <stdarg.h>
 
@@ -90,6 +91,7 @@ void LogInit()
 	{
 		errorLogAttempted = true;
 		errorLog = AppdataOpen_Write("error.log");
+		Crash_Init("<main>", errorLog.get());
 		if (errorLog && !buffer.empty())
 		{
 			buffer.erase(0, SDL_WriteIO(errorLog, buffer.data(), buffer.size()));
