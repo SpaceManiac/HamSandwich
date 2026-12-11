@@ -498,121 +498,134 @@ bool operator<(const DisplayObj& lhs, const DisplayObj& rhs)
 	}
 }
 
+void DisplayObj::Draw()
+{
+	if(flags&DISPLAY_WALLTILE)
+	{
+		if(flags&DISPLAY_TRANSTILE)
+		{
+
+			RenderWallTileFancy(x-scrx,y-scry,z2,light);
+			RenderRoofTileFancy(x-scrx,y-scry-TILE_HEIGHT,hue,1,1,light);
+		}
+		else
+		{
+			RenderWallTileFancy(x-scrx,y-scry,z2,light);
+			RenderRoofTileFancy(x-scrx,y-scry-TILE_HEIGHT,hue,0,1,light);
+		}
+	}
+	else if(flags&DISPLAY_ROOFTILE)
+	{
+		if(flags&DISPLAY_TRANSTILE)
+			RenderRoofTileFancy(x-scrx,y-scry-TILE_HEIGHT,hue,1,1,light);
+		else
+			RenderRoofTileFancy(x-scrx,y-scry-TILE_HEIGHT,hue,0,1,light);
+	}
+	else if(flags&DISPLAY_SHADOW)
+	{
+		spr->DrawShadow(x-scrx,y-scry-z,mgl);
+	}
+	else if(flags&DISPLAY_PARTICLE)
+	{
+		RenderParticle(x-scrx,y-scry-z,mgl->GetScreen(),
+						(byte)hue,bright);
+	}
+	else if(flags&DISPLAY_CIRCLEPART)
+	{
+		if(flags&DISPLAY_GLOW)
+			RenderGlowCircleParticle(x-scrx,y-scry-z,bright,
+							(byte)hue,mgl->GetScreen());
+		else
+			RenderCircleParticle(x-scrx,y-scry-z,bright,
+							(byte)hue,mgl->GetScreen());
+	}
+	else if(flags&DISPLAY_RINGPART)
+	{
+		RenderRingParticle(x-scrx,y-scry-z,bright,
+							(byte)hue,mgl->GetScreen());
+	}
+	else if(flags&DISPLAY_LIGHTNING)
+	{
+		RenderLightningParticle(
+			x-scrx,y-scry-32,
+			z-scrx,z2-scry-32,
+			bright,(byte)hue,mgl->GetScreen());
+		RenderCircleParticle(
+			x-scrx,y-scry-32,
+			5,(byte)31,mgl->GetScreen());
+		RenderCircleParticle(
+			z-scrx,z2-scry-32,
+			5,(byte)31,mgl->GetScreen());
+	}
+	else if(flags&DISPLAY_OFFCOLOR)
+	{
+		spr->DrawOffColor(x-scrx,y-scry-z,mgl,
+					(byte)hue,(byte)z2,bright);
+	}
+	else if(flags&DISPLAY_NUMBER)
+	{
+		char s[8];
+		if(z2==PART_XP)
+			sprintf(s,"%dxp",bright);
+		else if(z2==PART_BAN)
+			strcpy(s,"BANNED!");
+		else
+			sprintf(s,"%d",bright);
+		CenterPrintColor(x-scrx-1,y-z-scry-1,s,0,-32,0);
+		CenterPrintColor(x-scrx+1,y-z-scry+1,s,0,-32,0);
+		CenterPrintColor(x-scrx-1,y-z-scry+1,s,0,-32,0);
+		CenterPrintColor(x-scrx+1,y-z-scry-1,s,0,-32,0);
+		CenterPrintColor(x-scrx,y-scry-z,s,(byte)hue,-14,0);
+	}
+	else
+	{
+		if(flags&DISPLAY_GHOST)
+		{
+			spr->DrawGhostBright(x-scrx,y-scry-z,mgl,
+					bright);
+		}
+		else if(flags&DISPLAY_GLOW)
+		{
+			spr->DrawGlow(x-scrx,y-scry-z,mgl,
+					bright);
+		}
+		else
+		{
+			if(hue==255)	// no special coloring
+			{
+				spr->DrawBright(x-scrx,y-scry-z,mgl,
+					bright);
+			}
+			else	// draw special color
+			{
+				spr->DrawColored(x-scrx,y-scry-z,mgl,
+					(byte)hue,bright);
+			}
+		}
+	}
+	if(flags&DISPLAY_CLOCK)
+	{
+		RenderClock(x-scrx,y-scry-z,mgl);
+	}
+}
+
 void DisplayList::Render()
 {
 	std::stable_sort(&dispObj[0], &dispObj[nextfree]);
 
+	for (int i = nextfree - 1; i >= 0; --i)
+	{
+		if (dispObj[i].flags & DISPLAY_BOTTOM)
+		{
+			dispObj[i].Draw();
+		}
+	}
+
 	for (int i = 0; i < nextfree; ++i)
 	{
-		if((dispObj[i].flags&DISPLAY_DRAWME) && (dispObj[i].spr))
+		if (!(dispObj[i].flags & DISPLAY_BOTTOM))
 		{
-			if(dispObj[i].flags&DISPLAY_WALLTILE)
-			{
-				if(dispObj[i].flags&DISPLAY_TRANSTILE)
-				{
-
-					RenderWallTileFancy(dispObj[i].x-scrx,dispObj[i].y-scry,dispObj[i].z2,dispObj[i].light);
-					RenderRoofTileFancy(dispObj[i].x-scrx,dispObj[i].y-scry-TILE_HEIGHT,dispObj[i].hue,1,1,dispObj[i].light);
-				}
-				else
-				{
-					RenderWallTileFancy(dispObj[i].x-scrx,dispObj[i].y-scry,dispObj[i].z2,dispObj[i].light);
-					RenderRoofTileFancy(dispObj[i].x-scrx,dispObj[i].y-scry-TILE_HEIGHT,dispObj[i].hue,0,1,dispObj[i].light);
-				}
-			}
-			else if(dispObj[i].flags&DISPLAY_ROOFTILE)
-			{
-				if(dispObj[i].flags&DISPLAY_TRANSTILE)
-					RenderRoofTileFancy(dispObj[i].x-scrx,dispObj[i].y-scry-TILE_HEIGHT,dispObj[i].hue,1,1,dispObj[i].light);
-				else
-					RenderRoofTileFancy(dispObj[i].x-scrx,dispObj[i].y-scry-TILE_HEIGHT,dispObj[i].hue,0,1,dispObj[i].light);
-			}
-			else if(dispObj[i].flags&DISPLAY_SHADOW)
-			{
-				dispObj[i].spr->DrawShadow(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,mgl);
-			}
-			else if(dispObj[i].flags&DISPLAY_PARTICLE)
-			{
-				RenderParticle(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,mgl->GetScreen(),
-								(byte)dispObj[i].hue,dispObj[i].bright);
-			}
-			else if(dispObj[i].flags&DISPLAY_CIRCLEPART)
-			{
-				if(dispObj[i].flags&DISPLAY_GLOW)
-					RenderGlowCircleParticle(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,dispObj[i].bright,
-									(byte)dispObj[i].hue,mgl->GetScreen());
-				else
-					RenderCircleParticle(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,dispObj[i].bright,
-									(byte)dispObj[i].hue,mgl->GetScreen());
-			}
-			else if(dispObj[i].flags&DISPLAY_RINGPART)
-			{
-				RenderRingParticle(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,dispObj[i].bright,
-									(byte)dispObj[i].hue,mgl->GetScreen());
-			}
-			else if(dispObj[i].flags&DISPLAY_LIGHTNING)
-			{
-				RenderLightningParticle(
-					dispObj[i].x-scrx,dispObj[i].y-scry-32,
-					dispObj[i].z-scrx,dispObj[i].z2-scry-32,
-					dispObj[i].bright,(byte)dispObj[i].hue,mgl->GetScreen());
-				RenderCircleParticle(
-					dispObj[i].x-scrx,dispObj[i].y-scry-32,
-					5,(byte)31,mgl->GetScreen());
-				RenderCircleParticle(
-					dispObj[i].z-scrx,dispObj[i].z2-scry-32,
-					5,(byte)31,mgl->GetScreen());
-			}
-			else if(dispObj[i].flags&DISPLAY_OFFCOLOR)
-			{
-				dispObj[i].spr->DrawOffColor(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,mgl,
-							(byte)dispObj[i].hue,(byte)dispObj[i].z2,dispObj[i].bright);
-			}
-			else if(dispObj[i].flags&DISPLAY_NUMBER)
-			{
-				char s[8];
-				if(dispObj[i].z2==PART_XP)
-					sprintf(s,"%dxp",dispObj[i].bright);
-				else if(dispObj[i].z2==PART_BAN)
-					strcpy(s,"BANNED!");
-				else
-					sprintf(s,"%d",dispObj[i].bright);
-				CenterPrintColor(dispObj[i].x-scrx-1,dispObj[i].y-dispObj[i].z-scry-1,s,0,-32,0);
-				CenterPrintColor(dispObj[i].x-scrx+1,dispObj[i].y-dispObj[i].z-scry+1,s,0,-32,0);
-				CenterPrintColor(dispObj[i].x-scrx-1,dispObj[i].y-dispObj[i].z-scry+1,s,0,-32,0);
-				CenterPrintColor(dispObj[i].x-scrx+1,dispObj[i].y-dispObj[i].z-scry-1,s,0,-32,0);
-				CenterPrintColor(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,s,(byte)dispObj[i].hue,-14,0);
-			}
-			else
-			{
-				if(dispObj[i].flags&DISPLAY_GHOST)
-				{
-					dispObj[i].spr->DrawGhostBright(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,mgl,
-							dispObj[i].bright);
-				}
-				else if(dispObj[i].flags&DISPLAY_GLOW)
-				{
-					dispObj[i].spr->DrawGlow(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,mgl,
-							dispObj[i].bright);
-				}
-				else
-				{
-					if(dispObj[i].hue==255)	// no special coloring
-					{
-						dispObj[i].spr->DrawBright(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,mgl,
-							dispObj[i].bright);
-					}
-					else	// draw special color
-					{
-						dispObj[i].spr->DrawColored(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,mgl,
-							(byte)dispObj[i].hue,dispObj[i].bright);
-					}
-				}
-			}
-			if(dispObj[i].flags&DISPLAY_CLOCK)
-			{
-				RenderClock(dispObj[i].x-scrx,dispObj[i].y-scry-dispObj[i].z,mgl);
-			}
+			dispObj[i].Draw();
 		}
 	}
 }

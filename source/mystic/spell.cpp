@@ -60,7 +60,7 @@ byte SpellCost(byte spell,bool forceDowngrade)
 	if (!ClassicMode() && player.worldNum == 1 && player.levelNum == 19 && HauntedWoodsGhosts() > 0 && GetGoodguy())
 		return 1;	// all spells cost 1 in haunted woods when magic is blocked
 
-	if (player.downgradeSpell[spell] || forceDowngrade || !player.spell[spell])
+	if ((spell < 9 && player.downgradeSpell[spell]) || forceDowngrade || !player.spell[spell])
 		cost=spellCost[spell][0];
 	else
 		cost=spellCost[spell][player.spell[spell] - 1];
