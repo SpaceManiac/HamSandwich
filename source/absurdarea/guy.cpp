@@ -2181,6 +2181,7 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 {
 	int formerHP;
+	bool explosivo=false;
 
 	if(meleeAttacker!=NULL)
 	{
@@ -2273,32 +2274,10 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 				FXRing(1, goodguy->x, goodguy->y, goodguy->z, 10, 2);
 			}
 		}
-		picToDrop = 2;
-		if (meleeAttacker != NULL || bulletHittingType != BLT_KABOOM)
-			player.var[VAA_COMBOOM] = 0;
-		else if (player.var[VAA_COMBOOM]<255 && player.potionClock && player.potionType == POT_EXPLOSIVO)
-			player.var[VAA_COMBOOM]++;
-		if (player.var[VAA_COMBOOM]>=50 && opt.galPix[picToDrop - 1] == 0) // && player.var[VAR_TEMP+15]==0)
-		{
-			opt.galPix[picToDrop - 1] = 1;
-			SaveOptions();
-			bullet_t* b;
-			b = FireBullet(goodguy->ID, goodguy->x, goodguy->y, FIXAMT * 15, 64, BLT_ITEM, 0);
-			if (b)
-			{
-				//player.var[VAR_TEMP+15]=1;
-				b->anim = IT_PICTURE;
-				b->target = picToDrop;
-			}
-			NewMessage("Explosivo 50 Combo!", 0);
-			MakeNormalSound(SND_TALENTUP);
-			if (goodguy)
-			{
-				FXRing(1, goodguy->x, goodguy->y, goodguy->z, 10, 1);
-				FXRing(1, goodguy->x, goodguy->y, goodguy->z, 10, 2);
-			}
-		}
-		picToDrop = 0;
+		explosivo=meleeAttacker==NULL&&bulletHittingType==BLT_KABOOM;	// possibly explosivo, maybe burninate :(
+		if (!explosivo)
+			player.var[VAA_COMBOOM]=0;
+		picToDrop=0;
 #endif
 	}
 
@@ -2552,6 +2531,33 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 				}
 				if(bulletHittingType==BLT_SMALLBOOM && GetGuy(bulletHittingOwner)->type==MONS_AXETRAP)
 					AchieveNow(68);
+	#ifdef DIRECTORS
+				picToDrop=2;
+				if (explosivo && team==EVIL && player.var[VAA_COMBOOM]<255 && player.potionType==POT_EXPLOSIVO)
+				{
+					player.var[VAA_COMBOOM]++;
+					if (player.var[VAA_COMBOOM]>=50 && opt.galPix[picToDrop-1]==0)
+					{
+						opt.galPix[picToDrop-1]=1;
+						SaveOptions();
+						bullet_t* b;
+						b = FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,64,BLT_ITEM,0);
+						if (b)
+						{
+							b->anim=IT_PICTURE;
+							b->target=picToDrop;
+						}
+						NewMessage("Explosivo 50 Combo!",0);
+						MakeNormalSound(SND_TALENTUP);
+						if (goodguy)
+						{
+							FXRing(1,goodguy->x,goodguy->y,goodguy->z,10,1);
+							FXRing(1,goodguy->x,goodguy->y,goodguy->z,10,2);
+						}
+					}
+				}
+				picToDrop=0;
+#endif
 			}
 			else if(meleeAttacker->type==MONS_GHOST || meleeAttacker->type==MONS_BONEHEAD || (meleeAttacker->type==MONS_MOUSE4 && meleeAttacker->mindControl==0))
 			{
