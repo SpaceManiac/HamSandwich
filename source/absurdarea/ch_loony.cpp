@@ -17,6 +17,9 @@
 #define MAGIC_RATE	(30*3)
 #define STAMINA_RATE	(20)
 
+static byte controls=255;
+static byte taps;
+
 void LoonyFire(Guy *me)
 {
 	word staCost,magCost;
@@ -496,9 +499,11 @@ void CastSpell(Guy *me)
 	Guy *g;
 	word w;
 	bullet_t *b;
+	byte cost;
 
 	sp=player.spell;
-	if(SpecificSkillLevel(sp)==0 || player.magic<SpecificSkillCost(1,sp))
+	cost=(byte)SpecificSkillCost(1,sp);
+	if(SpecificSkillLevel(sp)==0 || player.magic<cost)
 	{
 		// you don't have this spell or lack the magic needed
 		// effects please
@@ -507,7 +512,7 @@ void CastSpell(Guy *me)
 		return;
 	}
 
-	player.magic-=(byte)SpecificSkillCost(1,sp);
+	player.magic-=cost;
 	if(curWorld.terrain[curMap->map[me->mapx+me->mapy*curMap->width].floor].flags&TF_ICE)
 		DoMove(me,ANIM_A1,128,1,me->dx,me->dy);
 	else
@@ -553,7 +558,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -669,7 +674,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -725,7 +730,7 @@ void CastSpell(Guy *me)
 				// refund for having no target
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -741,7 +746,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -761,6 +766,7 @@ void CastSpell(Guy *me)
 			x=me->x+Cosine(me->facing*32)*24;
 			y=me->y+Sine(me->facing*32)*24;
 			FireBullet(goodguy->ID,x,y,FIXAMT*20,me->facing*32,BLT_BURNINATE,(word)(SpecificSkillVal(0,SKILL_BURNINATE)*(SpellDamageBoost(SC_FIRE))/100.0f));
+			player.var[VAA_COMBOOM]=0;
 			break;
 		case SKILL_PLAGUE:
 			MakeNormalSound(SND_POISON);
@@ -790,7 +796,21 @@ void CastSpell(Guy *me)
 		}
 	}
 	if(!(levelDef[player.levelNum].flags&LF_TOWN))
-		TalentPoint(TLT_MEDITATION,(byte)SpecificSkillCost(1,sp));
+	{
+		TalentPoint(TLT_MEDITATION,cost);
+
+		if (player.var[VAA_ENERGYTIME]==0)
+		{
+			player.var[VAA_ENERGYTIME]=150;
+			player.var[VAA_ENERGYMP]=cost;
+		}
+		else
+		{
+			player.var[VAA_ENERGYMP]+=cost;
+		}
+		if (player.var[VAA_ENERGYMP]>=100)
+			player.var[VAA_ENERGYACH]=1;
+	}
 }
 
 byte MagicRate(void)
@@ -1089,7 +1109,23 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 		}
 	}
 
+	if (player.var[VAA_ENERGYTIME])
+	{
+		--player.var[VAA_ENERGYTIME];
+		if (!player.var[VAA_ENERGYTIME])
+			player.var[VAA_ENERGYMP]=0;
+	}
+	if (player.var[VAA_ENERGYACH])
+	{
+		player.var[VAA_ENERGYACH]=0;
+		AchieveNow(97);
+	}
+
 	SkillsUpdate();
+
+	byte oldcontrols=controls;
+	controls=GetControls();
+	taps=controls&~oldcontrols;
 }
 
 void LoonyControlStunned(Guy *me,mapTile_t *mapTile,world_t *world)
@@ -1228,10 +1264,10 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 				{
 					LoonyWhirlHit(me,world);
 				}
-				me->facing=(me->facing+1)&7;
+				me->facing=(me->facing-1)&7;
 				me->frm=3;
 				me->frmTimer=0;
-				c=GetControls();
+				c=controls;
 				if(EquipCount(IT_ICESKATE) || !(world->terrain[mapTile->floor].flags&TF_ICE))
 				{
 					if(c&CONTROL_UP)
@@ -1250,7 +1286,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 			}
 			else
 			{
-				c=GetTaps();
+				c=taps;
 				if((c&CONTROL_B2) && player.spclMove==0 && SpecificSkillVal(0,SKILL_WHIRL)!=0 && player.axeMode==0)
 				{
 					// begin whirling!
@@ -1304,7 +1340,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 			}
 			else
 			{
-				c=GetTaps();
+				c=taps;
 				if((c&CONTROL_B1) && player.reload==0)
 				{
 					LoonyFire(me);
@@ -1416,7 +1452,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 		player.reload=0;
 
 	// not busy, let's see if you want to do something
-	c=GetControls();
+	c=controls;
 
 	if(c==0)	// not pushing anything, recover stamina faster
 	{

@@ -224,7 +224,8 @@ A trick: start a character in your new game (or if you have one already, play th
 Here are all the editor keyboard commands! Some of these are kinda weird. Also! Make sure you don't accidentally press Esc one too many times when closing a menu, or it will close the editor without saving or confirming!
 
 f: file menu
-m: Shows the map (New to AA! Click on the map, or use the arrow keys, to move around the level. ESC to exit.
+m: map menu (level select)
+Tab: Shows the map (New to AA! Click on the map, or use the arrow keys, to move around the level. ESC to exit.
 spacebar: Cycles through the various plop modes
 b: Increase brush size
 +/-: change floor tile selected

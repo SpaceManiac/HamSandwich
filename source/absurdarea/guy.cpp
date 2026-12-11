@@ -2187,6 +2187,7 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 {
 	int formerHP;
+	bool explosivo=false;
 
 	if(meleeAttacker!=NULL)
 	{
@@ -2280,32 +2281,10 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 				FXRing(1, goodguy->x, goodguy->y, goodguy->z, 10, 2);
 			}
 		}
-		picToDrop = 2;
-		if (meleeAttacker != NULL || bulletHittingType != BLT_KABOOM)
-			player.var[VAA_COMBOOM] = 0;
-		else if (player.var[VAA_COMBOOM] < 255)
-			player.var[VAA_COMBOOM]++;
-		if (player.var[VAA_COMBOOM]>=50 && opt.galPix[picToDrop - 1] == 0) // && player.var[VAR_TEMP+15]==0)
-		{
-			opt.galPix[picToDrop - 1] = 1;
-			SaveOptions();
-			bullet_t* b;
-			b = FireBullet(goodguy->ID, goodguy->x, goodguy->y, FIXAMT * 15, 64, BLT_ITEM, 0);
-			if (b)
-			{
-				//player.var[VAR_TEMP+15]=1;
-				b->anim = IT_PICTURE;
-				b->target = picToDrop;
-			}
-			NewMessage("Explosivo 50 Combo!", 0);
-			MakeNormalSound(SND_TALENTUP);
-			if (goodguy)
-			{
-				FXRing(1, goodguy->x, goodguy->y, goodguy->z, 10, 1);
-				FXRing(1, goodguy->x, goodguy->y, goodguy->z, 10, 2);
-			}
-		}
-		picToDrop = 0;
+		explosivo=meleeAttacker==NULL&&bulletHittingType==BLT_KABOOM;	// possibly explosivo, maybe burninate :(
+		if (!explosivo)
+			player.var[VAA_COMBOOM]=0;
+		picToDrop=0;
 #endif
 	}
 
@@ -2361,6 +2340,9 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 		player.var[VAR_QUESTASSIGN+QUEST_FURNACE]=1;
 		hp=1;
 	}
+	if (team==EVIL && type==MONS_TURRET && (meleeAttacker!=NULL || bulletHittingType!=BLT_TURRET))
+		mind3=1;
+
 	if(hp<=0)
 	{
 		hp=0;
@@ -2393,6 +2375,8 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 			if (player.var[VAR_DEATHS]<255)
 				player.var[VAR_DEATHS]++;
 			Steam()->IncrementStat("deaths", player.var[VAR_DEATHS], 1);
+			if (player.var[VAR_DEATHS]>=100)
+				AchieveNow(47);
 		}
 
 		if(team==EVIL && PlagueOn() && Distance(x,y,goodguy->x,goodguy->y)<=(int)(SpecificSkillVal(1,SKILL_PLAGUE)*FIXAMT))
@@ -2403,8 +2387,13 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 			{
 				g->team=GOOD;
 				g->tag=255;
+				player.var[VAA_PLAGUERAT]++;
+				if(player.var[VAA_PLAGUERAT]==30)
+					AchieveNow(84);
 			}
 		}
+		if(team==GOOD && !mindControl && type==MONS_MOUSE4 && player.var[VAA_PLAGUERAT])
+			player.var[VAA_PLAGUERAT]--;
 		// earn XP
 		if(type!=player.monsType && (team==EVIL || mindControl) && (meleeAttacker==NULL || (meleeAttacker->type!=MONS_CARAVAN && meleeAttacker->type!=MONS_THUG &&
 			meleeAttacker->type!=MONS_BRUISER && meleeAttacker->type!=MONS_BUNNYTROOP && meleeAttacker->type!=MONS_EVILBOT)))
@@ -2561,6 +2550,37 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 					TalentPoint(TLT_CLOCKWORK,1);
 					RepairClockbot(RecoverAmt(player.var[VAR_CLOCKBOT-IT_LOG+IT_CAN]));
 				}
+				if(bulletHittingType==BLT_SMALLBOOM && GetGuy(bulletHittingOwner)->type==MONS_AXETRAP)
+					AchieveNow(68);
+	#ifdef DIRECTORS
+				picToDrop=2;
+				if (explosivo && team==EVIL && player.var[VAA_COMBOOM]<255 && player.potionType==POT_EXPLOSIVO)
+				{
+					player.var[VAA_COMBOOM]++;
+					if (player.var[VAA_COMBOOM]>=50 && opt.galPix[picToDrop-1]==0)
+					{
+						opt.galPix[picToDrop-1]=1;
+						SaveOptions();
+						bullet_t* b;
+						b = FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,64,BLT_ITEM,0);
+						if (b)
+						{
+							b->anim=IT_PICTURE;
+							b->target=picToDrop;
+						}
+						NewMessage("Explosivo 50 Combo!",0);
+						MakeNormalSound(SND_TALENTUP);
+						if (goodguy)
+						{
+							FXRing(1,goodguy->x,goodguy->y,goodguy->z,10,1);
+							FXRing(1,goodguy->x,goodguy->y,goodguy->z,10,2);
+						}
+					}
+				}
+				picToDrop=0;
+#endif
+				if (team==EVIL && type==MONS_TURRET && bulletHittingType==BLT_TURRET && mind3==0)
+					AchieveNow(6);
 			}
 			else if(meleeAttacker->type==MONS_GHOST || meleeAttacker->type==MONS_BONEHEAD || (meleeAttacker->type==MONS_MOUSE4 && meleeAttacker->mindControl==0))
 			{
@@ -4651,7 +4671,10 @@ void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,wo
 				if (effect == 2)
 				{
 					if (guys[i].type == player.monsType)
+					{
 						HealGoodguy(RecoverAmt(dmg));
+						AchieveNow(25);
+					}
 					else
 					{
 						guys[i].hp += HealAmtTeams(dmg, team);

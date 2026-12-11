@@ -2358,9 +2358,10 @@ static void HandleKeyPresses(void)
 				InitFileDialog();
 				break;
 			case 'm':
-				//editMode=EDITMODE_MAPMENU;
-				//InitMapDialog(&world,curMapNum);
-				// AA change
+				editMode=EDITMODE_MAPMENU;
+				InitMapDialog(&world,curMapNum);
+				break;
+			case '\t':
 				editMode=EDITMODE_MAPSCREEN;
 				InitMapScreen(&world, curMapNum);
 				break;

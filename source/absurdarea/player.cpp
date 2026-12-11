@@ -226,6 +226,7 @@ void InitPlayer(byte initWhat,byte world,byte level)
 	for(i=0;i<PLAYER_SKILLS;i++)
 		if(player.skillHave[i]==SKILL_PLAGUE)
 			player.skillClock[i]=0;
+	player.var[VAA_PLAGUERAT]=0;
 }
 
 void MadcapPlayer(void)
@@ -828,6 +829,9 @@ void PlayerGetExactXP(int amt)
 	NumberParticle2((short)amt,goodguy->x,goodguy->y+1,7,PART_XP);
 	while(player.xp>=player.xpNeed && player.level<50)
 		PlayerLevelUp();
+
+	if (player.level == 50)
+		AchieveNow(24);
 }
 
 void PlayerGetSkillPoints(byte num)
@@ -1013,6 +1017,8 @@ void PlayerCalcStats(void)
 	}
 
 	player.maxHearts=(player.maxHearts*(100+player.var[VAR_MADGEM+MC_LIFE]*10)/100);
+	if (player.maxHearts >= 100)
+		AchieveNow(14);
 
 	player.maxStamina=player.startHearts+player.parka.speed+player.level;
 	if(player.axe.magic==EM_BEEFY)

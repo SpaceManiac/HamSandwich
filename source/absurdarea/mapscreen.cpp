@@ -122,7 +122,7 @@ void RenderMapScreen(int msx, int msy, MGLDraw* mgl)
 
 byte MapScreenKey(char key)
 {
-	if (key == 27)//esc
+	if (key == 27 || key=='\t')//esc or tab
 		return 0;
 
 	return 1;
