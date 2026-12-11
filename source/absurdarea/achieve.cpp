@@ -113,7 +113,7 @@ achieve_t achievement[100]={
 	{"Jurer'f Gur Veba Obbgf?","Sbhaq gur Qensgl Qra.",ACH_SPECIAL,0},	// AA change
 	{"Puvyqcebbs Pnc","Yriry 5 Nefravp Gnyrag.",ACH_TALENT,TLT_ARSENIC},
 	{"Fxhyy & Obarf","Yriry 15 Cbvfba Fxvyy.",ACH_SKILL,SKILL_POISON},
-	{"Dhnenagvar","Yriry 15 Cynthr Fxvyy.",ACH_SKILL,SKILL_PLAGUE},
+	{"Znfgre Cynthre","Yrnq n ubeqr bs 30 Cynthr Engf.",ACH_SKILL,SKILL_PLAGUE},
 	{"Znq Obzore","Yriry 15 Obar Obzo Fxvyy.",ACH_SKILL,SKILL_BONEBOMB},
 	{"Oevne Cngpu","Yriry 15 Oenzoyrf Fxvyy.",ACH_SKILL,SKILL_BRAMBLES},
 	{"Co -> Nh","Yriry 5 Nypurzl Gnyrag.",ACH_TALENT,TLT_ALCHEMY},

@@ -2374,8 +2374,13 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 			{
 				g->team=GOOD;
 				g->tag=255;
+				player.var[VAA_PLAGUERAT]++;
+				if(player.var[VAA_PLAGUERAT]==30)
+					AchieveNow(84);
 			}
 		}
+		if(team==GOOD && !mindControl && type==MONS_MOUSE4 && player.var[VAA_PLAGUERAT])
+			player.var[VAA_PLAGUERAT]--;
 		// earn XP
 		if(type!=player.monsType && (team==EVIL || mindControl) && (meleeAttacker==NULL || (meleeAttacker->type!=MONS_CARAVAN && meleeAttacker->type!=MONS_THUG &&
 			meleeAttacker->type!=MONS_BRUISER && meleeAttacker->type!=MONS_BUNNYTROOP && meleeAttacker->type!=MONS_EVILBOT)))

@@ -225,6 +225,7 @@ void InitPlayer(byte initWhat,byte world,byte level)
 	for(i=0;i<PLAYER_SKILLS;i++)
 		if(player.skillHave[i]==SKILL_PLAGUE)
 			player.skillClock[i]=0;
+	player.var[VAA_PLAGUERAT]=0;
 }
 
 void MadcapPlayer(void)

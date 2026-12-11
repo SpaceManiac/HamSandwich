@@ -1192,6 +1192,7 @@ void SkillsUpdate(void)
 			if(player.skillClock[i]==0)
 			{
 				ExplodePlagueRats();
+				player.var[VAA_PLAGUERAT]=0;
 			}
 			if((player.skillClock[i]%12)==0)
 				MakePlagueRingParticle(goodguy->x,goodguy->y,0,(int)SpecificSkillVal(1,SKILL_PLAGUE));

@@ -338,6 +338,7 @@
 #define VAA_ENERGYTIME	913 // 913: time counter for energy achievement
 #define VAA_ENERGYMP	914 // 914: MP spend for energy achievement
 #define VAA_ENERGYACH	915 // 915: Energy achieve get
+#define VAA_PLAGUERAT	916 // 916: Number of plaguerats
 
 #define PLAYER_SKILLS	(50)	// the most skills the player can have.  Presumably the map will be setup appropriately
 #define MAX_LEVEL		(50)	// the highest level you can level up to
