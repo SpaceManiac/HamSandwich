@@ -485,9 +485,11 @@ void CastSpell(Guy *me)
 	Guy *g;
 	word w;
 	bullet_t *b;
+	byte cost;
 
 	sp=player.spell;
-	if(SpecificSkillLevel(sp)==0 || player.magic<SpecificSkillCost(1,sp))
+	cost=(byte)SpecificSkillCost(1,sp);
+	if(SpecificSkillLevel(sp)==0 || player.magic<cost)
 	{
 		// you don't have this spell or lack the magic needed
 		// effects please
@@ -496,7 +498,7 @@ void CastSpell(Guy *me)
 		return;
 	}
 
-	player.magic-=(byte)SpecificSkillCost(1,sp);
+	player.magic-=cost;
 	if(curWorld.terrain[curMap->map[me->mapx+me->mapy*curMap->width].floor].flags&TF_ICE)
 		DoMove(me,ANIM_A1,128,1,me->dx,me->dy);
 	else
@@ -540,7 +542,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -656,7 +658,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -712,7 +714,7 @@ void CastSpell(Guy *me)
 				// refund for having no target
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -728,7 +730,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -777,7 +779,7 @@ void CastSpell(Guy *me)
 		}
 	}
 	if(!(levelDef[player.levelNum].flags&LF_TOWN))
-		TalentPoint(TLT_MEDITATION,(byte)SpecificSkillCost(1,sp));
+		TalentPoint(TLT_MEDITATION,cost);
 }
 
 byte MagicRate(void)
