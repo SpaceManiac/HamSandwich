@@ -282,6 +282,15 @@ byte ButtonPressed(byte btn)
 					}
 					else
 					{
+						if (player.items[cursor].type==IT_MAGICAXE || player.items[cursor].type==IT_GOLDENAXE ||
+							player.items[cursor].type==IT_MAGICAMULET || player.items[cursor].type==IT_GOLDENAMULET ||
+							player.items[cursor].type==IT_MAGICPARKA || player.items[cursor].type==IT_GOLDENPARKA)
+						{
+							if (player.var[VAA_MAGICSOLD]<255)
+								player.var[VAA_MAGICSOLD]++;
+							if (player.var[VAA_MAGICSOLD]>=100)
+								AchieveNow(39);
+						}
 						PlayerGetMoney(ItemCost(&player.items[cursor],1));
 						DropItem(cursor);
 						MakeNormalSound(SND_SELLITEM);

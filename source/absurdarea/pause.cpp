@@ -1900,6 +1900,15 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 			{
 				if(asking==0)	// delete the item?
 				{
+					if (player.items[subcursor].type==IT_MAGICAXE || player.items[subcursor].type==IT_GOLDENAXE ||
+						player.items[subcursor].type == IT_MAGICAMULET || player.items[subcursor].type == IT_GOLDENAMULET ||
+						player.items[subcursor].type == IT_MAGICPARKA || player.items[subcursor].type == IT_GOLDENPARKA)
+					{
+						if (player.var[VAA_MAGICSOLD]<255)
+							player.var[VAA_MAGICSOLD]++;
+						if (player.var[VAA_MAGICSOLD]>=100)
+							AchieveNow(39);
+					}
 					MakeNormalSound(SND_BOOM);
 					DropItem(subcursor);
 					SortEquipment();

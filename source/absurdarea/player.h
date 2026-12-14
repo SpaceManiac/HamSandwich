@@ -344,6 +344,7 @@
 #define VAA_NUMAVOIDLO	919 // 919: Amount of damage avoided with Restoration invincibility, low byte
 #define VAA_NUMAVOIDHI	920 // 920: Amount of damage avoided with Restoration invincibility, high byte
 #define VAA_HEATSHKILL	921 // 921: Number killed by Heat Shield retaliation
+#define VAA_MAGICSOLD	922 // 922: Number of magic items sold or broken
 
 #define PLAYER_SKILLS	(50)	// the most skills the player can have.  Presumably the map will be setup appropriately
 #define MAX_LEVEL		(50)	// the highest level you can level up to
