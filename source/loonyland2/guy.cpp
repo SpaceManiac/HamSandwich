@@ -2962,14 +2962,14 @@ void CameraOnPlayer(byte sum)
 		}
 
 	}
-	if(player.var[VAR_CLOCKLIFE]+player.var[VAR_CLOCKLIFE2]*256>0)	// you have a clock pal!
+	if(goodguy && player.var[VAR_CLOCKLIFE]+player.var[VAR_CLOCKLIFE2]*256>0)	// you have a clock pal!
 	{
 		DeleteMonsterByType(MONS_YOURBOT);
 		g=AddGuy(goodguy->x,goodguy->y,0,MONS_YOURBOT);
 		g->hp=player.var[VAR_CLOCKLIFE]+player.var[VAR_CLOCKLIFE2]*256;
 	}
 
-	if((curWorld.terrain[curMap->map[goodguy->mapx+goodguy->mapy*curMap->width].floor].flags&TF_ICE) && EquipCount(IT_ICESKATE)==0)
+	if(goodguy && (curWorld.terrain[curMap->map[goodguy->mapx+goodguy->mapy*curMap->width].floor].flags&TF_ICE) && EquipCount(IT_ICESKATE)==0)
 	{
 		if(player.levelNum==LVL_BASKERVILLE)
 		{
@@ -3367,7 +3367,7 @@ void RandomRespawnMap(Map *map)
 		}
 		if(map->map[x+y*map->width].wall || map->map[x+y*map->width].item)
 			continue;
-		if(abs(goodguy->mapx-x)<20 && abs(goodguy->mapy-y)<20)
+		if(goodguy && abs(goodguy->mapx-x)<20 && abs(goodguy->mapy-y)<20)
 			continue;	// can't be onscreen
 
 		if(RandomAdd(x,y,map))
@@ -4734,7 +4734,8 @@ void AddHighwayPatrolFoes(Map *map)
 			}
 			else
 			{
-				g->tag=2;
+				if (g)
+					g->tag=2;
 				tries=0;
 			}
 		}
@@ -4784,15 +4785,18 @@ void AddRumbleGuys2(Map *map,byte row,byte team)
 			}
 			else
 			{
-				if(row==0)
+				if (g)
 				{
-					g->team=GOOD;
-					g->tag=1;
-				}
-				else
-				{
-					g->team=EVIL;
-					g->tag=2;
+					if(row==0)
+					{
+						g->team=GOOD;
+						g->tag=1;
+					}
+					else
+					{
+						g->team=EVIL;
+						g->tag=2;
+					}
 				}
 				tries=0;
 			}
