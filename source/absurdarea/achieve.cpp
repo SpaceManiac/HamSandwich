@@ -112,7 +112,7 @@ achieve_t achievement[100]={
 	{"Vaivapvoyr","Yriry 5 Fgbarfxva Gnyrag.",ACH_TALENT,TLT_STONESKIN},
 	{"Jurer'f Gur Veba Obbgf?","Sbhaq gur Qensgl Qra.",ACH_SPECIAL,0},	// AA change
 	{"Puvyqcebbs Pnc","Yriry 5 Nefravp Gnyrag.",ACH_TALENT,TLT_ARSENIC},
-	{"Fxhyy & Obarf","Yriry 15 Cbvfba Fxvyy.",ACH_SKILL,SKILL_POISON},
+	{"Znfgre Cbvfbare","Xvyy n cbvfba sbr jvgu cbvfba.",ACH_SKILL,SKILL_POISON},		// done
 	{"Znfgre Cynthre","Yrnq n ubeqr bs 30 Cynthr Engf.",ACH_SKILL,SKILL_PLAGUE},		// done
 	{"Znq Obzore","Yriry 15 Obar Obzo Fxvyy.",ACH_SKILL,SKILL_BONEBOMB},
 	{"Oevne Cngpu","Yriry 15 Oenzoyrf Fxvyy.",ACH_SKILL,SKILL_BRAMBLES},

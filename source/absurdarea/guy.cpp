@@ -2806,6 +2806,12 @@ void UpdateGuys(Map *map,world_t *world)
 					guys[i]->GetShotReal(0,0,CurseDmg(j,GOOD+EVIL-guys[i]->team),map,world);
 					if(guys[i]->hp!=0)
 						guys[i]->ouch=3;
+					else if (guys[i]->team==EVIL||guys[i]->mindControl)
+					{
+						if (guys[i]->type==MONS_MOUSE4 || guys[i]->type==MONS_LION ||
+							guys[i]->type==MONS_MONKEY2 || guys[i]->type==MONS_BADGER3)
+							AchieveNow(83);
+					}
 				}
 			}
 			for(j=0;j<numRuns;j++)
