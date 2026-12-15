@@ -2049,9 +2049,9 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 		meleeAttacker==goodguy))
 	{
 		if(meleeAttacker==NULL)	// throwing gets half the bonus
-			damage+=(int)((TalentBonus(TLT_SNEAKATTACK)+0.5f)/2.0f);
+			damage+=DamageAmt((word)((TalentBonus(TLT_SNEAKATTACK)+0.5f)/2.0f),GOOD);
 		else
-			damage+=(int)TalentBonus(TLT_SNEAKATTACK);
+			damage+=DamageAmt((word)TalentBonus(TLT_SNEAKATTACK),GOOD);
 	}
 
 	if(damage>armor)
