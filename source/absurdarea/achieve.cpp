@@ -43,7 +43,7 @@ achieve_t achievement[100]={
 	{"Frperg Gb Rirelobql","Sbhaq Xvalbin.",ACH_SPECIAL,0},						// AA change
 	{"Negshy Qbqtvat","Yriry 5 Svarffr Gnyrag.",ACH_TALENT,TLT_FINESSE},
 		// row 3
-	{"Vtavgvba","Yriry 15 Vtavgr Fxvyy.",ACH_SKILL,SKILL_IGNITE},
+	{"Znfgre Vtavgre","Vtavgr n Fcvpr Zvpr.",ACH_SKILL,SKILL_IGNITE},				// done
 	{"Xvaqyvat","Yriry 5 Pbzohfgvba Gnyrag.",ACH_TALENT,TLT_COMBUSTION},
 	{"Znqzna","Lbh svavfurq Znqpnc zbqr!",ACH_SPECIAL,0},
 	{"Zl Fubrf Uheg","Yriry 5 Zbovyvgl Gnyrag.",ACH_TALENT,TLT_MOBILITY},
