@@ -4705,7 +4705,8 @@ void AddHighwayPatrolFoes(Map *map)
 			}
 			else
 			{
-				g->tag=2;
+				if (g)
+					g->tag=2;
 				tries=0;
 			}
 		}
@@ -4755,15 +4756,18 @@ void AddRumbleGuys2(Map *map,byte row,byte team)
 			}
 			else
 			{
-				if(row==0)
+				if (g)
 				{
-					g->team=GOOD;
-					g->tag=1;
-				}
-				else
-				{
-					g->team=EVIL;
-					g->tag=2;
+					if(row==0)
+					{
+						g->team=GOOD;
+						g->tag=1;
+					}
+					else
+					{
+						g->team=EVIL;
+						g->tag=2;
+					}
 				}
 				tries=0;
 			}
