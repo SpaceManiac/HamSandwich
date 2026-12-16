@@ -141,7 +141,7 @@ byte SurpriseMonster(byte origType,byte tag,int x,int y,Map *map,world_t *world)
 void SurprisePlace(byte type,byte tag,int x,int y,Map *map,world_t *world);
 void BadguyDrop(byte guytype,byte level,int x,int y);
 void RandomRespawnMap(Map *map);
-void NovaGuys(byte team,int x,int y,int radius,word dmg,byte stun,word knock);
+void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,word knock);
 int BulletFindTarget(byte team,byte myFace,int x,int y,int notme,Map *map,world_t *world);
 int BulletFindTargetClosest(byte team,int x,int y,int notme,int maxRange,Map *map,world_t *world);
 int BulletFindDrainTarget(byte team,byte myFace,int x,int y,int notme,Map *map,world_t *world);

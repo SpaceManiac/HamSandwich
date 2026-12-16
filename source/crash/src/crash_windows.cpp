@@ -433,10 +433,11 @@ static void WriteCrashReport(FILE *log, EXCEPTION_POINTERS *info, std::span<void
 	}
 }
 
+static long
 #ifndef _WIN64
 __stdcall
 #endif
-static long ExceptionHandler(EXCEPTION_POINTERS *info)
+ExceptionHandler(EXCEPTION_POINTERS *info)
 {
 	fflush(stdout);
 	fflush(stderr);

@@ -1477,7 +1477,10 @@ void BulletHitWall(byte y,bullet_t *me,Map *map,world_t *world)
 			{
 				b=FireBullet(me->owner,me->x,me->y,me->z,me->facing,bulDef[me->type].walValue,me->damage);
 				if(b)
+				{
 					b->canthit=me->canthit;
+					b->team=me->team;
+				}
 				newT=0;
 			}
 			break;
@@ -1633,7 +1636,10 @@ void BulletRanOut(bullet_t *me,Map *map,world_t *world)
 					}
 				}
 				if(b)
+				{
 					b->canthit=me->canthit;
+					b->team=me->team;
+				}
 			}
 			break;
 		case BH_STOP:	// stop moving
@@ -1684,7 +1690,10 @@ void BulletHitAGuy(bullet_t *me,Map *map,world_t *world)
 			{
 				b=FireBullet(me->owner,me->x,me->y,me->z,me->facing,bulDef[me->type].hitValue,me->damage);
 				if(b)
+				{
 					b->canthit=me->canthit;
+					b->team=me->team;
+				}
 				newT=0;
 			}
 			break;
@@ -2021,7 +2030,9 @@ void SpawnFromMe(bullet_t *me)
 		if(me->type==BLT_FLAMETRAIL)
 			bulDef[me->type].spawnDmg=me->damage;
 
-		FireBullet(me->owner,me->x,me->y,me->z,f,bulDef[me->type].spawnType,bulDef[me->type].spawnDmg);
+		bullet_t *b=FireBullet(me->owner,me->x,me->y,me->z,f,bulDef[me->type].spawnType,bulDef[me->type].spawnDmg);
+		if (b)
+			b->team=me->team;
 	}
 }
 

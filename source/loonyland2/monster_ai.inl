@@ -2872,7 +2872,7 @@ void AI_Titan(Guy *me,Map *map,world_t *world,Guy *goodguy)
 
 			ShakeScreen(20);
 			i=0;
-			NovaGuys(me->team,x,y,FIXAMT*80,monsType[me->type].damage,30,12*FIXAMT);
+			NovaGuys(me->team,1,x,y,FIXAMT*80,monsType[me->type].damage,30,12*FIXAMT);
 			FireBullet(me->ID,x,y,0,0,BLT_NOVA,0);
 			me->reload=60;
 		}
@@ -3362,7 +3362,7 @@ void AI_TitanBig(Guy *me,Map *map,world_t *world,Guy *goodguy)
 
 			ShakeScreen(20);
 			i=0;
-			NovaGuys(me->team,x,y,FIXAMT*80,monsType[me->type].damage,30,12*FIXAMT);
+			NovaGuys(me->team,1,x,y,FIXAMT*80,monsType[me->type].damage,30,12*FIXAMT);
 			for(i=0;i<3;i++)
 				FireBullet(me->ID,x,y,0,me->mind3-32+MGL_random(65),BLT_EVILSPIKE2,DamageAmt(17,me->team));
 			me->reload=30;
