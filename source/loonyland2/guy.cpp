@@ -4837,7 +4837,7 @@ void ExplodePlagueRats(void)
 {
 	int i;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i]->type==MONS_MOUSE4 && guys[i]->hp && (guys[i]->team==GOOD))
+		if(guys[i]->type==MONS_MOUSE4 && guys[i]->hp && (guys[i]->team==GOOD) && (guys[i]->mindControl==0))
 		{
 			guys[i]->hp=1;
 			guys[i]->reload=0;
