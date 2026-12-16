@@ -1012,7 +1012,7 @@ void Map::Render(world_t *world,int camX,int camY,byte flags)
 					{
 						// if there is a wall on the tile below this one, no
 						// point in rendering this floor (unless it is transparent
-						if((!map[i+(j+1)*width].wall) ||
+						if((!map[i+(j+1)*width].wall) || !(flags&MAP_SHOWWALLS) ||
 							(world->terrain[map[i+(j+1)*width].floor].flags&TF_TRANS))
 						{
 							if(world->terrain[map[i+j*width].floor].flags&TF_WATERFX)
