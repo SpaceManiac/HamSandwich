@@ -4710,7 +4710,8 @@ void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,wo
 							guys[i]->hp = MonsterHP(guys[i]->type, guys[i]->RealTeam());	// AA hp madcap fix
 						NumberParticle(HealAmtTeams(dmg, team), guys[i]->x, guys[i]->y + 1, 1);
 					}
-					guys[i]->stun = 0;
+					if (guys[i]->stun>0)
+						guys[i]->stun = -10030;
 					guys[i]->poison = 0;
 					guys[i]->frozen = 0;
 					guys[i]->ignited = 0;
