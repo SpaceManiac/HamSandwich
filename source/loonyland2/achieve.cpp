@@ -416,6 +416,10 @@ void AchieveCheck(void)
 		if (level >= 18)
 			Achieved(ACH_SPECIAL,27);
 		skill_max = std::max(skill_max, level);
+
+		char buf[64];
+		sprintf(buf, "skill_%d", i);
+		Steam()->SetStat(buf, level);
 	}
 	Steam()->SetStat("skill_max", skill_max);
 
