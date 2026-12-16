@@ -126,7 +126,7 @@ achieve_t achievement[100]={
 	{"Bhgjvg & Bhgynfg","Yriry 15 Fheiviny Fxvyy.",ACH_SKILL,SKILL_SURVIVAL},
 	{"Syhfurq","Yriry 15 Qenva Fxvyy.",ACH_SKILL,SKILL_DRAIN},
 	{"Rneguzbire","Yriry 15 Fgbar Fcvxr Fxvyy.",ACH_SKILL,SKILL_SPIKE},
-	{"Sha Thl","Yriry 15 Fuebbz Fxvyy.",ACH_SKILL,SKILL_SHROOM},
+	{"Znfgre Fuebbzre","Zhfu 200 Fuebbzf.",ACH_SKILL,SKILL_SHROOM},					// done
 	{"Znfgre Raretvmre","Pnfg 100 ZC va 5 frpbaqf.",ACH_SKILL,SKILL_ENERGY},		// done
 	{"Gjvfg Bs Yrzba","Yriry 5 Zvkbybtl Gnyrag.",ACH_TALENT,TLT_MIXOLOGY},
 	{"Pbzchyfvir","100 gbgny Znqpnc Pelfgnyf.",ACH_SPECIAL,0},	// AA change

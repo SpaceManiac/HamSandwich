@@ -1262,6 +1262,8 @@ void PlayerAddKill(byte type)
 	if(w<65535)
 		w++;
 
+	if(type==KC_SHROOM && w>=200)
+		AchieveNow(96);
 	// check here for achievements // AA removed
 	//if(type==KC_PLANT && w>=5000)
 	//	AchieveNow(18);
