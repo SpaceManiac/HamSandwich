@@ -835,7 +835,7 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 		monsType[player.monsType].offc[1]=rand()%8;
 		monsType[player.monsType].offc[2]=-4+(rand()%9);
 		if((player.timeToFinish%30)==0)
-			NovaGuys(GOOD,goodguy->x,goodguy->y,FIXAMT*50,0,20,0);
+			NovaGuys(GOOD,0,goodguy->x,goodguy->y,FIXAMT*50,0,20,0);
 	}
 	else
 	{
@@ -1336,7 +1336,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 					stun=(byte)SpecificSkillVal(0,SKILL_STOMP)*10;
 					knock=(word)SpecificSkillVal(0,SKILL_STOMP)*8*FIXAMT;
 					ShakeScreen(20);
-					NovaGuys(me->team,me->x,me->y,(int)SpecificSkillVal(1,SKILL_STOMP)*FIXAMT,(word)SpecificSkillVal(0,SKILL_STOMP)*2,stun,knock);
+					NovaGuys(me->team,0,me->x,me->y,(int)SpecificSkillVal(1,SKILL_STOMP)*FIXAMT,(word)SpecificSkillVal(0,SKILL_STOMP)*2,stun,knock);
 					me->z=1;
 					me->dz=FIXAMT*5;
 					me->dx=0;

@@ -4458,7 +4458,7 @@ void DropMoney(int money,int x,int y)
 	}
 }
 
-void NovaGuys(byte team,int x,int y,int radius,word dmg,byte stun,word knock)
+void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,word knock)
 {
 	int i;
 	int dx,dy;
@@ -4476,7 +4476,7 @@ void NovaGuys(byte team,int x,int y,int radius,word dmg,byte stun,word knock)
 				meleeAttacker=NULL;
 				if(guys[i]->GetShot(dx,dy,DamageAmt(dmg,team),curMap,&curWorld))
 				{
-					if(team==EVIL)
+					if(effect==1)
 						guys[i]->GetFrozen(stun);
 					else
 						guys[i]->GetStunned(stun);
