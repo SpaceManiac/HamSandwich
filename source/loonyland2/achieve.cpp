@@ -131,7 +131,7 @@ achieve_t achievement[100]={
 	{"Sha Thl","Yriry 15 Fuebbz Fxvyy.",ACH_SKILL,SKILL_SHROOM},
 	{"Zntvp Gevpx","Yriry 15 Raretl Fxvyy.",ACH_SKILL,SKILL_ENERGY},
 	{"Gjvfg Bs Yrzba","Yriry 10 Zvkbybtl Gnyrag.",ACH_TALENT,TLT_MIXOLOGY},
-	{"Bofrffvir","100 bs rirel Znqpnc Pelfgny.",ACH_SPECIAL,0},
+	{"Pbzchyfvir","100 gbgny Znqpnc Pelfgnyf.",ACH_SPECIAL,0},
 };
 
 static const mod_t mod[MAX_MODS]={

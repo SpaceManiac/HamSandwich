@@ -1503,10 +1503,10 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 				j=0;
 				for(i=0;i<11;i++)
 				{
-					if(player.var[VAR_MADGEM+i]==100)
-						j++;
+					j += player.var[VAR_MADGEM + i];
 				}
-				if(j==11)
+				Steam()->SetStat("madgem", j);
+				if(j>=100)
 					AchieveNow(99);
 			}
 			else
