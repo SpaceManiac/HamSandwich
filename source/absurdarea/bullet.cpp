@@ -16,6 +16,7 @@ byte bulControl;
 
 byte bulletHittingType;
 int bulletHittingOwner;
+byte kaboomType;
 
 bulletDef_t bulDef[BLT_TYPES]={
 	// 0 - none
@@ -1346,6 +1347,7 @@ void InitBullets(void)
 	itmDBright=1;
 	bulletHittingType = 0;	// AA fixes
 	bulletHittingOwner = 0;
+	kaboomType = 0;
 }
 
 void ExitBullets(void)
@@ -1894,6 +1896,9 @@ void HitBadguys(bullet_t *me,Map *map,world_t *world)
 	if(me->type==BLT_GALE1)
 		GaleBullets(me);
 
+	if (me->type==BLT_KABOOM)
+		kaboomType=me->pierces;
+
 	start=0;
 	while(1)
 	{
@@ -2387,6 +2392,7 @@ void UpdateBullet(bullet_t *me,Map *map,world_t *world)
 		me->nohit--;
 	else
 		HitBadguys(me,map,world);
+	kaboomType=0;
 }
 
 void RenderBullet(bullet_t *me)

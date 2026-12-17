@@ -713,7 +713,9 @@ void Guy::SeqFinished(void)
 		}
 		if(player.potionType==POT_EXPLOSIVO && team==EVIL && goodguy)	// badguy go boom
 		{
-			FireBullet(goodguy->ID,x,y,0,0,BLT_KABOOM,DamageAmt(PotionEffect(player.potionType,player.potionPower),GOOD));
+			bullet_t *b=FireBullet(goodguy->ID,x,y,0,0,BLT_KABOOM,DamageAmt(PotionEffect(player.potionType,player.potionPower),GOOD));
+			if (b)
+				b->pierces=1;	// hack to identify Explosivo
 			MakeSound(SND_BOOM,x,y,SND_CUTOFF|SND_RANDOM,760);
 		}
 		t=type;
@@ -2293,7 +2295,7 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 				FXRing(1, goodguy->x, goodguy->y, goodguy->z, 10, 2);
 			}
 		}
-		explosivo=meleeAttacker==NULL&&bulletHittingType==BLT_KABOOM;	// possibly explosivo, maybe burninate :(
+		explosivo=meleeAttacker==NULL&&bulletHittingType==BLT_KABOOM&&kaboomType==1;
 		if (!explosivo)
 			player.var[VAA_COMBOOM]=0;
 		picToDrop=0;

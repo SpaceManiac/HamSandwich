@@ -252,7 +252,6 @@ byte InitLevel(byte map)
 	}
 	picToDrop=0;
 #endif
-	player.var[VAA_COMBOOM]=0;	// AA explosivo goal
 	return 1;
 }
 
