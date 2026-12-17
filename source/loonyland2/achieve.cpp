@@ -348,14 +348,14 @@ void CheckForNewMods(byte newAch,byte *m)
 	}
 	m[0]=0;
 	m[1]=0;
-	if(vcnt==10)
+	if(vcnt>=5)
 	{
 		m[0]=modVert[(newAch%10)];
 		if(opt.modifier[m[0]])
 			m[0]=0;
 		opt.modifier[m[0]]=1;
 	}
-	if(hcnt==10)
+	if(hcnt>=5)
 	{
 		m[1]=modHoriz[(newAch/10)];
 		if(opt.modifier[m[1]])
@@ -668,11 +668,11 @@ void RenderAchieveMenu(byte *backScr)
 		RightPrintGlow(635,440,ConvertText(achievement[subcursor].desc),0,1);
 
 		if(opt.modifier[modHoriz[subcursor/10]] && opt.modifier[modVert[subcursor%10]])
-			sprintf(s,"Completing this row and column unlocked Modifiers \"%s\" and \"%s\".",mod[modHoriz[(subcursor/10)]].name,mod[modVert[(subcursor%10)]].name);
+			sprintf(s,"Progressing this row and column unlocked Modifiers \"%s\" and \"%s\".",mod[modHoriz[(subcursor/10)]].name,mod[modVert[(subcursor%10)]].name);
 		else if(opt.modifier[modVert[subcursor%10]])
-			sprintf(s,"Completing this column unlocked Modifier \"%s\".",mod[modVert[(subcursor%10)]].name);
+			sprintf(s,"Progressing this column unlocked Modifier \"%s\".",mod[modVert[(subcursor%10)]].name);
 		else if(opt.modifier[modHoriz[subcursor/10]])
-			sprintf(s,"Completing this row unlocked Modifier \"%s\".",mod[modHoriz[(subcursor/10)]].name);
+			sprintf(s,"Progressing this row unlocked Modifier \"%s\".",mod[modHoriz[(subcursor/10)]].name);
 		else
 			s[0]='\0';
 
