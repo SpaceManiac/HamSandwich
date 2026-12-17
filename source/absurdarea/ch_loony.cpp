@@ -197,7 +197,7 @@ void LoonyHitGuy(Guy *me,int n,world_t *world)
 		word slurp=(word)(player.var[VAA_NUMSLURPHI])*256+player.var[VAA_NUMSLURPLO];
 		if (slurp<65535)
 			slurp++;
-		if (slurp>=1000)
+		if (slurp>=500)
 			AchieveNow(16);
 		player.var[VAA_NUMSLURPHI]=slurp/256;
 		player.var[VAA_NUMSLURPLO]=slurp%256;
@@ -208,7 +208,7 @@ void LoonyHitGuy(Guy *me,int n,world_t *world)
 		word slurp=(word)(player.var[VAA_NUMSLURPHI])*256+player.var[VAA_NUMSLURPLO];
 		if (slurp<65535)
 			slurp++;
-		if (slurp>=1000)
+		if (slurp>=500)
 			AchieveNow(16);
 		player.var[VAA_NUMSLURPHI]=slurp/256;
 		player.var[VAA_NUMSLURPLO]=slurp%256;
@@ -371,7 +371,7 @@ void LoonyHitGuyThrow(float factor,word dmg,Guy *me,int n,world_t *world)
 		word slurp=(word)(player.var[VAA_NUMSLURPHI])*256+player.var[VAA_NUMSLURPLO];
 		if (slurp<65535)
 			slurp++;
-		if (slurp>=1000)
+		if (slurp>=500)
 			AchieveNow(16);
 		player.var[VAA_NUMSLURPHI]=slurp/256;
 		player.var[VAA_NUMSLURPLO]=slurp%256;
