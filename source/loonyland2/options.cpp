@@ -258,18 +258,22 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 		dword btn = GetJoyButtons() & ~lastBtn;
 		lastBtn = GetJoyButtons();
 
-		j=1;
-		for(i=0;i<32;i++)
+		// Can't set controls to START or BACK.
+		if (!(GetGamepadButtons() & ((1 << SDL_GAMEPAD_BUTTON_START) | (1 << SDL_GAMEPAD_BUTTON_BACK))))
 		{
-			if((btn&j))
+			j=1;
+			for(i=0;i<32;i++)
 			{
-				opt.joyCtrl[(subcursor-17)/3]=i;
-				subMode=SUBMODE_OPTIONS;
-				MakeNormalSound(SND_MENUSELECT);
-				ApplyControlSettings();
-				SaveOptions();
+				if((btn&j))
+				{
+					opt.joyCtrl[(subcursor-17)/3]=i;
+					subMode=SUBMODE_OPTIONS;
+					MakeNormalSound(SND_MENUSELECT);
+					ApplyControlSettings();
+					SaveOptions();
+				}
+				j*=2;
 			}
-			j*=2;
 		}
 	}
 

@@ -1462,18 +1462,22 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		dword btn = GetJoyButtons() & ~lastBtn;
 		lastBtn = GetJoyButtons();
 
-		j=1;
-		for(i=0;i<16;i++)
+		// Can't set controls to START or BACK.
+		if (!(GetGamepadButtons() & ((1 << SDL_GAMEPAD_BUTTON_START) | (1 << SDL_GAMEPAD_BUTTON_BACK))))
 		{
-			if((btn&j))
+			j=1;
+			for(i=0;i<16;i++)
 			{
-				player.var[VAR_CONTROLS+16+(subcursor-17)/3]=i;
-				subMode=SUBMODE_OPTIONS;
-				MakeNormalSound(SND_MENUSELECT);
-				ApplyControlSettingsMem(&player.var[VAR_CONTROLS]);
-				SaveOptions();
+				if((btn&j))
+				{
+					player.var[VAR_CONTROLS+16+(subcursor-17)/3]=i;
+					subMode=SUBMODE_OPTIONS;
+					MakeNormalSound(SND_MENUSELECT);
+					ApplyControlSettingsMem(&player.var[VAR_CONTROLS]);
+					SaveOptions();
+				}
+				j*=2;
 			}
-			j*=2;
 		}
 	}
 	else if(subMode==SUBMODE_MADCAP)
