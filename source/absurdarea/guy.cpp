@@ -2593,6 +2593,9 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 					AchieveNow(6);
 				if (team==EVIL && type==MONS_ROCKMONKEY && bulletHittingType==BLT_STONESPIKE)
 					AchieveNow(95);
+				if (team==EVIL && type==MONS_FIREWALL && (bulletHittingType==BLT_BURNINATE ||
+									bulletHittingType==BLT_BURNFLAME2 || (bulletHittingType==BLT_KABOOM && kaboomType==2)))
+					AchieveNow(30);
 			}
 			else if(meleeAttacker->type==MONS_GHOST || meleeAttacker->type==MONS_BONEHEAD || (meleeAttacker->type==MONS_MOUSE4 && meleeAttacker->mindControl==0))
 			{

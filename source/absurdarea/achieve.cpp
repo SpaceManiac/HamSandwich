@@ -54,7 +54,7 @@ achieve_t achievement[100]={
 	{"Onmnne Orunivbe","Yriry 5 Unttyvat Gnyrag.",ACH_TALENT,TLT_HAGGLING},
 	{"Znfgre Qbqtre","Qbqtrq 250 nggnpxf.",ACH_SKILL,SKILL_DODGE},					// done
 	// row 4
-	{"Crnfnagf Orjner","Yriry 15 Oheavangr Fxvyy.",ACH_SKILL,SKILL_BURNINATE},
+	{"Znfgre Oheavangbe","Oheavangr n Sverjnyy.",ACH_SKILL,SKILL_BURNINATE},		// done
 	{"Fubpx Inyhr","Yriry 15 Fubpx Fxvyy.",ACH_SKILL,SKILL_SHOCK},
 	{"Obbtnybb","Yriry 5 Ryrpgebphgvba Gnyrag.",ACH_TALENT,TLT_ELECTROCUTION},
 	{"Zvavznyvfg","Jba jvgu ng zbfg 15 Hctenqrf!",ACH_SPECIAL,0},	// AA change

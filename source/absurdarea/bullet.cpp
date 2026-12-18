@@ -1505,6 +1505,8 @@ void BulletHitWall(byte y,bullet_t *me,Map *map,world_t *world)
 			else
 			{
 				b=FireBullet(me->owner,me->x,me->y,me->z,me->facing,bulDef[me->type].walValue,me->damage);
+				if(b && me->type==BLT_BURNINATE && b->type==BLT_KABOOM)
+					b->pierces=2;
 				if(b)
 				{
 					b->canthit=me->canthit;
@@ -1697,6 +1699,8 @@ void BulletRanOut(bullet_t *me,Map *map,world_t *world)
 						b->timer=std::max((word)1, (word)SpecificSkillVal(0,SKILL_FLAME));
 					}
 				}
+				if(b && me->type==BLT_BURNINATE && b->type==BLT_KABOOM)
+					b->pierces=2;
 				if(b)
 				{
 					b->canthit=me->canthit;
@@ -1751,6 +1755,8 @@ void BulletHitAGuy(bullet_t *me,Map *map,world_t *world)
 			else
 			{
 				b=FireBullet(me->owner,me->x,me->y,me->z,me->facing,bulDef[me->type].hitValue,me->damage);
+				if(b && me->type==BLT_BURNINATE && b->type==BLT_KABOOM)
+					b->pierces=2;
 				if(b)
 				{
 					b->canthit=me->canthit;
