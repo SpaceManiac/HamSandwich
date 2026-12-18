@@ -94,24 +94,24 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 			if(subcursor == 0)
 			{
 				// sound
-				if(opt.sound < 26)
+				if(opt.sound < VOLUME_INCREMENT)
 					opt.sound = 127;
 				else if(opt.sound == 127)
-					opt.sound = 4 * 26;
+					opt.sound = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
 				else
-					opt.sound -= 26;
+					opt.sound -= VOLUME_INCREMENT;
 				JamulSoundVolume(opt.sound*2);
 				MakeNormalSound(SND_MENUSELECT);
 			}
 			else if (subcursor == 1)
 			{
 				// music
-				if(opt.music < 26)
+				if(opt.music < VOLUME_INCREMENT)
 					opt.music = 127;
 				else if(opt.music == 127)
-					opt.music = 4 * 26;
+					opt.music = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
 				else
-					opt.music -= 26;
+					opt.music -= VOLUME_INCREMENT;
 				SetMusicVolume(opt.music*2);
 			}
 			else if(subcursor>2 && subcursor<15)	// in the arrow key area
@@ -138,7 +138,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 					opt.sound=0;
 				else
 				{
-					opt.sound+=26;
+					opt.sound+=VOLUME_INCREMENT;
 					if(opt.sound>127)
 						opt.sound=127;
 				}
@@ -152,7 +152,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 					opt.music=0;
 				else
 				{
-					opt.music+=26;
+					opt.music+=VOLUME_INCREMENT;
 					if(opt.music>127)
 						opt.music=127;
 				}
@@ -182,7 +182,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 						opt.sound=0;
 					else
 					{
-						opt.sound+=26;
+						opt.sound+=VOLUME_INCREMENT;
 						if(opt.sound>127)
 							opt.sound=127;
 					}
@@ -194,7 +194,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 						opt.music=0;
 					else
 					{
-						opt.music+=26;
+						opt.music+=VOLUME_INCREMENT;
 						if(opt.music>127)
 							opt.music=127;
 					}

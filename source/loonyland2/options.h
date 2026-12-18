@@ -28,4 +28,6 @@ TASK(void) OptionsMenu(MGLDraw *mgl,byte *backScr);
 void ApplyControlSettings(void);
 void ApplyControlSettingsMem(byte *data);
 
+constexpr int VOLUME_INCREMENT = 13;
+
 #endif
