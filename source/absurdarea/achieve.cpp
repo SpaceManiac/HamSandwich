@@ -27,7 +27,7 @@ achieve_t achievement[100]={
 	{"Onfushy","Yriry 15 Onfu Fxvyy.",ACH_SKILL,SKILL_BASH},
 	{"Znfgre Qrsraqre","Trg Bar Chapurq gb n frperg.",ACH_SKILL,SKILL_DEFENSE},		// done
 	{"Fgbzcrqr","Yriry 15 Fgbzc Fxvyy.",ACH_SKILL,SKILL_STOMP},
-	{"Znfgre Cneevre","Xvyy n Gheerg jvgu vgf ohyyrgf.",ACH_SKILL,SKILL_PARRY},		// done
+	{"Znfgre Cneevre","Xvyy Gheerg jvgu bayl ohyyrgf.",ACH_SKILL,SKILL_PARRY},		// done
 	{"Fghaavat","Yriry 15 Fgha Fxvyy.",ACH_SKILL,SKILL_STUN},
 	{"X.B.","Yriry 5 Xabpxbhg Gnyrag.",ACH_TALENT,TLT_KNOCKOUT},
 	{"Gur Terng Tbamnyrf","Jba Rnpu Aba-Znqpnc Neran Zngpu",ACH_SPECIAL,0},	// AA change
