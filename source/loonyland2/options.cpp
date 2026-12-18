@@ -19,6 +19,14 @@ static dword lastBtn = 0;
 
 options_t opt;
 
+int SettingToVolume(int setting)
+{
+	constexpr double base = 10.0;
+	double f = setting / 127.0;
+	f = (SDL_pow(base, f) - 1.0) / (base - 1.0);
+	return f * 255.0;
+}
+
 void ExitOptionsMenu(void)
 {
 	SaveOptions();
@@ -100,7 +108,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 					opt.sound = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
 				else
 					opt.sound -= VOLUME_INCREMENT;
-				JamulSoundVolume(opt.sound*2);
+				JamulSoundVolume(SettingToVolume(opt.sound));
 				MakeNormalSound(SND_MENUSELECT);
 			}
 			else if (subcursor == 1)
@@ -112,7 +120,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 					opt.music = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
 				else
 					opt.music -= VOLUME_INCREMENT;
-				SetMusicVolume(opt.music*2);
+				SetMusicVolume(SettingToVolume(opt.music));
 			}
 			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
@@ -142,7 +150,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 					if(opt.sound>127)
 						opt.sound=127;
 				}
-				JamulSoundVolume(opt.sound*2);
+				JamulSoundVolume(SettingToVolume(opt.sound));
 				MakeNormalSound(SND_MENUSELECT);
 			}
 			else if (subcursor == 1)
@@ -156,7 +164,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 					if(opt.music>127)
 						opt.music=127;
 				}
-				SetMusicVolume(opt.music*2);
+				SetMusicVolume(SettingToVolume(opt.music));
 			}
 			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
@@ -186,7 +194,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 						if(opt.sound>127)
 							opt.sound=127;
 					}
-					JamulSoundVolume(opt.sound*2);
+					JamulSoundVolume(SettingToVolume(opt.sound));
 					MakeNormalSound(SND_MENUSELECT);
 					break;
 				case 1:	// music
@@ -198,7 +206,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 						if(opt.music>127)
 							opt.music=127;
 					}
-					SetMusicVolume(opt.music*2);
+					SetMusicVolume(SettingToVolume(opt.music));
 					break;
 				case 2:	// commentary
 					break;

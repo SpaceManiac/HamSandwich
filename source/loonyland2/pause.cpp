@@ -1295,7 +1295,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 					player.var[VAR_SOUND] = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
 				else
 					player.var[VAR_SOUND] -= VOLUME_INCREMENT;
-				JamulSoundVolume(player.var[VAR_SOUND]*2);
+				JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
 				MakeNormalSound(SND_MENUSELECT);
 			}
 			else if (subcursor == 1)
@@ -1307,7 +1307,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 					player.var[VAR_MUSIC] = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
 				else
 					player.var[VAR_MUSIC] -= VOLUME_INCREMENT;
-				SetMusicVolume(player.var[VAR_MUSIC]*2);
+				SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
 			}
 			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
@@ -1337,7 +1337,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 					if(player.var[VAR_SOUND]>127)
 						player.var[VAR_SOUND]=127;
 				}
-				JamulSoundVolume(player.var[VAR_SOUND]*2);
+				JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
 				MakeNormalSound(SND_MENUSELECT);
 			}
 			else if (subcursor == 1)
@@ -1351,7 +1351,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 					if(player.var[VAR_MUSIC]>127)
 						player.var[VAR_MUSIC]=127;
 				}
-				SetMusicVolume(player.var[VAR_MUSIC]*2);
+				SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
 			}
 			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
@@ -1381,7 +1381,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 						if(player.var[VAR_SOUND]>127)
 							player.var[VAR_SOUND]=127;
 					}
-					JamulSoundVolume(player.var[VAR_SOUND]*2);
+					JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
 					MakeNormalSound(SND_MENUSELECT);
 					break;
 				case 1:	// music
@@ -1393,7 +1393,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 						if(player.var[VAR_MUSIC]>127)
 							player.var[VAR_MUSIC]=127;
 					}
-					SetMusicVolume(player.var[VAR_MUSIC]*2);
+					SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
 					break;
 				case 2:	// commentary
 #ifdef DIRECTORS

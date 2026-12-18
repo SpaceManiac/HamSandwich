@@ -29,5 +29,6 @@ void ApplyControlSettings(void);
 void ApplyControlSettingsMem(byte *data);
 
 constexpr int VOLUME_INCREMENT = 13;
+int SettingToVolume(int setting);
 
 #endif
