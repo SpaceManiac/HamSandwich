@@ -103,7 +103,7 @@ achieve_t achievement[100]={
 	{"Ornezntrqqba","Sbhaq gur Orne Ynve.",ACH_SPECIAL,0},			// AA change
 	{"Nggragvir","Yriry 5 Zragny Sbphf Gnyrag.",ACH_TALENT,TLT_FOCUS},
 	{"Qrnqurnqf","Yriry 15 Obarurnq Fxvyy.",ACH_SKILL,SKILL_BONEHEAD},
-	{"Oreel Tbbq","Yriry 15 Yvsroreel Fxvyy.",ACH_SKILL,SKILL_LIFEBERRY},
+	{"Znfgre Yvsroreevre","Srrq 100 Yvsroreevrf gb sbrf.",ACH_SKILL,SKILL_LIFEBERRY},		// done
 	{"Jrrq Cvpxre","Yriry 5 Ureonyvfz Gnyrag.",ACH_TALENT,TLT_HERBALISM},
 	{"Qhzo","Qvq Fbzrguvat Ernyyl Fghcvq.",ACH_SPECIAL,0},			// AA change
 	{"Pybooreva' Gvzr","Yriry 5 Pybpxjbex Gnyrag.",ACH_TALENT,TLT_CLOCKWORK},

@@ -2034,6 +2034,13 @@ void HitBadguys(bullet_t *me,Map *map,world_t *world)
 					player.var[VAR_CLOCKLIFE]=GetGuy(i-1)->hp&0xFF;
 					player.var[VAR_CLOCKLIFE2]=GetGuy(i-1)->hp>>8;
 				}
+				if(GetGuy(i-1)->team==EVIL || GetGuy(i-1)->mindControl)
+				{
+					if (player.var[VAA_ENEMYLIFEB]<255)
+						player.var[VAA_ENEMYLIFEB]++;
+					if (player.var[VAA_ENEMYLIFEB]>=100)
+						AchieveNow(75);
+				}
 
 				NumberParticle(me->damage,GetGuy(i-1)->x,GetGuy(i-1)->y+1,1);
 			}
