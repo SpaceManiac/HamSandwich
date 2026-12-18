@@ -5068,10 +5068,12 @@ void TornadoGuys(byte team,int x,int y,int radius,Map *map,world_t *world)
 	int i,mapx,mapy;
 	int range;
 	int ang;
+	byte suck;
 
 	mapx=x/(TILE_WIDTH*FIXAMT);
 	mapy=y/(TILE_HEIGHT*FIXAMT);
 
+	suck=0;
 	for(i=0;i<maxGuys;i++)
 		if(guys[i]->type && guys[i]->hp && (guys[i]->team&team)==0 &&
 			!(MonsterFlags(guys[i]->type)&(MF_NOMOVE|MF_NOHIT)) && map->CheckLOS(mapx,mapy,30,guys[i]->mapx,guys[i]->mapy))
@@ -5086,6 +5088,14 @@ void TornadoGuys(byte team,int x,int y,int radius,Map *map,world_t *world)
 				guys[i]->kbdy+=Sine(ang)*5/(1+((monsType[guys[i]->type].location&ML_BOSS)!=0)+(guys[i]->type==player.monsType));
 				Clamp(&guys[i]->kbdx,FIXAMT*80);
 				Clamp(&guys[i]->kbdy,FIXAMT*80);
+
+				if(team==GOOD && range<100*FIXAMT)
+				{
+					if(suck<255)
+						suck++;
+					if(suck>=30)
+						AchieveNow(52);
+				}
 			}
 		}
 }

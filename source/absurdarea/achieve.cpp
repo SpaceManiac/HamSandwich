@@ -78,7 +78,7 @@ achieve_t achievement[100]={
 	// row 6
 	{"Znfgre Urng Fuvryqre","Zryg 100 zryrr nggnpxref.",ACH_SKILL,SKILL_HEATSHIELD},		// done
 	{"Qreivfu","Yriry 15 Juvey Fxvyy.",ACH_SKILL,SKILL_WHIRL},
-	{"Abg Va Xnafnf","Yriry 15 Gbeanqb Fxvyy.",ACH_SKILL,SKILL_TORNADO},
+	{"Znfgre Gbeanqbre","Fhpx 30 rarzvrf vagb n Gbeanqb.",ACH_SKILL,SKILL_TORNADO},			// done
 	{"Fhpxre Chapu","Yriry 5 Farnx Nggnpx Gnyrag.",ACH_TALENT,TLT_SNEAKATTACK},
 	{"Onqtre Onqtre Onqtre","Sbhaq gur Obqmun Arfg.",ACH_SPECIAL,0},			// AA change
 	{"Wnpx Bs Nyy Genqrf","Chepunfrq nyy 30 Hctenqrf!",ACH_SPECIAL,0},	// AA change
