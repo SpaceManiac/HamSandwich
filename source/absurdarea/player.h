@@ -348,6 +348,8 @@
 #define VAA_NUMSLURPLO	923 // 923: Number of hp absorbed by Vampirism, low byte
 #define VAA_NUMSLURPHI	924 // 924: Number of hp absorbed by Vampirism, high byte
 #define VAA_ENEMYLIFEB	925 // 925: Number of Lifeberries fed to enemies
+#define VAA_COLDWAVEID	926 // 926: "pierces" ID of the most recently cast Cold Wave
+#define VAA_COLDWAVEHIT	927 // 927: number hit with the most recently cast Cold Wave
 
 #define PLAYER_SKILLS	(50)	// the most skills the player can have.  Presumably the map will be setup appropriately
 #define MAX_LEVEL		(50)	// the highest level you can level up to

@@ -88,7 +88,7 @@ achieve_t achievement[100]={
 	{"Onjql Cvrepvatf","Yriry 15 Cvrepvat Fxvyy.",ACH_SKILL,SKILL_PIERCE},
 	// row 7
 	{"Qe. Mbvqoret","Yriry 15 Pelbmbvq Fxvyy.",ACH_SKILL,SKILL_CRYOZOID},
-	{"Wnpx Sebfg","Yriry 15 Pbyq Jnir Fxvyy.",ACH_SKILL,SKILL_COLDWAVE},
+	{"Znfgre Pbyq Jnire","Uvg 20 sbrf jvgu bar Pbyq Jnir.",ACH_SKILL,SKILL_COLDWAVE},		// done
 	{"Qvt Qbja Qrrc","Yriry 5 Zvavat Gnyrag.",ACH_TALENT,TLT_MINING},
 	{"Qba'g Ovgr Gurz","Sbhaq gur Cbvfbabhf Cvg.",ACH_SPECIAL},			// AA change
 	{"Obb!","Yriry 5 Fcbbxvarff Gnyrag.",ACH_TALENT,TLT_SPOOKYBONES},

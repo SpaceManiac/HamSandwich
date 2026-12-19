@@ -707,18 +707,29 @@ void CastSpell(Guy *me)
 		case SKILL_COLDWAVE:
 			// launch off a set of cold shots
 			MakeNormalSound(SND_GALE);
-			for(i=1;i<4;i++)
+			player.var[VAA_COLDWAVEID]++;
+			player.var[VAA_COLDWAVEHIT]=0;
 			{
-				x=me->x+Cosine(me->facing*32+i*20)*30;
-				y=me->y+Sine(me->facing*32+i*20)*30;
-				FireBullet(goodguy->ID,x,y,FIXAMT*20,me->facing*32,BLT_COLDWAVE,(word)(SpecificSkillVal(0,SKILL_COLDWAVE)*(SpellDamageBoost(SC_ICE))/100.0f));
-				x=me->x+Cosine(me->facing*32+256-i*20)*30;
-				y=me->y+Sine(me->facing*32+256-i*20)*30;
-				FireBullet(goodguy->ID,x,y,FIXAMT*20,me->facing*32,BLT_COLDWAVE,(word)(SpecificSkillVal(0,SKILL_COLDWAVE)*(SpellDamageBoost(SC_ICE))/100.0f));
+				bullet_t *b;
+				for(i=1;i<4;i++)
+				{
+					x=me->x+Cosine(me->facing*32+i*20)*30;
+					y=me->y+Sine(me->facing*32+i*20)*30;
+					b=FireBullet(goodguy->ID,x,y,FIXAMT*20,me->facing*32,BLT_COLDWAVE,(word)(SpecificSkillVal(0,SKILL_COLDWAVE)*(SpellDamageBoost(SC_ICE))/100.0f));
+					if (b)
+						b->pierces=player.var[VAA_COLDWAVEID];
+					x=me->x+Cosine(me->facing*32+256-i*20)*30;
+					y=me->y+Sine(me->facing*32+256-i*20)*30;
+					b=FireBullet(goodguy->ID,x,y,FIXAMT*20,me->facing*32,BLT_COLDWAVE,(word)(SpecificSkillVal(0,SKILL_COLDWAVE)*(SpellDamageBoost(SC_ICE))/100.0f));
+					if (b)
+						b->pierces=player.var[VAA_COLDWAVEID];
+				}
+				x=me->x+Cosine(me->facing*32)*30;
+				y=me->y+Sine(me->facing*32)*30;
+				b=FireBullet(goodguy->ID,x,y,FIXAMT*20,me->facing*32,BLT_COLDWAVE,(word)(SpecificSkillVal(0,SKILL_COLDWAVE)*(SpellDamageBoost(SC_ICE))/100.0f));
+				if (b)
+					b->pierces=player.var[VAA_COLDWAVEID];
 			}
-			x=me->x+Cosine(me->facing*32)*30;
-			y=me->y+Sine(me->facing*32)*30;
-			FireBullet(goodguy->ID,x,y,FIXAMT*20,me->facing*32,BLT_COLDWAVE,(word)(SpecificSkillVal(0,SKILL_COLDWAVE)*(SpellDamageBoost(SC_ICE))/100.0f));
 			break;
 		case SKILL_ICECUBE:
 			MakeNormalSound(SND_GALE);

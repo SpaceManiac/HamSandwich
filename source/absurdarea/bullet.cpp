@@ -1984,7 +1984,16 @@ void HitBadguys(bullet_t *me,Map *map,world_t *world)
 					if(bulDef[me->type].flags&BF_FREEZE)
 					{
 						if(me->type==BLT_COLDWAVE)
+						{
 							GetGuy(i-1)->GetFrozen((int)(30.0f*SpecificSkillVal(1,SKILL_COLDWAVE)));
+							if (me->pierces==player.var[VAA_COLDWAVEID])
+							{
+								if(player.var[VAA_COLDWAVEHIT]<255)
+									player.var[VAA_COLDWAVEHIT]++;
+								if(player.var[VAA_COLDWAVEHIT]>=20)
+									AchieveNow(61);
+							}
+						}
 						else
 							GetGuy(i-1)->GetFrozen(30*2);
 					}
