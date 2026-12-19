@@ -2356,6 +2356,8 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 	}
 	if (team==EVIL && type==MONS_TURRET && (meleeAttacker!=NULL || bulletHittingType!=BLT_TURRET))
 		mind3=1;
+	if (team==EVIL && monsType[type].location&ML_BOSS && meleeAttacker==NULL && bulletHittingType==BLT_ICECUBE)
+		AchieveNow(70);
 
 	if(hp<=0)
 	{
