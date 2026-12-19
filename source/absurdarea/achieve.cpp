@@ -26,7 +26,7 @@ achieve_t achievement[100]={
 	{"Nkr Znfgre","Yriry 15 Nkr Znfgrel Fxvyy.",ACH_SKILL,SKILL_AXEMASTERY},
 	{"Onfushy","Yriry 15 Onfu Fxvyy.",ACH_SKILL,SKILL_BASH},
 	{"Znfgre Qrsraqre","Trg Bar Chapurq gb n frperg.",ACH_SKILL,SKILL_DEFENSE},		// done
-	{"Fgbzcrqr","Yriry 15 Fgbzc Fxvyy.",ACH_SKILL,SKILL_STOMP},
+	{"Znfgre Fgbzcre","Fgha 15 rarzvrf jvgu bar Fgbzc.",ACH_SKILL,SKILL_STOMP},		// done
 	{"Znfgre Cneevre","Xvyy Gheerg jvgu bayl ohyyrgf.",ACH_SKILL,SKILL_PARRY},		// done
 	{"Fghaavat","Yriry 15 Fgha Fxvyy.",ACH_SKILL,SKILL_STUN},
 	{"X.B.","Yriry 5 Xabpxbhg Gnyrag.",ACH_TALENT,TLT_KNOCKOUT},

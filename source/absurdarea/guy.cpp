@@ -4701,6 +4701,7 @@ void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,wo
 	int dx,dy;
 	byte ang;
 	byte checkteam = (effect == 2) ? (team) : (GOOD + EVIL - team);
+	byte stomped=0;
 
 	for(i=0;i<maxGuys;i++)
 	{
@@ -4736,7 +4737,17 @@ void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,wo
 				else if(guys[i]->GetShot(dx,dy,DamageAmt(dmg,team),curMap,&curWorld));
 				{
 					if(effect==0)
+					{
+						bool stunnable = guys[i]->hp>0 && guys[i]->stun==0;
 						guys[i]->GetStunned(stun);
+						if (stunnable && guys[i]->stun)
+						{
+							if (stomped<255)
+								stomped++;
+							if (stomped >= 15)
+								AchieveNow(5);
+						}
+					}
 					else
 						guys[i]->GetFrozen(stun);
 				}
