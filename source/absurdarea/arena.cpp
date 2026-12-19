@@ -1503,6 +1503,7 @@ void ResetPlayer(void)
 	player.magic=player.arenaMagic;
 	player.stamina=player.arenaStamina;
 	PlayerCalcStats();
+	player.var[VAA_SURVIVAL]=0;
 }
 
 void WinArena(void)

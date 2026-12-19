@@ -123,7 +123,7 @@ achieve_t achievement[100]={
 	{"RkGrezvangbe","Sbhaq gur Vasrfgrq Jbbqf.",ACH_SPECIAL,0},		// AA change
 	{"Buzzzz","Yriry 5 Zrqvgngvba Gnyrag.",ACH_TALENT,TLT_MEDITATION},
 	{"Znfgre Erfgbere","Zntvpnyyl cerirag 10000 qnzntr.",ACH_SKILL,SKILL_RESTORE},	// done
-	{"Bhgjvg & Bhgynfg","Yriry 15 Fheiviny Fxvyy.",ACH_SKILL,SKILL_SURVIVAL},
+	{"Znfgre Fheivibe","Urny 10% gb shyy jvgu Fheiviny.",ACH_SKILL,SKILL_SURVIVAL},	// done
 	{"Syhfurq","Yriry 15 Qenva Fxvyy.",ACH_SKILL,SKILL_DRAIN},
 	{"Znfgre Fgbar Fcvxre","Fgbar Fcvxr n Ebpx Tbevyyn.",ACH_SKILL,SKILL_SPIKE},	// done
 	{"Znfgre Fuebbzre","Zhfu 200 Fuebbzf.",ACH_SKILL,SKILL_SHROOM},					// done

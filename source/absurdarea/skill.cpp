@@ -1166,6 +1166,10 @@ void SkillsUpdate(void)
 					if(player.skillClock[i]>=(word)SkillVal(1,i))
 					{
 						player.skillClock[i]-=(word)SkillVal(1,i);
+						if(player.hearts <= player.maxHearts/10)
+							player.var[VAA_SURVIVAL]=1;
+						if(player.var[VAA_SURVIVAL]==1)
+							player.var[VAA_SURVIVAL]=3;
 						HealGoodguy(RecoverAmt((word)SkillVal(0,i)));
 					}
 					break;

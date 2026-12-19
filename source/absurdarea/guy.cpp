@@ -4070,6 +4070,9 @@ void HealGoodguy(word amt)
 {
 	word show;
 
+	if(!(player.var[VAA_SURVIVAL]&2))		// not healing from Survival
+		player.var[VAA_SURVIVAL]=0;
+
 	if(player.hearts==0)
 		return;
 
@@ -4088,6 +4091,10 @@ void HealGoodguy(word amt)
 	if(show>0)
 		NumberParticle(amt,goodguy->x,goodguy->y+1,1);
 	goodguy->hp=player.hearts;
+
+	if(player.var[VAA_SURVIVAL] && player.hearts==player.maxHearts)
+		AchieveNow(93);
+	player.var[VAA_SURVIVAL] &= 1;
 }
 
 void HealGuy(Guy *g,word amt)
