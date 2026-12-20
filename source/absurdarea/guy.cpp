@@ -1944,8 +1944,17 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 			target = goodguy;
 		if (target->type != MONS_TEDDY5)
 		{
+			Guy *m=meleeAttacker;
+			byte t=bulletHittingType;
+			int o=bulletHittingOwner;
+			meleeAttacker=NULL;
+			bulletHittingType=0;
+			bulletHittingOwner=65535;
 			LightningBolt(x, y - FIXAMT * 20, target->x, target->y - FIXAMT * 20);
 			target->GetShot(0, 0, damage, map, world);
+			meleeAttacker=m;
+			bulletHittingType=t;
+			bulletHittingOwner=o;
 		}
 	}
 	if(type==player.monsType)
