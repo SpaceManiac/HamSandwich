@@ -244,7 +244,11 @@ void LoonyHitGuy(Guy *me,int n,world_t *world)
 	if(nebrogub==1)
 		x+=10;
 
+	bool stunach=(monsType[GetGuy((word)(n-1))->type].location&ML_BOSS) && GetGuy((word)(n-1))->stun==0 &&
+					GetGuy((word)(n-1))->seq!=ANIM_IDLE && GetGuy((word)(n-1))->seq!=ANIM_MOVE && GetGuy((word)(n-1))->seq!=ANIM_DIE;
 	GetGuy((word)(n-1))->GetStunned(x);
+	if (stunach&&GetGuy((word)(n-1))->stun!=0)
+		AchieveNow(7);
 
 	if(player.axe.magic==EM_POISONED)
 		GetGuy((word)(n-1))->GetPoisoned(2*30);
