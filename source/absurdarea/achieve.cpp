@@ -66,7 +66,7 @@ achieve_t achievement[100]={
 	{"Znfgre Yhpxre","Fryy be oernx 100 zntvp vgrzf.",ACH_SKILL,SKILL_LUCK},		// done
 	// row 5
 	{"Gbnfgznfgre","Yriry 15 Gbnfgvrf Fxvyy.",ACH_SKILL,SKILL_TOASTIES},
-	{"N Zvtugl Jvaq","Yriry 15 Tnyr Fxvyy.",ACH_SKILL,SKILL_GALE},
+	{"Znfgre Tnyre","Oybj njnl 200 rarzl ohyyrgf.",ACH_SKILL,SKILL_GALE},			// done
 	{"Juvgr Abvfr","Yriry 15 Fgngvp Fxvyy.",ACH_SKILL,SKILL_STATIC},
 	{"Cbyvgvpny Nfcvengvbaf","Yriry 5 Jvaqont Gnyrag.",ACH_TALENT,TLT_WINDBAG},
 	{"Gur Fhcre Frperg","Sbhaq gur Obbz Cnexn!",ACH_SPECIAL,0},	// AA change

@@ -1864,6 +1864,13 @@ void GaleBullets(bullet_t *me)
 	{
 		if(bullet[i].type!=BLT_GALE1 && bullet[i].type!=BLT_GALE2 && abs(bullet[i].x-me->x)<30*FIXAMT && abs(bullet[i].y-me->y)<30*FIXAMT)
 		{
+			if(bullet[i].facing != me->facing)
+			{
+				if (player.var[VAA_GALEBULLET]<255)
+					player.var[VAA_GALEBULLET]++;
+				if (player.var[VAA_GALEBULLET]>=200)
+					AchieveNow(41);
+			}
 			bullet[i].facing=me->facing;	// get blown!
 		}
 	}
