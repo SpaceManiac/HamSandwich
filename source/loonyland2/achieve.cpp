@@ -286,7 +286,7 @@ void RenderAchieve(MGLDraw *mgl)
 
 		CenterPrintGlow(320,304,mod[newMod[0]].name,0,0);
 
-		PrintRectBlack2(107,334,533,360,mod[newMod[0]].desc,14,0);
+		PrintRectBlack2(107,327,533,365,mod[newMod[0]].desc,14,1);
 
 		if(newMod[1]!=0)
 		{
@@ -294,7 +294,7 @@ void RenderAchieve(MGLDraw *mgl)
 
 			CenterPrintGlow(320,374,mod[newMod[1]].name,0,0);
 
-			PrintRectBlack2(107,404,533,430,mod[newMod[1]].desc,14,0);
+			PrintRectBlack2(107,397,533,435,mod[newMod[1]].desc,14,1);
 		}
 	}
 }
