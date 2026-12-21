@@ -356,10 +356,10 @@ void RenderItem(int x,int y,int z,byte type,byte info,char bright)
 
 	if(type==IT_PICTURE)
 		OffSprDraw(x,y,z,1,2,bright-8+MGL_random(8),itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
-	else if (type==IT_INVISO)	// changed these to show in editor
+	else if (type==IT_INVISO)
 		OffSprDraw(x,y,z,4,2,bright,itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
-	else if (type == IT_INVISOWALK)
-		OffSprDraw(x, y, z, 1,2, bright, itmSpr[itemInfo[type].sprset]->GetSprite(frm), flags);
+	else if (type==IT_INVISOWALK)
+		OffSprDraw(x,y,z,1,2,bright,itmSpr[itemInfo[type].sprset]->GetSprite(frm),flags);
 	else if ((type >= IT_GEYSER && type <= IT_PURPLEROCKSML2) || type == IT_PURPLEDARK
 					|| type == IT_PURPLEDARK2 || type == IT_CRACKUNDER)	// purple to red
 		OffSprDraw(x, y, z, 4, 6, bright, itmSpr[itemInfo[type].sprset]->GetSprite(frm), flags);

@@ -343,7 +343,7 @@ void TalentPoint(byte which,word amt)
 				lv=10;
 			sprintf(txt,"%s Talent is now level %d!",TalentName(which),lv);
 			NewMessage(txt,0);
-			sprintf(txt, "talent_%d", (int)lv);
+			sprintf(txt, "talent_%d", (int)which);
 			Steam()->SetStat(txt, lv);
 			MakeNormalSound(SND_TALENTUP);
 			if(goodguy)

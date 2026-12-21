@@ -1473,25 +1473,25 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 			if (subcursor == 0)
 			{
 				// sound
-				if(player.var[VAR_SOUND] < 26)
+				if(player.var[VAR_SOUND] < VOLUME_INCREMENT)
 					player.var[VAR_SOUND] = 127;
 				else if(player.var[VAR_SOUND] == 127)
-					player.var[VAR_SOUND] = 4 * 26;
+					player.var[VAR_SOUND] = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
 				else
-					player.var[VAR_SOUND] -= 26;
-				JamulSoundVolume(player.var[VAR_SOUND]*2);
+					player.var[VAR_SOUND] -= VOLUME_INCREMENT;
+				JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
 				MakeNormalSound(SND_MENUSELECT);
 			}
 			else if (subcursor == 1)
 			{
 				// music
-				if(player.var[VAR_MUSIC] < 26)
+				if(player.var[VAR_MUSIC] < VOLUME_INCREMENT)
 					player.var[VAR_MUSIC] = 127;
 				else if(player.var[VAR_MUSIC] == 127)
-					player.var[VAR_MUSIC] = 4 * 26;
+					player.var[VAR_MUSIC] = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
 				else
-					player.var[VAR_MUSIC] -= 26;
-				SetMusicVolume(player.var[VAR_MUSIC]*2);
+					player.var[VAR_MUSIC] -= VOLUME_INCREMENT;
+				SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
 			}
 			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
@@ -1517,11 +1517,11 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 					player.var[VAR_SOUND]=0;
 				else
 				{
-					player.var[VAR_SOUND]+=26;
+					player.var[VAR_SOUND]+=VOLUME_INCREMENT;
 					if(player.var[VAR_SOUND]>127)
 						player.var[VAR_SOUND]=127;
 				}
-				JamulSoundVolume(player.var[VAR_SOUND]*2);
+				JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
 				MakeNormalSound(SND_MENUSELECT);
 			}
 			else if (subcursor == 1)
@@ -1531,11 +1531,11 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 					player.var[VAR_MUSIC]=0;
 				else
 				{
-					player.var[VAR_MUSIC]+=26;
+					player.var[VAR_MUSIC]+=VOLUME_INCREMENT;
 					if(player.var[VAR_MUSIC]>127)
 						player.var[VAR_MUSIC]=127;
 				}
-				SetMusicVolume(player.var[VAR_MUSIC]*2);
+				SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
 			}
 			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
@@ -1561,11 +1561,11 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 						player.var[VAR_SOUND]=0;
 					else
 					{
-						player.var[VAR_SOUND]+=26;
+						player.var[VAR_SOUND]+=13;
 						if(player.var[VAR_SOUND]>127)
 							player.var[VAR_SOUND]=127;
 					}
-					JamulSoundVolume(player.var[VAR_SOUND]*2);
+					JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
 					MakeNormalSound(SND_MENUSELECT);
 					break;
 				case 1:	// music
@@ -1573,11 +1573,11 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 						player.var[VAR_MUSIC]=0;
 					else
 					{
-						player.var[VAR_MUSIC]+=26;
+						player.var[VAR_MUSIC]+=13;
 						if(player.var[VAR_MUSIC]>127)
 							player.var[VAR_MUSIC]=127;
 					}
-					SetMusicVolume(player.var[VAR_MUSIC]*2);
+					SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
 					break;
 				case 2:	// commentary
 #ifdef DIRECTORS
@@ -1643,31 +1643,32 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 	}
 	else if(subMode==SUBMODE_SETBTN)
 	{
-		if (GetGamepadButtons() & (1 << SDL_GAMEPAD_BUTTON_START))	// AA gamepad add
+		dword btn = GetJoyButtons() & ~lastBtn;
+		lastBtn = GetJoyButtons();
+
+		// Can't set controls to START or BACK.
+		if (!(GetGamepadButtons() & ((1 << SDL_GAMEPAD_BUTTON_START) | (1 << SDL_GAMEPAD_BUTTON_BACK))))
+		{
+			j=1;
+			for(i=0;i<16;i++)
+			{
+				if((btn&j))
+				{
+					player.var[VAR_CONTROLS+16+(subcursor-17)/3]=i;
+					subMode=SUBMODE_OPTIONS;
+					MakeNormalSound(SND_MENUSELECT);
+					ApplyControlSettingsMem(&player.var[VAR_CONTROLS]);
+					SaveOptions();
+				}
+				j*=2;
+			}
+		}
+		else // AA gamepad add
 		{
 			FreezeGamepadStart();
 			subMode = SUBMODE_OPTIONS;
 			MakeNormalSound(SND_MENUCANCEL);
 			mgl->LastKeyPressed();
-		}
-		else
-		{
-			dword btn = GetJoyButtons() & ~lastBtn;
-			lastBtn = GetJoyButtons();
-
-			j = 1;
-			for (i = 0; i < 16; i++)
-			{
-				if ((btn & j))
-				{
-					player.var[VAR_CONTROLS + 16 + (subcursor - 17) / 3] = i;
-					subMode = SUBMODE_OPTIONS;
-					MakeNormalSound(SND_MENUSELECT);
-					ApplyControlSettingsMem(&player.var[VAR_CONTROLS]);
-					SaveOptions();
-				}
-				j *= 2;
-			}
 		}
 	}
 	else if(subMode==SUBMODE_MADCAP)
@@ -1694,14 +1695,12 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 				player.var[VAR_MADGEM+subcursor]++;
 				MakeNormalSound(SND_MENUSELECT);
 				PlayerCalcStats();
-				// AA change
 				j=0;
 				for(i=0;j<100 && i<11;i++)
 				{
-					//if(player.var[VAR_MADGEM+i]==100)
-					//	j++;
 					j += player.var[VAR_MADGEM + i];
 				}
+				Steam()->SetStat("madgem", j);
 				if(j>=100)
 					AchieveNow(99);
 			}

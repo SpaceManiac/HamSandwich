@@ -2104,9 +2104,9 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 		meleeAttacker==goodguy))
 	{
 		if(meleeAttacker==NULL)	// throwing gets half the bonus
-			damage+=DamageAmt((word)((TalentBonus(TLT_SNEAKATTACK)+0.5f)/2.0f), GOOD);	// AA fix
+			damage+=DamageAmt((word)((TalentBonus(TLT_SNEAKATTACK)+0.5f)/2.0f),GOOD);
 		else
-			damage+=DamageAmt((word)TalentBonus(TLT_SNEAKATTACK), GOOD);				// AA fix
+			damage+=DamageAmt((word)TalentBonus(TLT_SNEAKATTACK),GOOD);
 	}
 
 	if(damage>armor)
@@ -3089,27 +3089,28 @@ void CameraOnPlayer(byte sum)
 		}
 
 	}
-	if(goodguy && (int(player.var[VAR_CLOCKLIFE])+int(player.var[VAR_CLOCKLIFE2])*256>0))	// you have a clock pal!	// AA fix null warning
+	if(goodguy && player.var[VAR_CLOCKLIFE]+player.var[VAR_CLOCKLIFE2]*256>0)	// you have a clock pal!
 	{
 		DeleteMonsterByType(MONS_YOURBOT);
 		g=AddGuy(goodguy->x,goodguy->y,0,MONS_YOURBOT);
 		g->hp=int(player.var[VAR_CLOCKLIFE])+int(player.var[VAR_CLOCKLIFE2])*256;
 	}
 
-	// map specific, not needed in AA
-	//if((curWorld.terrain[curMap->map[goodguy->mapx+goodguy->mapy*curMap->width].floor].flags&TF_ICE) && EquipCount(IT_ICESKATE)==0)
-	//{
-	//	if(player.levelNum==LVL_BASKERVILLE)
-	//	{
-	//		goodguy->dx=FIXAMT*4;
-	//		goodguy->dy=0;
-	//	}
-	//	else
-	//	{
-	//		goodguy->dx=-FIXAMT*4;
-	//		goodguy->dy=0;
-	//	}
-	//}
+#if 0 // map specific, not needed in AA
+	if(goodguy && (curWorld.terrain[curMap->map[goodguy->mapx+goodguy->mapy*curMap->width].floor].flags&TF_ICE) && EquipCount(IT_ICESKATE)==0)
+	{
+		if(player.levelNum==LVL_BASKERVILLE)
+		{
+			goodguy->dx=FIXAMT*4;
+			goodguy->dy=0;
+		}
+		else
+		{
+			goodguy->dx=-FIXAMT*4;
+			goodguy->dy=0;
+		}
+	}
+#endif
 }
 
 void DeleteGuy2(Guy *g)
@@ -3507,7 +3508,7 @@ void RandomRespawnMap(Map *map)
 		}
 		if(map->map[x+y*map->width].wall || map->map[x+y*map->width].item)
 			continue;
-		if(goodguy && abs(goodguy->mapx-x)<20 && abs(goodguy->mapy-y)<20)	// AA fix null warning
+		if(goodguy && abs(goodguy->mapx-x)<20 && abs(goodguy->mapy-y)<20)
 			continue;	// can't be onscreen
 
 		if(RandomAdd(x,y,map))
@@ -4948,7 +4949,8 @@ void AddHighwayPatrolFoes(Map *map)
 			}
 			else if(g)	// AA fix null warning
 			{
-				g->tag=2;
+				if (g)
+					g->tag=2;
 				tries=0;
 			}
 		}
@@ -5001,15 +5003,18 @@ void AddRumbleGuys2(Map *map,byte row,byte team)
 			}
 			else if (g)	// AA fix null warning
 			{
-				if(row==0)
+				if (g)
 				{
-					g->team=GOOD;
-					g->tag=1;
-				}
-				else
-				{
-					g->team=EVIL;
-					g->tag=2;
+					if(row==0)
+					{
+						g->team=GOOD;
+						g->tag=1;
+					}
+					else
+					{
+						g->team=EVIL;
+						g->tag=2;
+					}
 				}
 				tries=0;
 			}
@@ -5054,7 +5059,7 @@ void ExplodePlagueRats(void)
 {
 	int i;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i].type==MONS_MOUSE4 && guys[i].hp && (guys[i].team==GOOD) && guys[i].mindControl == 0) // AA check for not mind controlled
+		if(guys[i].type==MONS_MOUSE4 && guys[i].hp && (guys[i].team==GOOD) && (guys[i].mindControl==0))
 		{
 			guys[i].hp=1;
 			guys[i].reload=0;

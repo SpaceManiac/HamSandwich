@@ -1505,7 +1505,7 @@ void BulletHitWall(byte y,bullet_t *me,Map *map,world_t *world)
 				if(b)
 				{
 					b->canthit=me->canthit;
-					b->team=me->team;	// AA fix
+					b->team=me->team;
 				}
 				newT=0;
 			}
@@ -1697,7 +1697,7 @@ void BulletRanOut(bullet_t *me,Map *map,world_t *world)
 				if(b)
 				{
 					b->canthit=me->canthit;
-					b->team=me->team;	// AA fix
+					b->team=me->team;
 				}
 			}
 			break;
@@ -1751,7 +1751,7 @@ void BulletHitAGuy(bullet_t *me,Map *map,world_t *world)
 				if(b)
 				{
 					b->canthit=me->canthit;
-					b->team=me->team;	// AA fix
+					b->team=me->team;
 				}
 				newT=0;
 			}
@@ -2101,9 +2101,9 @@ void SpawnFromMe(bullet_t *me)
 			dmg = me->damage;	// actual AA fix
 		}
 
-		bullet_t *b = FireBullet(me->owner,me->x,me->y,me->z,f,bulDef[me->type].spawnType, dmg);
+		bullet_t *b=FireBullet(me->owner,me->x,me->y,me->z,f,bulDef[me->type].spawnType,dmg);
 		if (b)
-			b->team = me->team;	// AA, spawn keeps same team, in case the original owner changed teams
+			b->team=me->team;
 	}
 }
 
