@@ -1026,7 +1026,10 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 		}
 		player.stamina=player.maxStamina;
 		if(!player.berserkClock)
+		{
 			player.stamina=0;
+			player.var[VAA_BERSERKOMBO]=0;
+		}
 	}
 
 	if(player.axe.magic==EM_JUSTHEF)

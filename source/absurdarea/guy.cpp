@@ -2643,6 +2643,13 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 				HealGoodguy(RecoverAmt(3));
 			if((rand()%100)<(int)TalentBonus(TLT_SCAVENGING))
 				HealGoodguy(RecoverAmt(1));
+			if(player.berserkClock)
+			{
+				if (player.var[VAA_BERSERKOMBO]<255)
+					player.var[VAA_BERSERKOMBO]++;
+				if (player.var[VAA_BERSERKOMBO]>=50)
+					AchieveNow(34);
+			}
 		}
 	}
 	if(type!=player.monsType && type!=MONS_YOURBOT)

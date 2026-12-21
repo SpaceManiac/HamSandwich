@@ -58,7 +58,7 @@ achieve_t achievement[100]={
 	{"Fubpx Inyhr","Yriry 15 Fubpx Fxvyy.",ACH_SKILL,SKILL_SHOCK},
 	{"Obbtnybb","Yriry 5 Ryrpgebphgvba Gnyrag.",ACH_TALENT,TLT_ELECTROCUTION},
 	{"Zvavznyvfg","Jba jvgu ng zbfg 15 Hctenqrf!",ACH_SPECIAL,0},	// AA change
-	{"Tbvat Ahgf","Yriry 15 Orefrex Fxvyy.",ACH_SKILL,SKILL_BERSERK},
+	{"Znfgre Orefrexre","50-rarzl Orefrex xvyyfgernx.",ACH_SKILL,SKILL_BERSERK},	// done
 	{"Znfgre Genpxre","Svaq nyy 10 Obxobxf.",ACH_SKILL,SKILL_TRACKING},				// done
 	{"Fvzcyl Onananf","Sbhaq gur Zbaxrl Tebggb.",ACH_SPECIAL,0},	// AA change
 	{"Ihygher","Yriry 5 Fpniratvat Gnyrag.",ACH_TALENT,TLT_SCAVENGING},
