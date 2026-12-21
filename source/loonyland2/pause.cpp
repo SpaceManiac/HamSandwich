@@ -13,6 +13,7 @@
 #include "achieve.h"
 #include "leveldef.h"
 #include "appdata.h"
+#include "steam.h"
 
 char pauseOption[PAUSE_CHOICES][32]={
 	"Resume",
@@ -39,6 +40,8 @@ static char helpTxt[4][64];
 static char askingTxt[64];
 static char statText[6][32],statNum[6];
 static byte statClock[3];
+static dword lastBtn = 0;
+static dword lastGamepadButtons = 0;
 
 void NewStatText(byte n)
 {
@@ -47,7 +50,7 @@ void NewStatText(byte n)
 
 	while(1)
 	{
-		b=rand()%25;
+		b=MGL_random(25);
 		j=0;
 		for(i=0;i<6;i++)
 			if(i!=n && statNum[i]==b)
@@ -438,7 +441,7 @@ void RenderOptionsMenu(int x,int y)
 
 void RenderSetKey(int x,int y,byte t)
 {
-	char actName[7][16]={
+	static const char actName[7][16]={
 		"Up",
 		"Down",
 		"Left",
@@ -980,19 +983,18 @@ void HandlePauseKeyPresses(MGLDraw *mgl)
 
 void LoadGame(void)
 {
-	FILE *f;
 	char txt[64];
 
-
 	sprintf(txt,"profiles/char%02d.loony",gameToLoad+1);
-	f=AppdataOpen(txt,"rb");
+	auto f = AppdataOpen(txt);
 	if(!f)
 	{
 		InitPlayer(INIT_GAME,0,0);
 	}
 	else
 	{
-		fread(&player,sizeof(player_t),1,f);
+		static_assert(sizeof(player_t) == 6118);
+		SDL_ReadIO(f,&player,sizeof(player_t));
 		if(player.addonName[0]=='\0')
 		{
 			ResetLevelDefs();
@@ -1004,12 +1006,12 @@ void LoadGame(void)
 			LoadLevelDefs(player.addonName);
 			LoadWorld(&curWorld,txt);
 		}
-		LoadGuys(f);
-		LoadBullets(f);
+		LoadGuys(f.get());
+		LoadBullets(f.get());
 		if(!curMap)
 			curMap=new Map(20,20,"hi");
-		curMap->LoadFromProgress(f);
-		fclose(f);
+		curMap->LoadFromProgress(f.get());
+		f.reset();
 		ResetInterface();
 		PlayerCalcStats();
 		if(player.invinc<30)
@@ -1019,11 +1021,10 @@ void LoadGame(void)
 
 void SaveGame(void)
 {
-	FILE *f;
 	char txt[64];
 
 	sprintf(txt,"profiles/char%02d.loony",gameToLoad+1);
-	f=AppdataOpen(txt,"wb");
+	auto f = AppdataOpen_Write(txt);
 	if(!f)
 	{
 		return;
@@ -1032,15 +1033,18 @@ void SaveGame(void)
 	{
 		player.destx=goodguy->mapx;
 		player.desty=goodguy->mapy;
-		fwrite(&player,sizeof(player_t),1,f);
+		static_assert(sizeof(player_t) == 6118);
+		SDL_WriteIO(f,&player,sizeof(player_t));
 		player.destx=0;
 		player.desty=0;
-		SaveGuys(f);
-		SaveBullets(f);
-		curMap->SaveProgress(f);
-		fclose(f);
+		SaveGuys(f.get());
+		SaveBullets(f.get());
+		curMap->SaveProgress(f.get());
+		f.reset();
 		AppdataSync();
 	}
+
+	Steam()->SetStat("completion", (int)CalcPercent(&player));
 }
 
 void SetupSkillPage(void)
@@ -1063,6 +1067,7 @@ void InitPauseMenu(void)
 {
 	MakeNormalSound(SND_PAUSE);
 	lastKey=0;
+	lastGamepadButtons = GetGamepadButtons();
 	subMode=0;
 	cursor=0;
 	darkness=0;
@@ -1281,7 +1286,30 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		}
 		if((c&CONTROL_LF) && (!reptCounter))
 		{
-			if(subcursor>2 && subcursor<15)	// in the arrow key area
+			if (subcursor == 0)
+			{
+				// sound
+				if(player.var[VAR_SOUND] < VOLUME_INCREMENT)
+					player.var[VAR_SOUND] = 127;
+				else if(player.var[VAR_SOUND] == 127)
+					player.var[VAR_SOUND] = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
+				else
+					player.var[VAR_SOUND] -= VOLUME_INCREMENT;
+				JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
+				MakeNormalSound(SND_MENUSELECT);
+			}
+			else if (subcursor == 1)
+			{
+				// music
+				if(player.var[VAR_MUSIC] < VOLUME_INCREMENT)
+					player.var[VAR_MUSIC] = 127;
+				else if(player.var[VAR_MUSIC] == 127)
+					player.var[VAR_MUSIC] = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
+				else
+					player.var[VAR_MUSIC] -= VOLUME_INCREMENT;
+				SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
+			}
+			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
 				if(subcursor%3)
 					subcursor--;
@@ -1298,7 +1326,34 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		}
 		if((c&CONTROL_RT) && (!reptCounter))
 		{
-			if(subcursor>2 && subcursor<15)	// in the arrow key area
+			if (subcursor == 0)
+			{
+				// sound
+				if(player.var[VAR_SOUND]>=127)
+					player.var[VAR_SOUND]=0;
+				else
+				{
+					player.var[VAR_SOUND]+=VOLUME_INCREMENT;
+					if(player.var[VAR_SOUND]>127)
+						player.var[VAR_SOUND]=127;
+				}
+				JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
+				MakeNormalSound(SND_MENUSELECT);
+			}
+			else if (subcursor == 1)
+			{
+				// music
+				if(player.var[VAR_MUSIC]>=127)
+					player.var[VAR_MUSIC]=0;
+				else
+				{
+					player.var[VAR_MUSIC]+=VOLUME_INCREMENT;
+					if(player.var[VAR_MUSIC]>127)
+						player.var[VAR_MUSIC]=127;
+				}
+				SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
+			}
+			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
 				if(subcursor%3)
 					subcursor--;
@@ -1322,11 +1377,11 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 						player.var[VAR_SOUND]=0;
 					else
 					{
-						player.var[VAR_SOUND]+=26;
+						player.var[VAR_SOUND]+=13;
 						if(player.var[VAR_SOUND]>127)
 							player.var[VAR_SOUND]=127;
 					}
-					JamulSoundVolume(player.var[VAR_SOUND]*2);
+					JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
 					MakeNormalSound(SND_MENUSELECT);
 					break;
 				case 1:	// music
@@ -1334,12 +1389,11 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 						player.var[VAR_MUSIC]=0;
 					else
 					{
-						player.var[VAR_MUSIC]+=26;
+						player.var[VAR_MUSIC]+=13;
 						if(player.var[VAR_MUSIC]>127)
 							player.var[VAR_MUSIC]=127;
 					}
-					SetMusicVolume(player.var[VAR_MUSIC]*2);
-					MakeNormalSound(SND_MENUSELECT);
+					SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
 					break;
 				case 2:	// commentary
 #ifdef DIRECTORS
@@ -1357,12 +1411,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 					{
 						subMode=SUBMODE_SETBTN;
 						mgl->ClearKeys();
-						i=0;
-						while(i<10000 && GetJoyButtons())
-						{
-							i++;
-							SDL_Delay(1);
-						}
+						lastBtn = GetJoyButtons();
 						MakeNormalSound(SND_MENUSELECT);
 					}
 					else
@@ -1389,7 +1438,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		byte r;
 
 		r=LastScanCode();
-		if(r==59)
+		if(r==SDL_SCANCODE_ESCAPE)
 		{
 			subMode=SUBMODE_OPTIONS;	// escape
 			MakeNormalSound(SND_MENUCANCEL);
@@ -1410,22 +1459,25 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 	}
 	else if(subMode==SUBMODE_SETBTN)
 	{
-		dword btn;
+		dword btn = GetJoyButtons() & ~lastBtn;
+		lastBtn = GetJoyButtons();
 
-		btn=GetJoyButtons();
-
-		j=1;
-		for(i=0;i<16;i++)
+		// Can't set controls to START or BACK.
+		if (!(GetGamepadButtons() & ((1 << SDL_GAMEPAD_BUTTON_START) | (1 << SDL_GAMEPAD_BUTTON_BACK))))
 		{
-			if((btn&j))
+			j=1;
+			for(i=0;i<16;i++)
 			{
-				player.var[VAR_CONTROLS+16+(subcursor-17)/3]=i;
-				subMode=SUBMODE_OPTIONS;
-				MakeNormalSound(SND_MENUSELECT);
-				ApplyControlSettingsMem(&player.var[VAR_CONTROLS]);
-				SaveOptions();
+				if((btn&j))
+				{
+					player.var[VAR_CONTROLS+16+(subcursor-17)/3]=i;
+					subMode=SUBMODE_OPTIONS;
+					MakeNormalSound(SND_MENUSELECT);
+					ApplyControlSettingsMem(&player.var[VAR_CONTROLS]);
+					SaveOptions();
+				}
+				j*=2;
 			}
-			j*=2;
 		}
 	}
 	else if(subMode==SUBMODE_MADCAP)
@@ -1455,10 +1507,10 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 				j=0;
 				for(i=0;i<11;i++)
 				{
-					if(player.var[VAR_MADGEM+i]==100)
-						j++;
+					j += player.var[VAR_MADGEM + i];
 				}
-				if(j==11)
+				Steam()->SetStat("madgem", j);
+				if(j>=100)
 					AchieveNow(99);
 			}
 			else
@@ -1718,6 +1770,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 					DropItem(subcursor);
 					MakeNormalSound(SND_EQUIP);
 					SortEquipment();
+					PlayerCalcStats();
 				}
 			}
 			subMode=SUBMODE_EQUIP;
@@ -1796,7 +1849,7 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 	oldc=c;
 
 	HandlePauseKeyPresses(mgl);
-	if(lastKey==27)	// hit ESC to exit pause menu
+	if(lastKey==27 || (GetGamepadButtons() & ~lastGamepadButtons & (1<<SDL_GAMEPAD_BUTTON_START)))	// hit ESC to exit pause menu
 	{
 		if(subMode==SUBMODE_NONE)
 			return PAUSE_RESUME;
@@ -1805,8 +1858,12 @@ byte UpdatePauseMenu(MGLDraw *mgl)
 		else if(subMode==SUBMODE_EQUIPYESNO)
 			subMode=SUBMODE_EQUIP;
 		else
+		{
 			subMode=SUBMODE_NONE;
+			SetHelpText();
+		}
 		lastKey=0;
 	}
+	lastGamepadButtons = GetGamepadButtons();
 	return PAUSE_PAUSED;
 }

@@ -5,7 +5,6 @@
 #include "map.h"
 #include "items.h"
 #include "equip.h"
-#pragma pack(1)
 
 #define POT_BRAINJUICE	(IT_POT1)
 #define POT_MUDMILK		(IT_POT2)
@@ -29,7 +28,7 @@
 #define POT_COOLADE		(IT_POT20)
 
 void PlantHerbs(Map *map,world_t *world);
-void GuyDropPotion(byte level,byte *type,int *val1,int *val2);
+void GuyDropPotion(byte level, byte *type, unaligned_int *val1, unaligned_int *val2);
 int PotionEffect(byte type,byte lvl);
 int PotionDuration(byte type,byte lvl);
 void DrinkPotion(byte type,byte lvl);

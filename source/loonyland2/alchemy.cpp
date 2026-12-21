@@ -4,6 +4,7 @@
 #include "player.h"
 #include "game.h"
 #include "quest.h"
+#include "steam.h"
 
 void PlantAsbestos(Map *map,world_t *world,byte amt)
 {
@@ -14,8 +15,8 @@ void PlantAsbestos(Map *map,world_t *world,byte amt)
 	tries=0;
 	while(amt>0 && (tries++<10000))
 	{
-		x=rand()%(map->width);
-		y=rand()%(map->height);
+		x=MGL_random(map->width);
+		y=MGL_random(map->height);
 		if(map->map[x+y*map->width].item==0 && map->map[x+y*map->width].wall==0 &&
 			SnowCheck(map->map[x+y*map->width].floor))
 		{
@@ -34,8 +35,8 @@ void PlantBubbleweed(Map *map,world_t *world,byte amt)
 	tries=0;
 	while(amt>0 && (tries++<10000))
 	{
-		x=rand()%(map->width);
-		y=rand()%(map->height);
+		x=MGL_random(map->width);
+		y=MGL_random(map->height);
 		m=&map->map[x+y*map->width];
 		if(m->item==0 && m->wall==0 && (
 			(m->floor>=129 && m->floor<=137) || (m->floor>=149 && m->floor<=157) || (m->floor>=169 && m->floor<=177) ||
@@ -56,8 +57,8 @@ void PlantCilantro(Map *map,world_t *world,byte amt)
 	tries=0;
 	while(amt>0 && (tries++<10000))
 	{
-		x=rand()%(map->width);
-		y=rand()%(map->height);
+		x=MGL_random(map->width);
+		y=MGL_random(map->height);
 		m=&map->map[x+y*map->width];
 		if(m->item==0 && m->wall==0 && !(world->terrain[m->floor].flags&(TF_WATER|TF_ICE|TF_SKY|TF_CLIFF|TF_LAVA)))
 		{
@@ -77,8 +78,8 @@ void PlantDevilgrass(Map *map,world_t *world,byte amt)
 	tries=0;
 	while(amt>0 && (tries++<10000))
 	{
-		x=rand()%(map->width);
-		y=rand()%(map->height);
+		x=MGL_random(map->width);
+		y=MGL_random(map->height);
 		m=&map->map[x+y*map->width];
 		if(m->item==0 && m->wall==0 && !(world->terrain[m->floor].flags&(TF_WATER|TF_ICE|TF_SKY|TF_CLIFF|TF_LAVA)))
 		{
@@ -96,8 +97,8 @@ void PlantElderberry(Map *map,world_t *world,byte amt)
 	tries=0;
 	while(amt>0 && (tries++<10000))
 	{
-		x=rand()%(map->width);
-		y=rand()%(map->height);
+		x=MGL_random(map->width);
+		y=MGL_random(map->height);
 		m=&map->map[x+y*map->width];
 		if(m->item==0 && m->wall==0 && (world->terrain[m->floor].flags&TF_CLIFF))
 		{
@@ -116,8 +117,8 @@ void PlantFrostbane(Map *map,world_t *world,byte amt)
 	tries=0;
 	while(amt>0 && (tries++<10000))
 	{
-		x=rand()%(map->width);
-		y=rand()%(map->height);
+		x=MGL_random(map->width);
+		y=MGL_random(map->height);
 		m=&map->map[x+y*map->width];
 		if(m->item==0 && m->wall==0 && !(world->terrain[m->floor].flags&(TF_WATER|TF_ICE|TF_SKY|TF_CLIFF|TF_LAVA)))
 		{
@@ -136,8 +137,8 @@ void AddCracks(Map *map,world_t *world,byte amt)
 	tries=0;
 	while(amt>0 && (tries++<10000))
 	{
-		x=rand()%(map->width);
-		y=rand()%(map->height);
+		x=MGL_random(map->width);
+		y=MGL_random(map->height);
 		m=&map->map[x+y*map->width];
 		if(m->item==0 && m->wall==0 && !(world->terrain[m->floor].flags&(TF_WATER|TF_ICE|TF_SKY|TF_CLIFF|TF_LAVA)))
 		{
@@ -155,8 +156,8 @@ void AddCracks(Map *map,world_t *world,byte amt)
 		tries=0;
 		while(amt>0 && (tries++<10000))
 		{
-			x=rand()%(map->width);
-			y=rand()%(map->height);
+			x=MGL_random(map->width);
+			y=MGL_random(map->height);
 			m=&map->map[x+y*map->width];
 			if(m->item==0 && m->wall==0 && !(world->terrain[m->floor].flags&(TF_WATER|TF_ICE|TF_SKY|TF_CLIFF|TF_LAVA)))
 			{
@@ -182,7 +183,7 @@ void PlantHerbs(Map *map,world_t *world)
 			else
 				max=(byte)((float)levelDef[player.levelNum].herbCount[i]);
 
-			amt[i]=rand()%(max+1);
+			amt[i]=MGL_random(max+1);
 		}
 
 	PlantAsbestos(map,world,amt[0]);
@@ -194,10 +195,10 @@ void PlantHerbs(Map *map,world_t *world)
 	AddCracks(map,world,amt[6]);	// mining cracks
 }
 
-void GuyDropPotion(byte level,byte *type,int *val1,int *val2)
+void GuyDropPotion(byte level, byte *type, unaligned_int *val1, unaligned_int *val2)
 {
 	// some potions are likelier than others, odds add to 100
-	byte odds[20]={
+	static const byte odds[20]={
 		10, // Brain Juice
 		5, // Mudder's Milk
 		5, // Stone Soup
@@ -226,7 +227,7 @@ void GuyDropPotion(byte level,byte *type,int *val1,int *val2)
 
 	// decide which potion
 	total=0;
-	chose=rand()%100;
+	chose=MGL_random(100);
 	for(i=0;i<20;i++)
 	{
 		total+=odds[i];
@@ -245,7 +246,7 @@ void GuyDropPotion(byte level,byte *type,int *val1,int *val2)
 	if(val>9)
 		val=9;
 
-	upAmt=rand()%100;
+	upAmt=MGL_random(100);
 	while(1)
 	{
 		if(upAmt<30)
@@ -261,7 +262,7 @@ void GuyDropPotion(byte level,byte *type,int *val1,int *val2)
 				val++;	// 35% chance of up
 		}
 
-		upAmt=rand()%100;
+		upAmt=MGL_random(100);
 	}
 
 	(*val1)=val;
@@ -270,7 +271,7 @@ void GuyDropPotion(byte level,byte *type,int *val1,int *val2)
 
 int PotionDuration(byte type,byte lvl)
 {
-	int duration[20*2]={
+	static const int duration[20*2]={
 		10*30,60*30, // Brain Juice
 		10*30,120*30, // Mudder's Milk
 		10*30,120*30, // Stone Soup
@@ -299,7 +300,7 @@ int PotionDuration(byte type,byte lvl)
 
 int PotionEffect(byte type,byte lvl)
 {
-	int amt[20*2]={
+	static const int amt[20*2]={
 		30,30*3-10, // Brain Juice (how many ticks are subtracted from normal MAGIC_RATE, which is 30*3)
 		1,10, // Mudder's Milk (damage added)
 		1,10, // Stone Soup (damage blocked)
@@ -348,6 +349,7 @@ void DrinkPotion(byte type,byte lvl)
 	player.potionType=type;
 	player.potionPower=lvl;
 	player.potionsDrunk++;
+	Steam()->IncrementStat("potionsDrunk", player.potionsDrunk, 1);
 	TalentPoint(TLT_MIXOLOGY,1+lvl/2);
 	MakeNormalSound(SND_DRINKPOTION);
 	PlayerCalcStats();
@@ -356,7 +358,7 @@ void DrinkPotion(byte type,byte lvl)
 word PotionCost(equip_t *e)
 {
 	// chart is base cost, plus how much extra per level
-	word cost[20*2]={
+	static const word cost[20*2]={
 		30,20, // Brain Juice
 		30,20, // Mudder's Milk
 		30,20, // Stone Soup
@@ -384,7 +386,7 @@ word PotionCost(equip_t *e)
 
 void MixPotion(byte ing1,byte ing2,byte ing3)
 {
-	byte mixTab[20][3]={
+	static const byte mixTab[20][3]={
 		{IT_HERBC,IT_HERBE,IT_HERBF}, // Brain Juice
 		{IT_HERBA,IT_HERBB,IT_HERBD}, // Mudder's Milk
 		{IT_HERBA,IT_HERBE,IT_HERBF}, // Stone Soup
@@ -439,10 +441,10 @@ void MixPotion(byte ing1,byte ing2,byte ing3)
 			// you can also get perfect at talent 0, but it's really unlikely
 			sum=0;
 			for(j=0;j<20;j++)
-				sum+=(-12+(rand()%25));	// -12 to +12
+				sum+=(-12+MGL_random(25));	// -12 to +12
 			sum=(sum/20);
 			sum+=player.talentLevel[TLT_ALCHEMY];
-			if(sum<1 && (rand()%2))
+			if(sum<1 && MGL_random(2))
 				sum=1;
 			if(sum<1)
 			{
@@ -458,7 +460,7 @@ void MixPotion(byte ing1,byte ing2,byte ing3)
 
 				if(sum>10)
 					sum=10;
-				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*10,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*10,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->speed=0;

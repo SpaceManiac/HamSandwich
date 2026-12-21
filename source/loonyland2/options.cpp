@@ -7,6 +7,7 @@
 #include "pause.h"
 #include "music.h"
 #include "appdata.h"
+#include "steam.h"
 
 static byte subcursor=0;
 static char lastKey=0;
@@ -14,8 +15,17 @@ static byte subMode;
 static byte darkness;
 static int offX;
 static byte oldc;
+static dword lastBtn = 0;
 
 options_t opt;
+
+int SettingToVolume(int setting)
+{
+	constexpr double base = 10.0;
+	double f = setting / 127.0;
+	f = (SDL_pow(base, f) - 1.0) / (base - 1.0);
+	return f * 255.0;
+}
 
 void ExitOptionsMenu(void)
 {
@@ -89,7 +99,30 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 		}
 		if((c&CONTROL_LF) && (!reptCounter))
 		{
-			if(subcursor>2 && subcursor<15)	// in the arrow key area
+			if(subcursor == 0)
+			{
+				// sound
+				if(opt.sound < VOLUME_INCREMENT)
+					opt.sound = 127;
+				else if(opt.sound == 127)
+					opt.sound = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
+				else
+					opt.sound -= VOLUME_INCREMENT;
+				JamulSoundVolume(SettingToVolume(opt.sound));
+				MakeNormalSound(SND_MENUSELECT);
+			}
+			else if (subcursor == 1)
+			{
+				// music
+				if(opt.music < VOLUME_INCREMENT)
+					opt.music = 127;
+				else if(opt.music == 127)
+					opt.music = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
+				else
+					opt.music -= VOLUME_INCREMENT;
+				SetMusicVolume(SettingToVolume(opt.music));
+			}
+			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
 				if(subcursor%3)
 					subcursor--;
@@ -106,7 +139,34 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 		}
 		if((c&CONTROL_RT) && (!reptCounter))
 		{
-			if(subcursor>2 && subcursor<15)	// in the arrow key area
+			if(subcursor == 0)
+			{
+				// sound
+				if(opt.sound>=127)
+					opt.sound=0;
+				else
+				{
+					opt.sound+=VOLUME_INCREMENT;
+					if(opt.sound>127)
+						opt.sound=127;
+				}
+				JamulSoundVolume(SettingToVolume(opt.sound));
+				MakeNormalSound(SND_MENUSELECT);
+			}
+			else if (subcursor == 1)
+			{
+				// music
+				if(opt.music>=127)
+					opt.music=0;
+				else
+				{
+					opt.music+=VOLUME_INCREMENT;
+					if(opt.music>127)
+						opt.music=127;
+				}
+				SetMusicVolume(SettingToVolume(opt.music));
+			}
+			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
 				if(subcursor%3)
 					subcursor--;
@@ -130,11 +190,11 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 						opt.sound=0;
 					else
 					{
-						opt.sound+=26;
+						opt.sound+=VOLUME_INCREMENT;
 						if(opt.sound>127)
 							opt.sound=127;
 					}
-					JamulSoundVolume(opt.sound*2);
+					JamulSoundVolume(SettingToVolume(opt.sound));
 					MakeNormalSound(SND_MENUSELECT);
 					break;
 				case 1:	// music
@@ -142,12 +202,11 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 						opt.music=0;
 					else
 					{
-						opt.music+=26;
+						opt.music+=VOLUME_INCREMENT;
 						if(opt.music>127)
 							opt.music=127;
 					}
-					SetMusicVolume(opt.music*2);
-					MakeNormalSound(SND_MENUSELECT);
+					SetMusicVolume(SettingToVolume(opt.music));
 					break;
 				case 2:	// commentary
 					break;
@@ -156,12 +215,7 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 					{
 						subMode=SUBMODE_SETBTN;
 						mgl->ClearKeys();
-						i=0;
-						while(i<10000 && GetJoyButtons())
-						{
-							i++;
-							SDL_Delay(1);
-						}
+						lastBtn = GetJoyButtons();
 						MakeNormalSound(SND_MENUSELECT);
 					}
 					else
@@ -209,22 +263,25 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 	}
 	else if(subMode==SUBMODE_SETBTN)
 	{
-		dword btn;
+		dword btn = GetJoyButtons() & ~lastBtn;
+		lastBtn = GetJoyButtons();
 
-		btn=GetJoyButtons();
-
-		j=1;
-		for(i=0;i<32;i++)
+		// Can't set controls to START or BACK.
+		if (!(GetGamepadButtons() & ((1 << SDL_GAMEPAD_BUTTON_START) | (1 << SDL_GAMEPAD_BUTTON_BACK))))
 		{
-			if((btn&j))
+			j=1;
+			for(i=0;i<32;i++)
 			{
-				opt.joyCtrl[(subcursor-17)/3]=i;
-				subMode=SUBMODE_OPTIONS;
-				MakeNormalSound(SND_MENUSELECT);
-				ApplyControlSettings();
-				SaveOptions();
+				if((btn&j))
+				{
+					opt.joyCtrl[(subcursor-17)/3]=i;
+					subMode=SUBMODE_OPTIONS;
+					MakeNormalSound(SND_MENUSELECT);
+					ApplyControlSettings();
+					SaveOptions();
+				}
+				j*=2;
 			}
-			j*=2;
 		}
 	}
 
@@ -254,7 +311,10 @@ static void OptionButton(int x,int y,int wid,const char *txt,byte spot)
 
 static void RenderSetKey(int x,int y,byte t)
 {
-	char actName[7][16]={
+	x -= 166;
+	y -= 90;
+
+	static const char actName[7][16]={
 		"Up",
 		"Down",
 		"Left",
@@ -341,7 +401,6 @@ void RenderOptionsMenu(int x,int y,byte *backScr)
 		RenderSetKey(x,y,0);
 	else if(subMode==SUBMODE_SETBTN)
 		RenderSetKey(x,y,1);
-
 }
 
 //----------------
@@ -362,10 +421,9 @@ void ApplyControlSettingsMem(byte *data)
 
 void LoadOptions(void)
 {
-	FILE *f;
 	int i;
 
-	f=AppdataOpen("loony.cfg","rb");
+	auto f = AppdataOpen("loony.cfg");
 	if(!f)
 	{
 		opt.sound=127;
@@ -410,25 +468,25 @@ void LoadOptions(void)
 	}
 	else
 	{
-		if(fread(&opt,1,sizeof(options_t),f)<sizeof(options_t))
+		static_assert(sizeof(options_t) == 165);
+		if (SDL_ReadIO(f, &opt, sizeof(options_t)) < sizeof(options_t))
 		{
 #ifdef DIRECTORS
-		for(i=0;i<GALLERY_PIX;i++)
-			opt.galPix[i]=0;
+			for(i=0;i<GALLERY_PIX;i++)
+				opt.galPix[i]=0;
 #endif
 		}
-		fclose(f);
+		f.reset();
 	}
 	ApplyControlSettings();
+	Steam()->ProfileReady();
 }
 
 void SaveOptions(void)
 {
-	FILE *f;
-
-	f=AppdataOpen("loony.cfg","wb");
-	fwrite(&opt,sizeof(options_t),1,f);
-	fclose(f);
+	auto f = AppdataOpen_Write("loony.cfg");
+	SDL_WriteIO(f, &opt, sizeof(options_t));
+	f.reset();
 	AppdataSync();
 }
 

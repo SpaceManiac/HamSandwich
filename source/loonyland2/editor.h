@@ -9,7 +9,7 @@
 #include "mapdialog.h"
 #include "spcldialog.h"
 #include "tiledialog.h"
-#pragma pack(1)
+#include "mapscreen.h"
 
 // the different plop modes
 #define PLOP_FLOOR  0

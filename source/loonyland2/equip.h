@@ -2,7 +2,7 @@
 #define EQUIP_H
 
 #include "mgldraw.h"
-#pragma pack(1)
+#include "winpch.h"
 
 #define MAX_EQUIP		(60)
 
@@ -111,6 +111,7 @@
 #define EM_ARTEND	(78)
 #define MAX_EQMAGIC	 (79)
 #endif
+
 typedef struct equip_t
 {
 	byte count;	// how many of this same one do you have?
@@ -131,7 +132,7 @@ byte EquipAdd(byte item,int val1,int val2);
 void SortEquipment(void);
 void SmithItems(equip_t *e1,equip_t *e2);
 
-void EquipCreateItem(byte level,byte *type,int *val1,int *val2);
+void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int *val2);
 
 void EquipTest(void);
 byte EquipCount(byte item);

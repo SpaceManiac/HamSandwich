@@ -29,13 +29,13 @@ word CalcSmithCost(equip_t *e1,equip_t *e2)
 	cost=(e1->value+e2->value+e1->speed+e2->speed);
 	if(e1->magic>=1 && e1->magic<=30)	// regular magic
 		cost*=2;
-	else if(e1->magic>=31 && e1->magic<=35)	// elite magic
+	else if(e1->magic>=31 && e1->magic<=45)	// elite magic
 		cost*=5;
 	else if(e1->magic>=46 && e1->magic<=54)	// cursed magic
 		cost*=3;
 	if(e2->magic>=1 && e2->magic<=30)	// regular magic
 		cost*=2;
-	else if(e2->magic>=31 && e2->magic<=35)	// elite magic
+	else if(e2->magic>=31 && e2->magic<=45)	// elite magic
 		cost*=5;
 	else if(e2->magic>=46 && e2->magic<=54)	// cursed magic
 		cost*=3;
@@ -70,7 +70,7 @@ void RenderServiceAlchemy(MGLDraw *mgl)
 void RenderServiceArena(MGLDraw *mgl)
 {
 	int i,cost;
-	char s[16];
+	char s[32];
 
 	PauseBox(120,40,520,320,234);
 
@@ -623,7 +623,7 @@ void JunksmithItem(void)
 			lvl+=lvlVal[svcStuff[i]-IT_LOG];
 		}
 	}
-	if((rand()%100)>75+(int)TalentBonus(TLT_JUNKSMITH))
+	if(MGL_random(100)>75+(int)TalentBonus(TLT_JUNKSMITH))
 	{
 		NewMessage("You broke the junk!",0);
 		MakeNormalSound(SND_BOOM);
@@ -658,7 +658,7 @@ void JunksmithItem(void)
 		}
 	}
 	srand(timeGetTime());
-	b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*20,rand()%256,BLT_ITEM,0);
+	b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*20,MGL_random(256),BLT_ITEM,0);
 	if(b)
 	{
 		b->speed=0;
@@ -1404,7 +1404,7 @@ byte UpdateService(MGLDraw *mgl)
 	oldc=c;
 
 	HandleServiceKeyPresses(mgl);
-	if(lastKey==27)	// hit ESC to exit shop
+	if(lastKey==27 || (GetGamepadButtons() & (1<<SDL_GAMEPAD_BUTTON_BACK)))	// hit ESC to exit shop
 	{
 		if(shopType==SVC_ALCHEMY)
 		{
@@ -1427,8 +1427,10 @@ byte UpdateService(MGLDraw *mgl)
 				SortEquipment();
 			}
 		}
-		return 0;
+		else if (shopType==SVC_ONION)
+			return 1;
 		lastKey=0;
+		return 0;
 	}
 
 	return 1;

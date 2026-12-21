@@ -9,6 +9,7 @@
 #include "gallery.h"
 #include "options.h"
 #include "appdata.h"
+#include "string_extras.h"
 
 char magicNames[MAX_EQMAGIC][16]={
 	"Normal",
@@ -1039,7 +1040,7 @@ byte EquipCount(byte item)
 	for(i=0;i<MAX_EQUIP;i++)
 		if(player.items[i].type==item)
 		{
-			if(c+player.items[i].count<=255)
+			if(player.items[i].count<=255-c)
 				c+=player.items[i].count;
 			else
 				return 255;
@@ -1058,7 +1059,7 @@ byte GotItem(byte item)
 	for(i=0;i<MAX_EQUIP;i++)
 		if(player.items[i].type==item)
 		{
-			if(c+player.items[i].count<=255)
+			if(player.items[i].count<=255-c)
 				c+=player.items[i].count;
 			else
 				c=255;
@@ -1068,7 +1069,7 @@ byte GotItem(byte item)
 	{
 		if(player.shopInv[SHOP_STASH][i].type==item)
 		{
-			if(c+player.shopInv[SHOP_STASH][i].count<=255)
+			if(player.shopInv[SHOP_STASH][i].count<=255-c)
 				c+=player.shopInv[SHOP_STASH][i].count;
 			else
 				c=255;
@@ -1241,15 +1242,15 @@ byte SimpleEquipAdd(equip_t *e)
 	return 0;	// no open slots!
 }
 
-void EquipCreateItem(byte level,byte *type,int *val1,int *val2)
+void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int *val2)
 {
 	byte val,spd,sk[3],magic;
 	byte upAmt;
 
-	val=rand()%13;
+	val=MGL_random(13);
 	if(ModifierOn(MOD_LIQUID))
 	{
-		if(rand()%2)
+		if(MGL_random(2))
 			val=9;	// 50% chance to guarantee it's a potion
 	}
 	if(!bossDrop)
@@ -1285,7 +1286,7 @@ void EquipCreateItem(byte level,byte *type,int *val1,int *val2)
 	}
 	else
 	{
-		switch(rand()%3)
+		switch(MGL_random(3))
 		{
 			case 0:
 				(*type)=IT_AXE;
@@ -1306,7 +1307,7 @@ void EquipCreateItem(byte level,byte *type,int *val1,int *val2)
 	if(val>10)
 		val=10;
 
-	upAmt=rand()%100;
+	upAmt=MGL_random(100);
 	while(1)
 	{
 		if(upAmt<30)
@@ -1322,11 +1323,11 @@ void EquipCreateItem(byte level,byte *type,int *val1,int *val2)
 				val++;	// 35% chance of up
 		}
 
-		upAmt=rand()%100;
+		upAmt=MGL_random(100);
 	}
 
 	sk[0]=val*2;
-	val=rand()%(sk[0]);
+	val=MGL_random(sk[0]);
 	if(val==0)
 		val=1;
 	if(val>10)
@@ -1342,27 +1343,27 @@ void EquipCreateItem(byte level,byte *type,int *val1,int *val2)
 		spd=10;
 	if(val>10)
 		val=10;
-	if((rand()%(10-2*(player.var[VAR_MADCAP]!=0)))==0 || bossDrop)	// 1 in 10 chance of getting magic instead of normal, magic also adds +1,+1
+	if(MGL_random(10-2*(player.var[VAR_MADCAP]!=0))==0 || bossDrop)	// 1 in 10 chance of getting magic instead of normal, magic also adds +1,+1
 	{
 		bossDrop=0;
 		(*type)++;
 		spd++;
 		val++;
-		magic=1+(rand()%10)+((*type)==IT_MAGICAMULET)*20+((*type)==IT_MAGICPARKA)*10;
+		magic=1+MGL_random(10)+((*type)==IT_MAGICAMULET)*20+((*type)==IT_MAGICPARKA)*10;
 
 		// 1 in 30 chance of it being cursed instead
-		if((rand()%30)==0)
+		if(MGL_random(30)==0)
 		{
 			// 1 in 10 chance of being elite instead of that
-			if((rand()%10)==0)
+			if(MGL_random(10)==0)
 			{
-				magic=EM_POISON2+(rand()%5)+((*type)==IT_MAGICAMULET)*10+((*type)==IT_MAGICPARKA)*5;
+				magic=EM_POISON2+MGL_random(5)+((*type)==IT_MAGICAMULET)*10+((*type)==IT_MAGICPARKA)*5;
 			}
 			else
-				magic=EM_DEFEND+(rand()%3)+((*type)==IT_MAGICAMULET)*6+((*type)==IT_MAGICPARKA)*3;
+				magic=EM_DEFEND+MGL_random(3)+((*type)==IT_MAGICAMULET)*6+((*type)==IT_MAGICPARKA)*3;
 		}
 
-		if((rand()%5)==0)	// 1 in 5 chance of it being golden (1 in 50 chance of any item being golden), golden adds another +1,+1
+		if(MGL_random(5)==0)	// 1 in 5 chance of it being golden (1 in 50 chance of any item being golden), golden adds another +1,+1
 		{
 			(*type)++;
 			spd++;
@@ -1387,11 +1388,11 @@ void EquipCreateItem(byte level,byte *type,int *val1,int *val2)
 			sk[1]=PickSkillToBoost(0);
 			sk[2]=PickSkillToBoost(0);
 			// if golden, 2% chance to be artifact
-			if((rand()%100)<2)
+			if(MGL_random(100)<2)
 			{
 				byte m;
 
-				m=EM_ARTSTART+(rand()%(EM_ARTEND-EM_ARTSTART+1));
+				m=EM_ARTSTART+MGL_random(EM_ARTEND-EM_ARTSTART+1);
 				if(!HaveArtifact(m))
 				{
 					magic=m;
@@ -1651,7 +1652,6 @@ void EquipCreateItem(byte level,byte *type,int *val1,int *val2)
 
 void EquipTest(void)
 {
-	FILE *f;
 	int i;
 	int val1,val2;
 	byte type;
@@ -1663,14 +1663,14 @@ void EquipTest(void)
 	for(i=0;i<10;i++)
 		potResults[i]=0;
 
-	f=AppdataOpen("text.txt","wt");
+	auto f = AppdataOpen_Write("text.txt");
 	for(i=0;i<1000;i++)
 	{
  		EquipCreateItem((i%60)+1,&type,&val1,&val2);
 		PlayerGetItem(type,val1,val2);
 		if(type>=IT_LENSA && type<=IT_LENSM)
 			lensResults[type-IT_LENSA]++;
-		fprintf(f,"%02d: %s (%d/%d, %s, %s, %s)\n",(i%60)+1,EquipName(&player.items[0]),player.items[0].value,player.items[0].speed,
+		SDL_IOprintf(f.get(), "%02d: %s (%d/%d, %s, %s, %s)\n",(i%60)+1,EquipName(&player.items[0]),player.items[0].value,player.items[0].speed,
 				GetSkill(player.items[0].skill[0])->name,GetSkill(player.items[0].skill[1])->name,GetSkill(player.items[0].skill[2])->name);
 
 		player.items[0].type=IT_NONE;
@@ -1682,21 +1682,21 @@ void EquipTest(void)
 			EquipCreateItem(20,&type,&val1,&val2);
 		PlayerGetItem(type,val1,val2);
 		potResults[val1]++;
-		fprintf(f,"%02d: %s (%d/%d, %s, %s, %s)\n",(i%60)+1,EquipName(&player.items[0]),player.items[0].value,player.items[0].speed,
+		SDL_IOprintf(f.get(), "%02d: %s (%d/%d, %s, %s, %s)\n",(i%60)+1,EquipName(&player.items[0]),player.items[0].value,player.items[0].speed,
 				GetSkill(player.items[0].skill[0])->name,GetSkill(player.items[0].skill[1])->name,GetSkill(player.items[0].skill[2])->name);
 
 		player.items[0].type=IT_NONE;
 	}
 	for(i=0;i<13;i++)
 	{
-		fprintf(f,"LENS%d: %03d\n",i,lensResults[i]);
+		SDL_IOprintf(f.get(), "LENS%d: %03d\n",i,lensResults[i]);
 	}
 	for(i=0;i<10;i++)
 	{
-		fprintf(f,"POT%d: %03d\n",i,potResults[i]);
+		SDL_IOprintf(f.get(), "POT%d: %03d\n",i,potResults[i]);
 	}
 
-	fclose(f);
+	f.reset();
 	AppdataSync();
 }
 
@@ -1892,7 +1892,7 @@ void SmithItems(equip_t *e1,equip_t *e2)
 	else if(e1->type==IT_MAGICPARKA)
 		newitem.type=IT_GOLDENPARKA;
 
-	if(rand()%2)
+	if(MGL_random(2))
 		newitem.magic=e1->magic;
 	else
 		newitem.magic=e2->magic;
@@ -1907,7 +1907,7 @@ void SmithItems(equip_t *e1,equip_t *e2)
 		min=e2->value;
 		max=e1->value;
 	}
-	newitem.value=min+(rand()%(max-min+1));
+	newitem.value=min+MGL_random(max-min+1);
 	if(e1->speed<e2->speed)
 	{
 		min=e1->speed;
@@ -1918,7 +1918,7 @@ void SmithItems(equip_t *e1,equip_t *e2)
 		min=e2->speed;
 		max=e1->speed;
 	}
-	newitem.speed=min+(rand()%(max-min+1));
+	newitem.speed=min+MGL_random(max-min+1);
 
 	newitem.skill[0]=e1->skill[0];
 	newitem.skill[1]=e2->skill[0];
@@ -1930,7 +1930,7 @@ void SmithItems(equip_t *e1,equip_t *e2)
 	val2=newitem.skill[2]*65536+newitem.skill[1]*256+newitem.skill[0];
 
 	bullet_t *b;
-	b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+	b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 	if(b)
 	{
 		b->speed=0;

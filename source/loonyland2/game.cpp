@@ -47,7 +47,6 @@ word windingDown;
 byte windingUp;
 byte windDownReason;
 byte loadGame;
-static byte idleGame=0;
 
 void LunaticInit(MGLDraw *mgl)
 {
@@ -172,7 +171,16 @@ byte InitLevel(byte map)
 			if(!player.var[VAR_MADCAP])
 				TipEvent(TIP_BEGIN);
 			else
+			{
 				player.var[VAR_TIP+0]=1;
+#ifdef DIRECTORS
+				if(opt.modifier[29]==0)
+				{
+					opt.modifier[29]=1;	// secret modifier slot used to house whether you can hear commentary or not
+					player.var[VAR_COMMENTARY]=1;
+				}
+#endif
+			}
 		}
 		SetupArena(curMap);
 		if(ModifierOn(MOD_IRONMAN))
@@ -181,8 +189,8 @@ byte InitLevel(byte map)
 			SaveGame();
 	}
 	ApplyControlSettingsMem(&player.var[VAR_CONTROLS]);
-	JamulSoundVolume(player.var[VAR_SOUND]*2);
-	SetMusicVolume(player.var[VAR_MUSIC]*2);
+	JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
+	SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
 	Song(levelDef[player.levelNum].song);
 	SetupWater();
 
@@ -257,33 +265,6 @@ void ExitLevel(void)
 	delete curMap;
 	curMap=NULL;
 	PurgeMonsterSprites();
-}
-
-void SetGameIdle(bool b)
-{
-	idleGame=b;
-}
-
-byte GetGameIdle(void)
-{
-	return idleGame;
-}
-
-// this is run whenever the game is swapped away from
-void GameIdle(void)
-{
-	dword start,end;
-
-	start=timeGetTime();
-	while(idleGame)
-	{
-		if(!gamemgl->Process())
-			break;
-	}
-	end=timeGetTime();
-	AddGarbageTime(end-start);
-	player.boredom=0;
-	return;
 }
 
 void EnterShop(byte shop)
@@ -649,7 +630,7 @@ void HandleKeyPresses(void)
 		if((lastKey>='a' && lastKey<='z') || (lastKey>='A' && lastKey<='Z'))
 			CheatKey(lastKey);
 	}
-//#ifdef _DEBUG
+//#ifndef NDEBUG
 	// can't show stats unless in debug mode
 	/*
 	if(lastKey=='s')
@@ -664,6 +645,7 @@ void HandleKeyPresses(void)
 
 TASK(byte) PlayALevel(byte map)
 {
+	static bool wasPaused;
 	int lastTime=1;
 	byte exitcode=0;
 	dword tl;
@@ -690,8 +672,12 @@ TASK(byte) PlayALevel(byte map)
 		LunaticDraw();
 		AWAIT gamemgl->Flip();
 
-		if(lastKey==27 && gameMode==GAMEMODE_PLAY && !windingDown && !windingUp)
+		bool startHeld = GetGamepadButtons() & (1<<SDL_GAMEPAD_BUTTON_START);
+		if (gameMode == GAMEMODE_PLAY && wasPaused && !startHeld)
+			wasPaused = false;
+		if((lastKey==27 || startHeld || GetGameIdle()) && gameMode==GAMEMODE_PLAY && !windingDown && !windingUp && !wasPaused)
 		{
+			wasPaused = true;
 			InitPauseMenu();
 			gameMode=GAMEMODE_MENU;
 		}
@@ -776,13 +762,6 @@ TASK(byte) LunaticWorld(byte world,const char *worldName)
 			// won the game!  Go back to Woody's cabin
 			// movie goes here
 			player.var[VAR_COMMENTARY]=0;
-#ifdef DIRECTORS
-			if(opt.modifier[29]==0)
-			{
-				opt.modifier[29]=1;	// secret modifier slot used to house whether you can hear commentary or not
-				player.var[VAR_COMMENTARY]=1;
-			}
-#endif
 			Song(SONG_WINTER);
 			AWAIT FLI_play("graphics/ending.flc",0,10,gamemgl);
 			if(ModifierOn(MOD_IRONMAN) && player.var[VAR_MADCAP])	// just won Madcap mode!

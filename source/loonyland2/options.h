@@ -4,7 +4,6 @@
 #include "jamultypes.h"
 #include "mgldraw.h"
 #include "gallery.h"
-#pragma pack(1)
 
 typedef struct options_t
 {
@@ -28,5 +27,8 @@ TASK(void) OptionsMenu(MGLDraw *mgl,byte *backScr);
 
 void ApplyControlSettings(void);
 void ApplyControlSettingsMem(byte *data);
+
+constexpr int VOLUME_INCREMENT = 13;
+int SettingToVolume(int setting);
 
 #endif

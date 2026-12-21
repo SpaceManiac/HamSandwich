@@ -7,16 +7,12 @@
 #include "cossin.h"
 #include "map.h"
 #include "tile.h"
-#pragma pack(1)
 
 /* This file handles all screen displaying.  It's a go-between so that you
    don't have to pass the mgldraw object everywhere, and also handles the display
    list and camera, so everything is drawn in sorted order (or not drawn). */
 
 #define MAX_DISPLAY_OBJS 1024
-
-#define DISPLAY_XBORDER 256
-#define DISPLAY_YBORDER 256
 
 //display object flags
 #define DISPLAY_DRAWME		1
@@ -35,34 +31,31 @@
 #define DISPLAY_NUMBER		8192	// render a printed number
 #define DISPLAY_CLOCK		16384	// add clock hands!
 
-typedef struct displayObj_t
+struct DisplayObj
 {
-	int x,y,z,z2;
 	sprite_t *spr;
+	int x,y,z,z2;
+	word flags;
 	word hue;
 	int bright;
-	word flags;
-	int prev,next;
 	char light[9];
-} displayObj_t;
+
+	void Draw();
+};
+bool operator<(const DisplayObj& lhs, const DisplayObj& rhs);
 
 class DisplayList
 {
 	public:
-		DisplayList(void);
-		~DisplayList(void);
+		DisplayList();
 
 		bool DrawSprite(int x,int y,int z,int z2,word hue,int bright,sprite_t *spr,word flags);
-		void ClearList(void);
-		void Render(void);
+		void ClearList();
+		void Render();
+
 	private:
-
-		void HookIn(int me);
-		int GetOpenSlot(void);
-
-
-		displayObj_t dispObj[MAX_DISPLAY_OBJS];
-		int head,nextfree;
+		int nextfree;
+		DisplayObj dispObj[MAX_DISPLAY_OBJS];
 };
 
 bool InitDisplay(MGLDraw *mainmgl);

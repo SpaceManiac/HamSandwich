@@ -13,7 +13,7 @@
 #include "leveldef.h"
 #include "achieve.h"
 
-char questName[NUM_QUESTS][32]={
+static const char questName[NUM_QUESTS][32]={
 	"Wood You Help?",
 	"Presents Absent",
 	"Prove Yourself",
@@ -68,7 +68,7 @@ char questName[NUM_QUESTS][32]={
 	"Happy Stick Showdown",
 };
 
-char altQuestName[10][32]={
+static const char altQuestName[10][32]={
 	"The Buddy System",
 	"Rising Ranks",
 	"Clean Their Clocks",
@@ -81,7 +81,7 @@ char altQuestName[10][32]={
 	"Something's Fishy",
 };
 
-char questDesc[NUM_QUESTS*4][64]={
+static const char questDesc[NUM_QUESTS*4][64]={
 	// #0 - Collect Logs
 	"Collect 10 Logs from wooden monsters and bring them to",
 	"Woody Woodsman, and he will teach you Axe Mastery.",
@@ -334,7 +334,7 @@ char questDesc[NUM_QUESTS*4][64]={
 	"",
 };
 
-char altQuestDesc[10*4][64]={
+static const char altQuestDesc[10*4][64]={
 	// #30 - The Buddy System
 	"Befriend some allies on the surface before risking",
 	"the horrors of the underworld.",
@@ -387,7 +387,7 @@ char altQuestDesc[10*4][64]={
 	"",
 };
 
-char chatName[44][32]={
+static const char chatName[44][32]={
 	// 0
 	"Talking to Yourself",
 	// 1
@@ -478,7 +478,7 @@ char chatName[44][32]={
 	"Happy Stick Bird",
 };
 
-char chatOfs[44][2]={
+static const char chatOfs[44][2]={
 	{0,0},	// loony
 	{0,0},	// unused
 	{25,-10},	// kinyova
@@ -525,7 +525,7 @@ char chatOfs[44][2]={
 	{40,40},		// bird
 };
 
-Convo talk[]={
+static const Convo talk[]={
 	// 0
 	{"It's a lovely day, eh?"
 	 "",
@@ -1811,10 +1811,10 @@ Convo talk[]={
 	 // TOYMONGER in GORGE
 	 // 339 reintro + quest
 	{"Ah, you've made it!  I was working on restoring my factory, and thinking about what I owed you... I "
-	 "decided I couldn't just let",
+	 "decided I couldn't just let you go on",
 	 0,340},
 	 // 340
-	{"you go on and get yourself killed for the sake of our little community.  I heard about the Baron, which "
+	{"and get yourself killed for the sake of our little community.  I heard about the Baron, which "
 	 "honestly comes as no surprise, really.  The old boy's been embroiled",
 	 0,341},
 	 // 341
@@ -1991,7 +1991,7 @@ void ExitChatStuff(void)
 	}
 }
 
-char *QuestName(byte quest)
+const char *QuestName(byte quest)
 {
 	if(player.var[VAR_SNUGGLY] && (quest>=QUEST_ALLIES && quest<=QUEST_FURNACE))
 		return altQuestName[quest-QUEST_ALLIES];
@@ -2729,7 +2729,7 @@ void BeginChatting(byte tag)
 					else if(p==30)
 						curChat=375;
 					else
-						curChat=71+(rand()%5);
+						curChat=71+MGL_random(5);
 				}
 			}
 			else
@@ -3551,7 +3551,7 @@ void DoChatAction(byte a)
 				if(etype==IT_GOLDENAXE || etype==IT_GOLDENAMULET || etype==IT_GOLDENPARKA)
 				{
 					bullet_t *b;
-					b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
 						b->anim=etype;
@@ -3603,6 +3603,7 @@ void DoChatAction(byte a)
 				MakeNormalSound(SND_SHARPEN);
 				player.axe.sharpened=1;
 				player.axe.value++;
+				PlayerCalcStats();
 				NewMessage("Your axe was sharpened!",0);
 			}
 			break;
@@ -3712,7 +3713,7 @@ void DoChatAction(byte a)
 				if(etype==IT_MAGICPARKA)
 				{
 					bullet_t *b;
-					b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
 						b->anim=etype;
@@ -3835,7 +3836,10 @@ void DoChatAction(byte a)
 		case 48:
 			// finish skill quest
 			PlayerSetVar(VAR_QUESTDONE+QUEST_SKILLS,1);
-			player.skillPts+=5;
+			if(player.skillPts<250)
+				player.skillPts+=5;
+			else
+				player.skillPts=255;
 			NewMessage("You got 5 Skill Points!",0);
 			break;
 		case 49:
@@ -3847,11 +3851,11 @@ void DoChatAction(byte a)
 			// complete bear quest
 			PlayerSetVar(VAR_QUESTDONE+QUEST_BEARS,1);
 			bullet_t *b;
-			b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+			b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 			if(b)
 			{
 				b->speed=0;
-				b->anim=IT_POT1+rand()%20;
+				b->anim=IT_POT1+MGL_random(20);
 				b->target=9;
 				b->owner=0;
 			}
@@ -3952,7 +3956,7 @@ void DoChatAction(byte a)
 			if(PlayerGetItem(IT_KEY2,0,0))
 			{
 				bullet_t *b;
-				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_KEY2;
@@ -3981,7 +3985,7 @@ void DoChatAction(byte a)
 				if(PlayerGetItem(IT_KEY3,0,0))
 				{
 					bullet_t *b;
-					b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
 						b->anim=IT_KEY3;
@@ -4086,7 +4090,7 @@ void DoChatAction(byte a)
 			if(PlayerGetItem(IT_PACKAGE,0,0))
 			{
 				bullet_t *b;
-				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_PACKAGE;
@@ -4119,7 +4123,7 @@ void DoChatAction(byte a)
 		case 87:	// candy from a baby
 			{
 				bullet_t *b;
-				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_CANDY;
@@ -4142,7 +4146,7 @@ void DoChatAction(byte a)
 				if(PlayerGetItem(IT_KEY2,0,0))
 				{
 					bullet_t *b;
-					b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
 						b->anim=IT_KEY2;
@@ -4266,7 +4270,7 @@ void DoChatAction(byte a)
 			if(PlayerGetItem(IT_BCRYSTAL,0,0))
 			{
 				bullet_t *b;
-				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_BCRYSTAL;
@@ -4291,7 +4295,7 @@ void DoChatAction(byte a)
 			if(PlayerGetItem(IT_THING2,0,0))
 			{
 				bullet_t *b;
-				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_THING2;
@@ -4309,7 +4313,7 @@ void DoChatAction(byte a)
 			if(PlayerGetItem(IT_KEY4,0,0))
 			{
 				bullet_t *b;
-				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,rand()%256,BLT_ITEM,0);
+				b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 				if(b)
 				{
 					b->anim=IT_KEY4;

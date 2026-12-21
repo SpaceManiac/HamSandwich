@@ -5,6 +5,7 @@
 #include "quest.h"
 #include "achieve.h"
 #include "gallery.h"
+#include "steam.h"
 
 arenaMatch_t arenaMatch[MAX_MATCHES]=
 {
@@ -1352,9 +1353,9 @@ int FindRandomSpawn(Map *map)
 {
 	int pos;
 
-	pos=rand()%(map->width*map->height);
+	pos=MGL_random(map->width*map->height);
 	while(map->map[pos].tag!=1)
-		pos=rand()%(map->width*map->height);
+		pos=MGL_random(map->width*map->height);
 
 	return pos;
 }
@@ -1451,7 +1452,7 @@ void ScatterSwords(Map *map)
 	n=10;
 	while(n>0)
 	{
-		i=rand()%(map->width*(map->height-1));	// can't be in bottommost row
+		i=MGL_random(map->width*(map->height-1));	// can't be in bottommost row
 		if(map->map[i].wall==0 && map->map[i].item==0 && (map->map[i+map->width].wall==0))
 		{
 			map->map[i].item=IT_SWORD;
@@ -1519,6 +1520,7 @@ void WinArena(void)
 	player.desty=4;
 	if(player.var[VAR_ARENAWINS]<255)
 		player.var[VAR_ARENAWINS]++;
+	Steam()->IncrementStat("arena_wins", player.var[VAR_ARENAWINS], 1);
 	if(player.var[VAR_ARENAWINS]>=100)
 		AchieveNow(9);
 	SendMessageToGame(MSG_GOTOMAP,LVL_ARENALOBBY);
@@ -1675,7 +1677,7 @@ void UpdateArena(void)
 
 void PrintArenaInfo(int y)
 {
-	char s[16];
+	char s[32];
 	word w,wv;
 
 	CenterPrintDark(319,-29-1+y,arenaMatch[player.arenaLvl].name,0);

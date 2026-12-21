@@ -2,7 +2,6 @@
 #define SKILL_H
 
 #include "mgldraw.h"
-#pragma pack(1)
 
 // skill types
 #define ST_PASSIVE	(0)	// always affects things
@@ -161,7 +160,7 @@ char *GetSkillName(byte n,byte longName);
 skill_t *GetSkill(byte n);
 byte PickSkillToBoost(byte type);
 
-void LearnSkill(byte s);
+bool LearnSkill(byte s);
 byte SkillDodgeRate(void);
 word SkillTrainingAmount(void);
 word SkillStunAmount(void);
