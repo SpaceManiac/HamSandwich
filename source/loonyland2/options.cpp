@@ -19,6 +19,14 @@ static dword lastBtn = 0;
 
 options_t opt;
 
+int SettingToVolume(int setting)
+{
+	constexpr double base = 10.0;
+	double f = setting / 127.0;
+	f = (SDL_pow(base, f) - 1.0) / (base - 1.0);
+	return f * 255.0;
+}
+
 void ExitOptionsMenu(void)
 {
 	SaveOptions();
@@ -94,25 +102,25 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 			if(subcursor == 0)
 			{
 				// sound
-				if(opt.sound < 26)
+				if(opt.sound < VOLUME_INCREMENT)
 					opt.sound = 127;
 				else if(opt.sound == 127)
-					opt.sound = 4 * 26;
+					opt.sound = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
 				else
-					opt.sound -= 26;
-				JamulSoundVolume(opt.sound*2);
+					opt.sound -= VOLUME_INCREMENT;
+				JamulSoundVolume(SettingToVolume(opt.sound));
 				MakeNormalSound(SND_MENUSELECT);
 			}
 			else if (subcursor == 1)
 			{
 				// music
-				if(opt.music < 26)
+				if(opt.music < VOLUME_INCREMENT)
 					opt.music = 127;
 				else if(opt.music == 127)
-					opt.music = 4 * 26;
+					opt.music = (127 - 1) / VOLUME_INCREMENT * VOLUME_INCREMENT;
 				else
-					opt.music -= 26;
-				SetMusicVolume(opt.music*2);
+					opt.music -= VOLUME_INCREMENT;
+				SetMusicVolume(SettingToVolume(opt.music));
 			}
 			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
@@ -138,11 +146,11 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 					opt.sound=0;
 				else
 				{
-					opt.sound+=26;
+					opt.sound+=VOLUME_INCREMENT;
 					if(opt.sound>127)
 						opt.sound=127;
 				}
-				JamulSoundVolume(opt.sound*2);
+				JamulSoundVolume(SettingToVolume(opt.sound));
 				MakeNormalSound(SND_MENUSELECT);
 			}
 			else if (subcursor == 1)
@@ -152,11 +160,11 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 					opt.music=0;
 				else
 				{
-					opt.music+=26;
+					opt.music+=VOLUME_INCREMENT;
 					if(opt.music>127)
 						opt.music=127;
 				}
-				SetMusicVolume(opt.music*2);
+				SetMusicVolume(SettingToVolume(opt.music));
 			}
 			else if(subcursor>2 && subcursor<15)	// in the arrow key area
 			{
@@ -182,11 +190,11 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 						opt.sound=0;
 					else
 					{
-						opt.sound+=26;
+						opt.sound+=VOLUME_INCREMENT;
 						if(opt.sound>127)
 							opt.sound=127;
 					}
-					JamulSoundVolume(opt.sound*2);
+					JamulSoundVolume(SettingToVolume(opt.sound));
 					MakeNormalSound(SND_MENUSELECT);
 					break;
 				case 1:	// music
@@ -194,11 +202,11 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 						opt.music=0;
 					else
 					{
-						opt.music+=26;
+						opt.music+=VOLUME_INCREMENT;
 						if(opt.music>127)
 							opt.music=127;
 					}
-					SetMusicVolume(opt.music*2);
+					SetMusicVolume(SettingToVolume(opt.music));
 					break;
 				case 2:	// commentary
 					break;
@@ -258,18 +266,22 @@ byte UpdateOptionsMenu(MGLDraw *mgl)
 		dword btn = GetJoyButtons() & ~lastBtn;
 		lastBtn = GetJoyButtons();
 
-		j=1;
-		for(i=0;i<32;i++)
+		// Can't set controls to START or BACK.
+		if (!(GetGamepadButtons() & ((1 << SDL_GAMEPAD_BUTTON_START) | (1 << SDL_GAMEPAD_BUTTON_BACK))))
 		{
-			if((btn&j))
+			j=1;
+			for(i=0;i<32;i++)
 			{
-				opt.joyCtrl[(subcursor-17)/3]=i;
-				subMode=SUBMODE_OPTIONS;
-				MakeNormalSound(SND_MENUSELECT);
-				ApplyControlSettings();
-				SaveOptions();
+				if((btn&j))
+				{
+					opt.joyCtrl[(subcursor-17)/3]=i;
+					subMode=SUBMODE_OPTIONS;
+					MakeNormalSound(SND_MENUSELECT);
+					ApplyControlSettings();
+					SaveOptions();
+				}
+				j*=2;
 			}
-			j*=2;
 		}
 	}
 
