@@ -11,6 +11,7 @@
 #include "message.h"
 #include "appdata.h"
 #include "ioext.h"
+#include "log.h"
 
 mfont_t  *gameFont[3]={NULL,NULL,NULL};
 MGLDraw  *mgl=NULL;
@@ -98,6 +99,7 @@ void LoadText(const char *nm,byte mode)
 	switch(mode)
 	{
 		case TEXTFILE_NORMAL:
+			GetDisplayMGL()->ResizeBuffer(640, 480);
 			GetDisplayMGL()->ClearScreen();
 			for(y=0;y<32;y++)
 			{
@@ -113,7 +115,7 @@ void LoadText(const char *nm,byte mode)
 			}
 			break;
 		case TEXTFILE_YERFDOG:
-			GetDisplayMGL()->LoadBMP("graphics/yerfmsg.bmp");
+			GetDisplayMGL()->LoadBMPResize("graphics/yerfmsg.bmp");
 			y=26;
 			while(stream.getline(line, std::size(line)) && y<270-18)
 			{
@@ -122,7 +124,7 @@ void LoadText(const char *nm,byte mode)
 			}
 			break;
 		case TEXTFILE_COMPUTER:
-			GetDisplayMGL()->LoadBMP("graphics/profmenu.bmp");
+			GetDisplayMGL()->LoadBMPResize("graphics/profmenu.bmp");
 			y=10;
 			while(stream.getline(line, std::size(line)) && y<480-30)
 			{
@@ -135,59 +137,62 @@ void LoadText(const char *nm,byte mode)
 
 TASK(void) ShowImageOrFlic(const char *str,byte nosnd,byte mode)
 {
-	int speed;
-
-	char *fname;
-	char *other;
 	char nm[64];
-
 	std::string copy = str;
 
-	fname=strtok(copy.data(),",\n");
+	char *fname = strtok(copy.data(),",\n");
 	if(!fname)
 		CO_RETURN;
 
-	other=strtok(NULL,",\n");
+	char *other = strtok(NULL,",\n");
+
+	const char* extension = "";
+	size_t dot = std::string_view(fname).rfind('.');
+	if (dot != std::string::npos)
+	{
+		extension = &fname[dot];
+	}
 
 	// BMP loading
-	if((fname[strlen(fname)-3]=='b' || fname[strlen(fname)-3]=='B') &&
-	   (fname[strlen(fname)-2]=='m' || fname[strlen(fname)-2]=='M') &&
-	   (fname[strlen(fname)-1]=='p' || fname[strlen(fname)-1]=='P'))
+	if (!strcasecmp(extension, ".bmp") || !strcasecmp(extension, ".png"))
 	{
 		EnterPictureDisplay();
 		if(!nosnd)
 			MakeNormalSound(SND_MESSAGE);
 		sprintf(nm,"user/%s",fname);
-		GetDisplayMGL()->LoadBMP(nm);
-		CO_RETURN;
+		GetDisplayMGL()->LoadBMPResize(nm);
 	}
-	if((fname[strlen(fname)-3]=='t' || fname[strlen(fname)-3]=='T') &&
-	   (fname[strlen(fname)-2]=='x' || fname[strlen(fname)-2]=='X') &&
-	   (fname[strlen(fname)-1]=='t' || fname[strlen(fname)-1]=='T'))
+	else if (!strcasecmp(extension, ".txt"))
 	{
 		EnterPictureDisplay();
 		if(!nosnd)
 			MakeNormalSound(SND_MESSAGE);
 		sprintf(nm,"user/%s",fname);
 		LoadText(nm,mode);
-		CO_RETURN;
 	}
-
-	if(other)
-		speed=atoi(other);
-	else
-		speed=60;
-
-	sprintf(nm,"user/%s",fname);
-
-	AWAIT FLI_play(nm,0,speed,mgl);
-	mgl->LoadBMP("graphics/title.bmp");
-	RestoreGameplayGfx();
-
-	if(!editing && (verified || shopping))
+	else if (!strcasecmp(extension, ".flc"))
 	{
-		SeeMovie(fname);
-		GoalPurchase();
+		int speed;
+		if(other)
+			speed=atoi(other);
+		else
+			speed=60;
+
+		sprintf(nm,"user/%s",fname);
+
+		AWAIT FLI_play(nm,0,speed,mgl);
+		mgl->LoadBMP("graphics/title.bmp");
+		RestoreGameplayGfx();
+
+		if(!editing && (verified || shopping))
+		{
+			SeeMovie(fname);
+			GoalPurchase();
+		}
+	}
+	else
+	{
+		LogError("Unknown Show Pic/Movie type \"%s\" in \"%s\"", extension, fname);
 	}
 }
 
@@ -210,6 +215,11 @@ void GetCamera(int *x,int *y)
 {
 	*x=scrx;
 	*y=scry;
+}
+
+std::pair<int, int> GetCamera()
+{
+	return {scrx, scry};
 }
 
 void PutCamera(int x,int y)
@@ -392,7 +402,7 @@ void ShakeScreen(byte howlong)
 	shakeTimer=howlong;
 }
 
-void RenderItAll(world_t *world,Map *map,byte flags)
+void RenderItAll(world_t *world,Map *map,MapRenderFlags flags)
 {
 	if(shakeTimer)
 	{
@@ -413,37 +423,37 @@ void RenderItAll(world_t *world,Map *map,byte flags)
 		map->RenderSelect(world,scrx,scry,flags);
 }
 
-void SprDraw(int x,int y,int z,byte hue,char bright,const sprite_t *spr,word flags)
+void SprDraw(int x,int y,int z,byte hue,char bright,const sprite_t *spr,DisplayFlags flags)
 {
 	// this call returns whether it worked or not, but frankly, we don't care
 	dispList->DrawSprite(x,y,z,0,hue,bright,spr,flags);
 }
 
-void SprDrawOff(int x,int y,int z,byte fromHue,byte hue,char bright,const sprite_t *spr,word flags)
+void SprDrawOff(int x,int y,int z,byte fromHue,byte hue,char bright,const sprite_t *spr,DisplayFlags flags)
 {
 	// this call returns whether it worked or not, but frankly, we don't care
 	dispList->DrawSprite(x,y,z,fromHue,hue,bright,spr,flags|DISPLAY_OFFCOLOR);
 }
 
-void SprDrawTile(int x,int y,word tile,char light,word flags)
+void SprDrawTile(int x,int y,word tile,char light,DisplayFlags flags)
 {
 	// this call returns whether it worked or not, but frankly, we don't care
 	dispList->DrawSprite(x,y,0,0,tile,light,(const sprite_t *)1,flags|DISPLAY_TILESPRITE);
 }
 
-void WallDraw(int x,int y,word wall,word floor,const char *light,word flags)
+void WallDraw(int x,int y,word wall,word floor,const char *light,DisplayFlags flags)
 {
 	// this call returns whether it worked or not, but frankly, we don't care
 	dispList->DrawSprite(x,y,0,wall,floor,0,(const sprite_t *)light,flags);
 }
 
-void RoofDraw(int x,int y,word roof,const char *light,word flags)
+void RoofDraw(int x,int y,word roof,const char *light,DisplayFlags flags)
 {
 	// this call returns whether it worked or not, but frankly, we don't care
 	dispList->DrawSprite(x,y,TILE_HEIGHT,0,roof,0,(const sprite_t *)light,flags);
 }
 
-void ParticleDraw(int x,int y,int z,byte color,byte size,word flags)
+void ParticleDraw(int x,int y,int z,byte color,byte size,DisplayFlags flags)
 {
 	// this call returns whether it worked or not, but frankly, we don't care
 	dispList->DrawSprite(x,y,z,0,color,size,(const sprite_t *)1,flags);
@@ -457,77 +467,18 @@ void LightningDraw(int x,int y,int x2,int y2,byte bright,char range)
 //---------------------------------------------------------------------------------------
 // from here on out it's class DISPLAYLIST
 
-DisplayList::DisplayList(void)
+DisplayList::DisplayList()
+	: nextfree(0)
 {
-	ClearList();
 }
 
-DisplayList::~DisplayList(void)
-{
-	// nothin
-}
-
-int DisplayList::GetOpenSlot(void)
+bool DisplayList::DrawSprite(int x,int y,int z,int z2,word hue,char bright,const sprite_t *spr,DisplayFlags flags)
 {
 	if (nextfree >= MAX_DISPLAY_OBJS)
-		return -1;
-	return nextfree++;
-}
-
-void DisplayList::HookIn(int me)
-{
-	int i;
-
-	if(head==-1)
 	{
-		head=me;
-		dispObj[me].prev=-1;
-		dispObj[me].next=-1;
-		return;
+		return false;
 	}
-	else
-	{
-		// shadows go on the head of the list always, drawn before anything else
-		// (and the order of shadows doesn't matter, of course)
-		if(dispObj[me].flags&DISPLAY_SHADOW)
-		{
-			dispObj[me].next=head;
-			dispObj[head].prev=me;
-			dispObj[me].prev=-1;
-			head=me;
-			return;
-		}
 
-		i=head;
-		while(i!=-1)
-		{
-			if((!(dispObj[i].flags&DISPLAY_SHADOW)) &&
-				(dispObj[i].y>dispObj[me].y || (dispObj[i].y==dispObj[me].y && dispObj[i].z>dispObj[me].z)))
-			{
-				dispObj[me].prev=dispObj[i].prev;
-				dispObj[me].next=i;
-				if(dispObj[me].prev!=-1)
-					dispObj[dispObj[me].prev].next=me;
-				dispObj[i].prev=me;
-				if(head==i)
-					head=me;
-				return;
-			}
-			if(dispObj[i].next==-1)
-			{
-				dispObj[i].next=me;
-				dispObj[me].prev=i;
-				dispObj[me].next=-1;
-				return;
-			}
-			i=dispObj[i].next;
-		}
-		return; // this would be bad, but hopefully can't occur
-	}
-}
-
-bool DisplayList::DrawSprite(int x,int y,int z,int z2,word hue,char bright,const sprite_t *spr,word flags)
-{
 	SDL_Rect rect;
 	if (!spr || spr==(sprite_t*)1 || (flags&(DISPLAY_WALLTILE|DISPLAY_ROOFTILE)))
 	{
@@ -556,16 +507,12 @@ bool DisplayList::DrawSprite(int x,int y,int z,int z2,word hue,char bright,const
 	// If the rect is totally offscreen, don't add it to the display list.
 	SDL_Rect screenRect = { scrx - mgl->GetWidth()/2, scry - mgl->GetHeight()/2, mgl->GetWidth(), mgl->GetHeight() };
 	SDL_Rect intersection;
-	if (!SDL_IntersectRect(&rect, &screenRect, &intersection))
+	if (!SDL_GetRectIntersection(&rect, &screenRect, &intersection))
 	{
 		return true;
 	}
 
-	// Actually insert.
-	int i=GetOpenSlot();
-	if(i==-1)
-		return false;
-
+	int i = nextfree++;
 	dispObj[i].hue=hue;
 	dispObj[i].bright=bright;
 	dispObj[i].flags=flags;
@@ -576,31 +523,42 @@ bool DisplayList::DrawSprite(int x,int y,int z,int z2,word hue,char bright,const
 	dispObj[i].z2=z2;
 	if(dispObj[i].flags&(DISPLAY_WALLTILE|DISPLAY_ROOFTILE))
 		memcpy(dispObj[i].light,(const char*)dispObj[i].spr,9);
-	HookIn(i);
+
 	return true;
 }
 
-void DisplayList::ClearList(void)
+void DisplayList::ClearList()
 {
-	int i;
-
-	for(i=0;i<MAX_DISPLAY_OBJS;i++)
-	{
-		dispObj[i].prev=-1;
-		dispObj[i].next=-1;
-		dispObj[i].flags=0;
-	}
-	head=-1;
-	nextfree=0;
+	nextfree = 0;
 }
 
-void DisplayList::Render(void)
+bool operator<(const DisplayObj& lhs, const DisplayObj& rhs)
 {
-	int i;
+	if ((lhs.flags & DISPLAY_SHADOW) != (rhs.flags & DISPLAY_SHADOW))
+	{
+		// shadows go on the head of the list always, drawn before anything else
+		// (and the order of shadows doesn't matter, of course)
+		return (lhs.flags & DISPLAY_SHADOW) > (rhs.flags & DISPLAY_SHADOW);
+	}
+	else if (lhs.y != rhs.y)
+	{
+		return lhs.y < rhs.y;
+	}
+	else if (lhs.z != rhs.z)
+	{
+		return lhs.z < rhs.z;
+	}
+	else
+	{
+		return false;
+	}
+}
 
-	i=head;
+void DisplayList::Render()
+{
+	std::stable_sort(&dispObj[0], &dispObj[nextfree]);
 
-	while(i!=-1)
+	for(int i = 0; i < nextfree; ++i)
 	{
 		if((dispObj[i].flags&DISPLAY_DRAWME) && (dispObj[i].spr))
 		{
@@ -685,7 +643,6 @@ void DisplayList::Render(void)
 				}
 			}
 		}
-		i=dispObj[i].next;
 	}
 }
 

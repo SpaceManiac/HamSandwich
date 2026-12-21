@@ -15,6 +15,9 @@
 #include "sound.h"
 #include "music.h"
 #include "appdata.h"
+#include "steam.h"
+
+#include <SDL3/SDL_main.h>
 
 // SPISPOPD helper for atkins!
 /*
@@ -56,6 +59,7 @@ TASK(int) main(int argc, char* argv[])
 	LoadConfig();
 	SetHamMusicEnabled(config.music);
 	SetJamulSoundEnabled(config.sound, config.numSounds);
+	SteamManager::Init("4499230");
 	MGLDraw *mainmgl=new MGLDraw("Loonyland 2", SCRWID, SCRHEI, windowedGame);
 
 	if(!mainmgl)
@@ -67,6 +71,7 @@ TASK(int) main(int argc, char* argv[])
 	while(1)
 	{
 		player.var[VAR_COMMENTARY]=0;
+		SetMusicVolume(SettingToVolume(opt.music));
 		Song(SONG_FACTORY);
 		switch(AWAIT MainMenu(mainmgl))
 		{
@@ -74,6 +79,7 @@ TASK(int) main(int argc, char* argv[])
 			case MENU_EXIT:
 				LunaticExit();
 				delete mainmgl;
+				SteamManager::Quit();
 				CO_RETURN 0;
 				break;
 			case MENU_NEWCHAR:	// new game

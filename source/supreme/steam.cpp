@@ -1,7 +1,7 @@
 #define __STDC_FORMAT_MACROS
 #include "steam.h"
 #include <memory>
-#include "openurl.h"
+#include <SDL3/SDL_misc.h>
 
 void SteamManager::OpenURLOverlay(const char *url)
 {
@@ -17,17 +17,22 @@ void SteamManager::OpenURLOverlay(const char *url)
 #include <sstream>
 #include <algorithm>
 #include <steam/steam_api.h>
+#include "extern.h"
 #include "appdata.h"
 #include "vanilla_extract.h"
 #include "game.h"
 #include "log.h"
-#include "erase_if.h"
 #include "shop.h"
 #include "theater.h"
 #include "hiscore.h"
 #include "progress.h"
 #include "string_extras.h"
 #include "steam_utils.inl"
+
+static void SteamAfterFlip()
+{
+	Steam()->Update();
+}
 
 // Matches Unpack* in leaderboard.cpp
 static int32_t PackWorldProgress(worldData_t* worldProgress)
@@ -141,6 +146,7 @@ class SteamManagerImpl : public SteamManager
 public:
 	~SteamManagerImpl()
 	{
+		g_HamExtern.AfterFlip = nullptr;
 		SteamAPI_Shutdown();
 	}
 
@@ -153,8 +159,10 @@ public:
 
 		if (!SteamUserStats()->RequestCurrentStats())
 		{
-			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SteamUserStats::RequestCurrentStats() failed");
+			LogError("SteamUserStats::RequestCurrentStats() failed");
 		}
+
+		g_HamExtern.AfterFlip = SteamAfterFlip;
 	}
 
 	dword oldGamepad = ~0;
@@ -172,7 +180,7 @@ public:
 		}
 
 		dword gamepad = GetGamepadButtons();
-		if (gamepad & ~oldGamepad & (1 << SDL_CONTROLLER_BUTTON_GUIDE))
+		if (gamepad & ~oldGamepad & (1 << SDL_GAMEPAD_BUTTON_GUIDE))
 		{
 			SteamFriends()->ActivateGameOverlay(nullptr);
 		}
@@ -295,7 +303,7 @@ public:
 		{
 			if (SteamUserStats()->SetAchievement(name))
 			{
-				LogDebug("SetAchievement(%s) OK", name);
+				LogInfo("SetAchievement(%s) OK", name);
 				stats_need_store = true;
 				// Store achievements immediately so the message is triggered.
 				stats_store_cooldown = 2;
@@ -307,7 +315,7 @@ public:
 	{
 		if (SteamUserStats()->StoreStats())
 		{
-			LogDebug("StoreStats() OK");
+			LogInfo("StoreStats() OK");
 		}
 		stats_need_store = false;
 		stats_store_cooldown = STATS_STORE_COOLDOWN;
@@ -335,7 +343,7 @@ public:
 		vanilla::VfsStack* vfs_stack = Vfs();
 
 		// Unmount all existing Workshop content and remount it in the loop below.
-		erase_if(vfs_stack->mounts, [](const vanilla::Mount& mount) { return mount.meta.steamWorkshopId != 0; });
+		std::erase_if(vfs_stack->mounts, [](const vanilla::Mount& mount) { return mount.meta.steamWorkshopId != 0; });
 
 		uint32_t subscribedCount = SteamUGC()->GetNumSubscribedItems();
 		subscribedItemIds.resize(subscribedCount);
@@ -356,11 +364,11 @@ public:
 			{
 				if (SteamUGC()->DownloadItem(fileId, false))
 				{
-					SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "workshop download %llu started", fileId);
+					LogInfo("workshop download %llu started", fileId);
 				}
 				else
 				{
-					SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "workshop download %llu failed to start", fileId);
+					LogError("workshop download %llu failed to start", fileId);
 				}
 			}
 			else if ((state & k_EItemStateInstalled) && (state & k_EItemStateSubscribed) && !(state & k_EItemStateDownloadPending))
@@ -368,17 +376,17 @@ public:
 				char dirname[1024];
 				if (SteamUGC()->GetItemInstallInfo(fileId, nullptr, dirname, std::size(dirname), nullptr))
 				{
-					SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "workshop: %s", dirname);
+					LogInfo("workshop: %s", dirname);
 					vfs_stack->push_back(vanilla::open_stdio(dirname), "", { vanilla::VfsSourceKind::Addon, fileId });
 				}
 				else
 				{
-					SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "workshop %llu: GetItemInstallInfo failed", fileId);
+					LogError("workshop %llu: GetItemInstallInfo failed", fileId);
 				}
 			}
 			else
 			{
-				SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "workshop %llu: state is %" PRIu32, fileId, state);
+				LogInfo("workshop %llu: state is %" PRIu32, fileId, state);
 			}
 		}
 
@@ -393,12 +401,12 @@ public:
 			workshopStatus = status.str();
 		}
 
-		SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "workshop end");
+		LogDebug("workshop end");
 	}
 
 	STEAM_CALLBACK(SteamManagerImpl, on_subscriptions_change, UserSubscribedItemsListChanged_t)
 	{
-		SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "subscriptions changed for %u", pParam->m_nAppID);
+		LogDebug("subscriptions changed for %u", pParam->m_nAppID);
 		if (pParam->m_nAppID == SteamUtils()->GetAppID())
 		{
 			MountWorkshopContent();
@@ -409,7 +417,7 @@ public:
 	{
 		if (pParam->m_eResult == k_EResultOK)
 		{
-			SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "workshop download %llu succeeded", pParam->m_nPublishedFileId);
+			LogInfo("workshop download %llu succeeded", pParam->m_nPublishedFileId);
 			if (pParam->m_unAppID == SteamUtils()->GetAppID())
 			{
 				MountWorkshopContent();
@@ -417,7 +425,7 @@ public:
 		}
 		else
 		{
-			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "workshop download %llu failed: %d", pParam->m_nPublishedFileId, pParam->m_eResult);
+			LogError("workshop download %llu failed: %d", pParam->m_nPublishedFileId, pParam->m_eResult);
 		}
 	}
 
@@ -433,7 +441,7 @@ public:
 		{
 			playtimeTrackingId = meta.steamWorkshopId;
 		}
-		SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "StartPlaytimeTracking(%s) = %llu", fullFilename ? fullFilename : "nullptr", playtimeTrackingId);
+		LogDebug("StartPlaytimeTracking(%s) = %llu", fullFilename ? fullFilename : "nullptr", playtimeTrackingId);
 		if (playtimeTrackingId)
 		{
 			SteamUGC()->StartPlaytimeTracking(&playtimeTrackingId, 1);
@@ -442,7 +450,7 @@ public:
 
 	void StopPlaytimeTracking() override
 	{
-		SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "StopPlaytimeTracking");
+		LogDebug("StopPlaytimeTracking");
 		SteamUGC()->StopPlaytimeTrackingForAllItems();
 	}
 
@@ -486,9 +494,8 @@ public:
 			AddDetail(PackWorldProgress(worldProgress));
 
 			score = 0;
-			for (int i = 0; i < world->numMaps; ++i)
+			for (const Map *map : world->Maps())
 			{
-				Map* map = world->map[i];
 				// Pack per-level top score, character, and difficulty into extra slots.
 				// HUB levels are skipped, but unscored levels get explicit zeroes.
 				if (!(map->flags & MAP_HUB))
@@ -522,9 +529,8 @@ public:
 
 			score = 0;
 			int mapsMissed = 0;
-			for (int i = 0; i < world->numMaps; ++i)
+			for (const Map *map : world->Maps())
 			{
-				Map* map = world->map[i];
 				// Pack per-level top time, character, and difficulty into extra slots.
 				// HUB levels are skipped, but unscored levels get explicit all-ones.
 				if (!(map->flags & MAP_HUB))
@@ -584,7 +590,7 @@ public:
 		world_t world;
 		if (!LoadWorld(&world, fullFilename.c_str()))
 		{
-			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "UploadWorldScore(%s): bad LoadWorld", worldFilename);
+			LogError("UploadWorldScore(%s): bad LoadWorld", worldFilename);
 			return;
 		}
 
@@ -592,7 +598,7 @@ public:
 		{
 			if (!VerifyLevel(world.map[i]))
 			{
-				SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "UploadWorldScore(%s): map #%02d not verified", worldFilename, i);
+				LogError("UploadWorldScore(%s): map #%02d not verified", worldFilename, i);
 				return;
 			}
 		}
@@ -600,7 +606,7 @@ public:
 		worldData_t* progress = GetWorldProgressNoCreate(worldFilename);
 		if (!progress)
 		{
-			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "UploadWorldScore(%s): no progress", worldFilename);
+			LogError("UploadWorldScore(%s): no progress", worldFilename);
 			return;
 		}
 
@@ -623,7 +629,7 @@ public:
 	{
 		leaderboardIdScore = leaderboardIdTime = 0;
 
-		SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "PrepWorldLeaderboard(%s)", fullFilename);
+		LogDebug("PrepWorldLeaderboard(%s)", fullFilename);
 		findScoreCall.Set(SteamUserStats()->FindLeaderboard(fullFilename), this, &SteamManagerImpl::FindScoreCallback);
 		std::string buf = fullFilename;
 		buf.append("/time");
@@ -676,11 +682,7 @@ SteamManager* SteamManager::Init(const char* appId)
 	if (appId && !getenv("SteamAppId"))
 	{
 		// setenv is wildly non-threadsafe, so do this before spawning threads
-#ifdef _WIN32
-		_putenv_s("SteamAppId", appId);
-#else
-		setenv("SteamAppId", appId, 0);
-#endif
+		SDL_setenv_unsafe("SteamAppId", appId, 0);
 	}
 
 	if (SteamAPI_Init())
@@ -701,7 +703,7 @@ SteamManager* SteamManager::Init(const char* appId)
 	return gSteamManager.get();
 }
 
-SteamManager* SteamManager::Get()
+SteamManager* Steam()
 {
 	return gSteamManager.get();
 }

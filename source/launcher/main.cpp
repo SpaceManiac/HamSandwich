@@ -8,12 +8,12 @@
 #include <string>
 #include <fstream>
 #include <sstream>
-#include <SDL.h>
-#include <SDL_opengl.h>
-#include <SDL_image.h>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
 #include <imgui.h>
-#include <imgui_impl_sdl.h>
-#include <imgui_impl_opengl2.h>
+#include <imgui_impl_sdl3.h>
+#include <imgui_impl_sdlrenderer3.h>
 #include <json.h>
 #include <curl/curl.h>
 #include "jamulfont.h"
@@ -71,7 +71,7 @@ extern const size_t embed_verdana_size;
 void Verdana(ImGuiIO* io)
 {
 	mfont_t jamfont;
-	if (FontLoad(owned::SDL_RWFromConstMem(embed_verdana, embed_verdana_size).get(), &jamfont) != FONT_OK)
+	if (FontLoad(owned::SDL_IOFromConstMem(embed_verdana, embed_verdana_size).get(), &jamfont) != FONT_OK)
 		return;
 
 	ImFontConfig config;
@@ -90,24 +90,25 @@ void Verdana(ImGuiIO* io)
 
 	for (int c = 0; c < jamfont.numChars; ++c)
 	{
-		if (const ImFontAtlasCustomRect* rect = io->Fonts->GetCustomRectByIndex(rect_ids[c]))
+		ImFontAtlasRect rect;
+		io->Fonts->GetCustomRect(rect_ids[c], &rect);
+		auto chrWidth = *(jamfont.chars[c]);
+		auto src = jamfont.chars[c] + 1;
+		for (int y = 0; y < jamfont.height; y++)
 		{
-			auto chrWidth = *(jamfont.chars[c]);
-			auto src = jamfont.chars[c] + 1;
-			for (int y = 0; y < jamfont.height; y++)
-			{
-				ImU32* dst = (ImU32*)tex_pixels + (rect->Y + y + 1) * tex_width + (rect->X);
+			ImU32* dst = (ImU32*)tex_pixels + (rect.y + y + 1) * tex_width + (rect.x);
 
-				for (int x = 0; x < chrWidth; x++)
-				{
-					if (*src)
-						*dst = IM_COL32(255, 255, 255, 255);
-					dst++;
-					src++;
-				}
+			for (int x = 0; x < chrWidth; x++)
+			{
+				if (*src)
+					*dst = IM_COL32(255, 255, 255, 255);
+				dst++;
+				src++;
 			}
 		}
 	}
+
+	FontFree(&jamfont);
 }
 
 // Embedded metadata json and embedded icons for each game.
@@ -124,28 +125,15 @@ const extern Icon embed_icons[];
 
 struct LoadedIcon
 {
-	GLuint texture = 0;
+	SDL_Texture* texture = nullptr;
 	int width = 0, height = 0;
 
 	LoadedIcon() {}
-	explicit LoadedIcon(SDL_Surface* img)
+	explicit LoadedIcon(SDL_Renderer *renderer, SDL_Surface *img)
 	{
 		width = img->w;
 		height = img->h;
-		glGenTextures(1, &texture);
-		glBindTexture(GL_TEXTURE_2D, texture);
-
-		// Setup filtering parameters for display
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); // This is required on WebGL for non power-of-two textures
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); // Same
-
-		// Upload pixels into texture
-#if defined(GL_UNPACK_ROW_LENGTH) && !defined(__EMSCRIPTEN__)
-		glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-#endif
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img->w, img->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, img->pixels);
+		texture = SDL_CreateTextureFromSurface(renderer, img);
 	}
 };
 
@@ -569,7 +557,7 @@ struct Launcher
 void CopyToAddonsFolder(std::string_view addonsFolder, std::string_view sourcePath)
 {
 	// .zip files only
-	if (!vanilla::ends_with(sourcePath, ".zip"))
+	if (!sourcePath.ends_with(".zip"))
 	{
 		return;
 	}
@@ -954,24 +942,20 @@ int main(int argc, char** argv)
 
 	// Setup SDL
 	// (Some versions of SDL before <2.0.10 appears to have performance/stalling issues on a minority of Windows systems,
-	// depending on whether SDL_INIT_GAMECONTROLLER is enabled or disabled.. updating to latest version of SDL is recommended!)
-	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_GAMECONTROLLER) != 0)
+	// depending on whether SDL_INIT_GAMEPAD is enabled or disabled.. updating to latest version of SDL is recommended!)
+	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
 	{
-		printf("Error: %s\n", SDL_GetError());
+		printf("SDL_Init: %s\n", SDL_GetError());
 		return -1;
 	}
 
 	// Setup window
-	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-	SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
-	SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_OPENGL | SDL_WINDOW_ALLOW_HIGHDPI);
-	SDL_Window* window = SDL_CreateWindow("HamSandwich Launcher", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1024, 480, window_flags);
-	SDL_GLContext gl_context = SDL_GL_CreateContext(window);
-	SDL_GL_MakeCurrent(window, gl_context);
-	SDL_GL_SetSwapInterval(1); // Enable vsync
+	SDL_WindowFlags window_flags = (SDL_WindowFlags)(SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN);
+	SDL_Window* window = SDL_CreateWindow("HamSandwich Launcher", 1024, 480, window_flags);
+	SDL_Renderer* renderer = SDL_CreateRenderer(window, nullptr);
+	SDL_ShowWindow(window);
+	bool vsync = true; // Enable vsync initially.
+	SDL_SetRenderVSync(renderer, vsync);
 
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
@@ -986,8 +970,8 @@ int main(int argc, char** argv)
 	//ImGui::StyleColorsClassic();
 
 	// Setup Platform/Renderer backends
-	ImGui_ImplSDL2_InitForOpenGL(window, gl_context);
-	ImGui_ImplOpenGL2_Init();
+	ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
+	ImGui_ImplSDLRenderer3_Init(renderer);
 
 	// Load Fonts
 	// - If no fonts are loaded, dear imgui will use the default font. You can also load multiple fonts and use ImGui::PushFont()/PopFont() to select them.
@@ -1011,16 +995,16 @@ int main(int argc, char** argv)
 	{
 		if (game.icon)
 		{
-			auto img = ReadIcoFile(owned::SDL_RWFromConstMem(game.icon->data, game.icon->size), 32);
+			auto img = ReadIcoFile(owned::SDL_IOFromConstMem(game.icon->data, game.icon->size), 32);
 			if (img)
 			{
 				// For best results, bake a 32x32 PNG frame into the .ico file.
 				// OpenGL will handle any necessary up- or down-scaling.
-				game.loaded_icon = LoadedIcon(img.get());
+				game.loaded_icon = LoadedIcon(renderer, img.get());
 			}
 			else
 			{
-				printf("Failed to load %s icon: %s\n", game.id.c_str(), IMG_GetError());
+				printf("Failed to load %s icon: %s\n", game.id.c_str(), SDL_GetError());
 			}
 		}
 	}
@@ -1030,23 +1014,25 @@ int main(int argc, char** argv)
 		const Icon* icon = launcher.icons_by_id["jspedit"];
 		if (icon)
 		{
-			auto img = ReadIcoFile(owned::SDL_RWFromConstMem(icon->data, icon->size), 32);
+			auto img = ReadIcoFile(owned::SDL_IOFromConstMem(icon->data, icon->size), 32);
 			if (img)
 			{
-				jspedit_icon = LoadedIcon(img.get());
+				jspedit_icon = LoadedIcon(renderer, img.get());
 			}
 		}
 	}
-
-	// Our state
-	ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 0.00f);
 
 	// Main loop
 	bool done = false;
 	while (!done)
 	{
 		int running_downloads = launcher.update_transfers();
-		SDL_GL_SetSwapInterval(running_downloads ? 0 : 1); // Enable vsync iff nothing is downloading.
+		bool newVsync = running_downloads == 0; // Enable vsync iff nothing is downloading.
+		if (vsync != newVsync)
+		{
+			vsync = newVsync;
+			SDL_SetRenderVSync(renderer, vsync);
+		}
 
 		// Poll and handle events (inputs, window resize, etc.)
 		// You can read the io.WantCaptureMouse, io.WantCaptureKeyboard flags to tell if dear imgui wants to use your inputs.
@@ -1056,16 +1042,13 @@ int main(int argc, char** argv)
 		SDL_Event event;
 		while (SDL_PollEvent(&event))
 		{
-			ImGui_ImplSDL2_ProcessEvent(&event);
-			if (event.type == SDL_QUIT)
+			ImGui_ImplSDL3_ProcessEvent(&event);
+			if (event.type == SDL_EVENT_QUIT)
 				done = true;
-			if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_CLOSE && event.window.windowID == SDL_GetWindowID(window))
+			else if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && event.window.windowID == SDL_GetWindowID(window))
 				done = true;
-			if (event.type == SDL_DROPFILE)
-			{
-				CopyToAddonsFolder(launcher.current_game->addons_folder, event.drop.file);
-				SDL_free(event.drop.file);
-			}
+			else if (event.type == SDL_EVENT_DROP_FILE)
+				CopyToAddonsFolder(launcher.current_game->addons_folder, event.drop.data);
 		}
 
 		int windowWidth, windowHeight;
@@ -1073,8 +1056,8 @@ int main(int argc, char** argv)
 		SDL_GetWindowSize(window, &windowWidth, &windowHeight);
 
 		// Start the Dear ImGui frame
-		ImGui_ImplOpenGL2_NewFrame();
-		ImGui_ImplSDL2_NewFrame();
+		ImGui_ImplSDLRenderer3_NewFrame();
+		ImGui_ImplSDL3_NewFrame();
 		ImGui::NewFrame();
 
 		ImGui::SetNextWindowPos({ 0, 0 });
@@ -1112,12 +1095,11 @@ int main(int argc, char** argv)
 					ImGui::SameLine(8);
 					ImGui::SetCursorPosY(ImGui::GetCursorPosY() + vertical_padding);
 					ImGui::Image((void*)(intptr_t)game.loaded_icon.texture, { 32, 32 });
-					ImGui::SetCursorPosY(ImGui::GetCursorPosY() - vertical_padding);
 				}
 				ImGui::SameLine(48);
-				ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (8 + vertical_padding));
+				ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8 + 2 * vertical_padding);
 				ImGui::Text("%s", game.title.c_str());
-				ImGui::SetCursorPosY(ImGui::GetCursorPosY() - (8 + vertical_padding));
+				ImGui::SetCursorPosY(ImGui::GetCursorPosY() + vertical_padding);
 				ImGui::PopID();
 			}
 
@@ -1139,12 +1121,10 @@ int main(int argc, char** argv)
 				ImGui::SameLine(8 + 2);
 				ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (vertical_padding + selectable_padding));
 				ImGui::Image((void*)(intptr_t)jspedit_icon.texture, { 32, 32 });
-				ImGui::SetCursorPosY(ImGui::GetCursorPosY() - (vertical_padding + selectable_padding));
 			}
 			ImGui::SameLine(48);
-			ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (8 + vertical_padding - selectable_padding));
+			ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8 + 2 * vertical_padding);
 			ImGui::Text("JspEdit 3");
-			ImGui::SetCursorPosY(ImGui::GetCursorPosY() - (8 + vertical_padding - selectable_padding));
 			ImGui::PopID();
 
 #ifdef GIT_VERSION
@@ -1163,7 +1143,7 @@ int main(int argc, char** argv)
 			window_title.append("###current_game");
 			ImGui::Begin(window_title.c_str(), nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoFocusOnAppearing);
 
-			float paneWidth = ImGui::GetContentRegionAvail().x + 16;
+			float paneWidth = ImGui::GetContentRegionAvail().x + 8;
 
 			// ----------------------------------------------------------------
 			// Play button
@@ -1364,12 +1344,10 @@ int main(int argc, char** argv)
 
 		// Rendering
 		ImGui::Render();
-		glViewport(0, 0, (int)io.DisplaySize.x, (int)io.DisplaySize.y);
-		glClearColor(clear_color.x * clear_color.w, clear_color.y * clear_color.w, clear_color.z * clear_color.w, clear_color.w);
-		glClear(GL_COLOR_BUFFER_BIT);
-		//glUseProgram(0); // You may want this if using this code in an OpenGL 3+ context where shaders may be bound
-		ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
-		SDL_GL_SwapWindow(window);
+		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+		SDL_RenderClear(renderer);
+		ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
+		SDL_RenderPresent(renderer);
 
 		if (launcher.current_game && launcher.current_game->is_ready_to_play())
 		{
@@ -1393,11 +1371,11 @@ int main(int argc, char** argv)
 	launcher.downloads.reset();
 	curl_global_cleanup();
 
-	ImGui_ImplOpenGL2_Shutdown();
-	ImGui_ImplSDL2_Shutdown();
+	ImGui_ImplSDLRenderer3_Shutdown();
+	ImGui_ImplSDL3_Shutdown();
 	ImGui::DestroyContext();
 
-	SDL_GL_DeleteContext(gl_context);
+	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
 	SDL_Quit();
 

@@ -13,7 +13,7 @@
  -MT_ANIMAL	 -MT_HUMAN		 -MT_URBAN		-MT_AQUATIC	 -MT_UNDERSEA
  -MT_FLYING  -MT_HIGHTECH	 -MT_BITS		-MT_MYSTIC	 -MT_SLEEPLESS	-MT_LOONY
 */
-extern monsterType_t monsType[NUM_MONSTERS]; // see monsterlist.cpp
+extern MonsterType monsType[NUM_MONSTERS]; // see monsterlist.cpp
 
 void InitMonsters(void)
 {
@@ -56,11 +56,6 @@ void ExitMonsters(void)
 	}
 }
 
-const monsterType_t *GetMonsterType(dword type)
-{
-	return &monsType[type];
-}
-
 void ChangeOffColor(dword type,byte from,byte to)
 {
 	monsType[type].fromCol=from;
@@ -93,7 +88,7 @@ const byte *MonsterAnim(dword type,byte anim)
 	return monsType[type].anim[anim];
 }
 
-word MonsterFlags(dword type,byte aiType)
+MonsterFlags_ MonsterFlags(dword type,dword aiType)
 {
 	if(aiType==MONS_BOUAPHA && player.weapon==WPN_PWRARMOR)
 		return monsType[MONS_PWRBOUAPHA].flags;
@@ -102,7 +97,7 @@ word MonsterFlags(dword type,byte aiType)
 	return monsType[type].flags;
 }
 
-byte MonsterFrames(dword type,byte aiType)
+byte MonsterFrames(dword type,dword aiType)
 {
 	if(aiType==MONS_BOUAPHA && player.weapon==WPN_PWRARMOR)
 		return monsType[MONS_PWRBOUAPHA].framesPerDir;
@@ -121,26 +116,85 @@ word MonsterHP(dword type)
 	return monsType[type].hp;
 }
 
-char *MonsterName(short type)
+const char *MonsterName(short type)
 {
-	static char tmp[16];
+	// These special monster IDs used in specials have hardcoded names.
+	switch (type)
+	{
+	case MONS_ANYBODY:
+		return "Anybody";
+	case MONS_GOODGUY:
+		return "Goodguy";
+	case MONS_BADGUY:
+		return "Badguy";
+	case MONS_NONPLAYER:
+		return "Non-player";
+	case MONS_PLAYER:
+		return "Player";
+	case MONS_TAGGED:
+		return "Tagged";
+	}
+	// These monsters have different names in the editor.
+	if (editing)
+	{
+		switch (type)
+		{
+		case MONS_ROLLER2:
+			return "Roly Poly Rvs";
+		case MONS_ROLLER4:
+			return "Rumbly Tumbly Rvs";
+		case MONS_SNOWBALL2:
+			return "Snowball Rvs";
+		case MONS_PUFFYFISH2:
+			return "Puffyfish Rvs";
+		case MONS_GENERATOR1:
+			return "Generator-1s";
+		case MONS_GENERATOR2:
+			return "Generator-5s";
+		case MONS_GENERATOR3:
+			return "Generator-15s";
+		case MONS_GENERATOR4:
+			return "Generator-30s";
+		case MONS_FRIENDLY2:
+			return "Buddy Bunny:Determined";
+		case MONS_FOLLOWBUNNY:
+			return "Buddy Bunny:Follow";
+		case MONS_SNKYSHRK2:
+			return "Sneaky Shark: Chest";
+		case MONS_UNDERZOID:
+			return "Aquazoid Underwater";
+		case MONS_PATCH2:
+			return "Pumpkin Patch Fast";
+		case MONS_UNDERMAGMA:
+			return "Magmazoid Underwater";
+		case MONS_PARKED2:
+			return "Parked Car2";
+		case MONS_TRAFFIC:
+			return "Traffic: Clockwise";
+		case MONS_TRAFFIC2:
+			return "Traffic: Counterclockwise";
+		case MONS_PATROLLR:
+			return "Patrol Mumble Horiz.";
+		case MONS_PATROLUD:
+			return "Patrol Mumble Vert.";
+		case MONS_DPATROLLR:
+			return "Death Patrol Horiz.";
+		case MONS_DPATROLUD:
+			return "Death Patrol Vert.";
+		}
+	}
+	// Otherwise the monster name is in its type definition.
+	return monsType[type].name;
+}
 
-	if(type==MONS_ANYBODY)
-		strcpy(tmp,"Anybody");
-	else if(type==MONS_GOODGUY)
-		strcpy(tmp,"Goodguy");
-	else if(type==MONS_BADGUY)
-		strcpy(tmp,"Badguy");
-	else if(type==MONS_NONPLAYER)
-		strcpy(tmp,"Non-player");
-	else if(type==MONS_PLAYER)
-		strcpy(tmp,"Player");
-	else if(type==MONS_TAGGED)
-		strcpy(tmp,"Tagged");
-	else
-		return monsType[type].name;
+Monster_AIFunc MonsterAI(dword type)
+{
+	return monsType[type].AI;
+}
 
-	return tmp;
+int8_t MonsterBrightnessChange(dword type)
+{
+	return monsType[type].brtChg;
 }
 
 void LoadMySprite(dword type)
@@ -407,7 +461,7 @@ int InstaRenderScannedMonster(int x,int y,dword type,char bright,MGLDraw *mgl)
 	return curSpr->height;
 }
 
-dword MonsterTheme(dword type)
+MonsterThemes MonsterTheme(dword type)
 {
 	return monsType[type].theme;
 }
@@ -415,7 +469,7 @@ dword MonsterTheme(dword type)
 // AI auxiliary functions to make it simple
 //---------------------------------------------
 
-inline void FaceGoodguy(Guy *me,Guy *goodguy)
+void FaceGoodguy(Guy *me,Guy *goodguy)
 {
 	if(goodguy->x<me->x-FIXAMT*16)
 	{
@@ -451,7 +505,7 @@ int RangeToTarget(Guy *me,Guy *goodguy)
 
 // this version doesn't insta-face, it rotates toward the right facing, and it has much
 // more leeway than the 16 pixels of the other (it's for bigger creatures)
-inline void FaceGoodguy2(Guy *me,Guy *goodguy)
+void FaceGoodguy2(Guy *me,Guy *goodguy)
 {
 	int desired;
 	int diff,dir;
@@ -491,7 +545,6 @@ inline void FaceGoodguy2(Guy *me,Guy *goodguy)
 		if(diff>4)
 		{
 			dir=-1;
-			diff=8-diff;
 		}
 		else
 			dir=1;
@@ -502,7 +555,6 @@ inline void FaceGoodguy2(Guy *me,Guy *goodguy)
 		if(diff>4)
 		{
 			dir=1;
-			diff=8-diff;
 		}
 		else
 			dir=-1;
@@ -510,7 +562,7 @@ inline void FaceGoodguy2(Guy *me,Guy *goodguy)
 	me->facing=(me->facing+dir)&7;
 }
 
-inline void FaceGoodguy3(Guy *me,Guy *goodguy)
+void FaceGoodguy3(Guy *me,Guy *goodguy)
 {
 	int desired;
 	int diff,dir;
@@ -556,7 +608,6 @@ inline void FaceGoodguy3(Guy *me,Guy *goodguy)
 		if(diff>4)
 		{
 			dir=-1;
-			diff=8-diff;
 		}
 		else
 			dir=1;
@@ -567,7 +618,6 @@ inline void FaceGoodguy3(Guy *me,Guy *goodguy)
 		if(diff>4)
 		{
 			dir=1;
-			diff=8-diff;
 		}
 		else
 			dir=-1;
@@ -636,59 +686,3 @@ void FlailLock(Guy *me)
 		me->facing=(parentangle+dir*2)&15;
 	}
 }
-
-void WanderAI(Guy *me,int wanderRate,int wanderTime,int unWanderRate,Map *map,world_t *world,Guy *goodguy,int speed)
-{
-	if(me->action==ACTION_BUSY)
-		return;
-
-	if(me->mind==0)		// when mind=0, singlemindedly lumber towards Bouapha
-	{
-		FaceGoodguy(me,goodguy);
-
-		me->dx=(Cosine(me->facing*32)*speed)/FIXAMT;
-		me->dy=(Sine(me->facing*32)*speed)/FIXAMT;
-		if(me->seq!=ANIM_MOVE)
-		{
-			me->seq=ANIM_MOVE;
-			me->frm=0;
-			me->frmTimer=0;
-			me->frmAdvance=128;
-		}
-		if(Random(wanderRate)==0)
-		{
-			me->mind=1;		// occasionally wander
-			me->mind1=1;
-		}
-	}
-	else if(me->mind==1)	// random wandering
-	{
-		if(!(me->mind1--))	// time to get a new direction
-		{
-			if((goodguy) && Random(unWanderRate)==0)
-				me->mind=0;	// get back on track
-			else
-				me->facing=(byte)Random(8);
-			me->mind1=(byte)Random(wanderTime)+1;
-		}
-
-		me->dx=(Cosine(me->facing*32)*speed)/FIXAMT;
-		me->dy=(Sine(me->facing*32)*speed)/FIXAMT;
-		if(me->seq!=ANIM_MOVE)
-		{
-			me->seq=ANIM_MOVE;
-			me->frm=0;
-			me->frmTimer=0;
-			me->frmAdvance=128;
-		}
-	}
-}
-
-// here be the AIs for each monster type
-//--------------------------------------------------------------------------------------
-
-#include "monsterai1.inl"
-#include "monsterai2.inl"
-#include "monsterai3.inl"
-#include "monsterai4.inl"
-#include "monsterai5.inl"

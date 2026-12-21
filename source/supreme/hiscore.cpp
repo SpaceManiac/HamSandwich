@@ -10,10 +10,6 @@
 #include "steam.h"
 #include "string_extras.h"
 
-#if __linux__ || __EMSCRIPTEN__
-#include <unistd.h>
-#endif
-
 // ---------------- Encrypting scores into strings!
 
 static const char ctab[]=
@@ -257,12 +253,14 @@ void CryptoTest(void)
 	SetupCrypto(3574,858734,298437);
 	auto f = AppdataOpen_Write("test.txt");
 	EncryptScore(&test);
-	SDL_RWprintf(f.get(),"Encrypted:\n%s\n\n",enc_score);
+	SDL_IOprintf(f.get(),"Encrypted:\n%s\n\n",enc_score);
 	DecryptScore(&test);
-	SDL_RWprintf(f.get(),"Decrypted:\n");
-	SDL_RWprintf(f.get(),"name: %s\nchecksum: %u\n\n",test.name,test.scoreChecksum);
-	SDL_RWprintf(f.get(),"memcmp: %d\n",memcmp(&test,&test2,sizeof(score_t)));
+	SDL_IOprintf(f.get(),"Decrypted:\n");
+	SDL_IOprintf(f.get(),"name: %s\nchecksum: %u\n\n",test.name,test.scoreChecksum);
+	SDL_IOprintf(f.get(),"memcmp: %d\n",memcmp(&test,&test2,sizeof(score_t)));
 	ExitCrypto();
+	f.reset();
+	AppdataSync();
 }
 
 // --------------- CHECKSUMMING FUNCTIONS
@@ -309,7 +307,7 @@ void AddToSum(dword i)
 	AddToSum((byte)(i&255));
 }
 
-void AddToSum(char *s)
+void AddToSum(const char *s)
 {
 	int i;
 
@@ -317,76 +315,74 @@ void AddToSum(char *s)
 		AddToSum((byte)s[i]);
 }
 
-dword ChecksumMap(Map *map)
+dword ChecksumMap(const Map *map)
 {
-	int i,j;
-
 	ResetChecksum();
 
 	AddToSum(map->name);
 
 	AddToSum(map->numBrains);
 	AddToSum(map->numCandles);
-	AddToSum(map->flags);
+	AddToSum((word)map->flags); static_assert(sizeof(map->flags) == sizeof(word));
 	AddToSum(map->width);
 	AddToSum(map->height);
 	AddToSum(map->itemDrops);
 
-	for(i=0;i<map->width*map->height;i++)
+	for (const mapTile_t &target : map->Tiles())
 	{
-		AddToSum(map->map[i].floor);
-		AddToSum(map->map[i].item);
-		AddToSum(map->map[i].wall);
-		AddToSum(map->map[i].light);
+		AddToSum(target.floor);
+		AddToSum(target.item);
+		AddToSum(target.wall);
+		AddToSum(target.light);
 	}
 
-	for(i=0;i<MAX_MAPMONS;i++)
+	for (const mapBadguy_t &badguy : map->badguy)
 	{
-		if(map->badguy[i].type)
+		if (badguy.type)
 		{
-			if (map->badguy[i].type > UINT8_MAX)
-				AddToSum(map->badguy[i].type);
+			if (badguy.type > UINT8_MAX)
+				AddToSum(badguy.type);
 			else
-				AddToSum((byte) map->badguy[i].type);
-			AddToSum(map->badguy[i].x);
-			AddToSum(map->badguy[i].y);
-			AddToSum(map->badguy[i].item);
+				AddToSum((byte)badguy.type);
+			AddToSum(badguy.x);
+			AddToSum(badguy.y);
+			AddToSum(badguy.item);
 		}
 	}
 
-	for(i=0;i<MAX_SPECIAL;i++)
+	for (const special_t &special : map->special)
 	{
-		if(map->special[i].x!=255)
+		if(special.x!=255)
 		{
-			AddToSum(map->special[i].x);
-			AddToSum(map->special[i].y);
+			AddToSum(special.x);
+			AddToSum(special.y);
 
-			for(j=0;j<NUM_TRIGGERS;j++)
+			for (const trigger_t &trigger : special.trigger)
 			{
-				if(map->special[i].trigger[j].type)
+				if(trigger.type)
 				{
-					AddToSum(map->special[i].trigger[j].type);
-					AddToSum(map->special[i].trigger[j].flags);
-					AddToSum(map->special[i].trigger[j].x);
-					AddToSum(map->special[i].trigger[j].y);
-					AddToSum(map->special[i].trigger[j].value);
-					AddToSum(map->special[i].trigger[j].value2);
+					AddToSum(trigger.type);
+					AddToSum((byte)trigger.flags); static_assert(sizeof(trigger.flags) == sizeof(byte));
+					AddToSum(trigger.x);
+					AddToSum(trigger.y);
+					AddToSum(trigger.value);
+					AddToSum(trigger.value2);
 				}
 			}
 
-			for(j=0;j<NUM_EFFECTS;j++)
+			for (const effect_t &effect : special.effect)
 			{
-				if(map->special[i].effect[j].type)
+				if(effect.type)
 				{
-					AddToSum(map->special[i].effect[j].type);
-					AddToSum(map->special[i].effect[j].flags);
-					AddToSum(map->special[i].effect[j].x);
-					AddToSum(map->special[i].effect[j].y);
-					if (map->special[i].effect[j].type == EFF_SOUND)
-						AddToSum(SoundToDescIndex(map->special[i].effect[j].value));
+					AddToSum(effect.type);
+					AddToSum((byte)effect.flags); static_assert(sizeof(effect.flags) == sizeof(byte));
+					AddToSum(effect.x);
+					AddToSum(effect.y);
+					if (effect.type == EFF_SOUND)
+						AddToSum(SoundToDescIndex(effect.value));
 					else
-						AddToSum(map->special[i].effect[j].value);
-					AddToSum(map->special[i].effect[j].value2);
+						AddToSum(effect.value);
+					AddToSum(effect.value2);
 				}
 			}
 		}
@@ -516,7 +512,7 @@ void ExitHiScores(void)
 
 void SaveHiScoreFile(score_t *list,word num,const char *fname)
 {
-	owned::SDL_RWops f;
+	owned::SDL_IOStream f;
 	word i;
 
 	if(!config.hiscores)
@@ -527,7 +523,7 @@ void SaveHiScoreFile(score_t *list,word num,const char *fname)
 		f=AppdataOpen_Write(fname);
 		if(!f)
 			return;
-		SDL_RWwrite(f,&num,sizeof(word),1);
+		SDL_WriteIO(f,&num,sizeof(word));
 		f.reset();
 		AppdataSync();
 		return;
@@ -535,13 +531,13 @@ void SaveHiScoreFile(score_t *list,word num,const char *fname)
 	f=AppdataOpen_Write(fname);
 	if(!f)
 		return;
-	SDL_RWwrite(f,&num,sizeof(word),1);	// write out the number of scores
+	SDL_WriteIO(f,&num,sizeof(word));	// write out the number of scores
 
 	SetupCrypto(3574,858734,298437);
 	for(i=0;i<num;i++)			// write out each score, encrypted
 	{
 		EncryptScore(&list[i]);
-		SDL_RWwrite(f,enc_score,sizeof(char),scoreLen);
+		SDL_WriteIO(f,enc_score,scoreLen);
 	}
 	ExitCrypto();
 	f.reset();
@@ -570,7 +566,7 @@ void LoadHiScoresFile(void)
 	if(!f)
 		return;
 
-	SDL_RWread(f,&numScores,sizeof(word),1);	// read in the number of scores
+	SDL_ReadIO(f,&numScores,sizeof(word));	// read in the number of scores
 
 	if(numScores>0)
 	{
@@ -578,7 +574,7 @@ void LoadHiScoresFile(void)
 		SetupCrypto(3574,858734,298437);
 		for(i=0;i<numScores;i++)			// read in each score, encrypted
 		{
-			SDL_RWread(f,enc_score,sizeof(char),scoreLen);
+			SDL_ReadIO(f,enc_score,scoreLen);
 			DecryptScore(&hiScore[i]);		// and decrypt!
 		}
 		ExitCrypto();
@@ -601,7 +597,7 @@ void LoadHiTimesFile(void)
 	if(!f)
 		return;
 
-	SDL_RWread(f,&numTimes,sizeof(word),1);	// read in the number of scores
+	SDL_ReadIO(f,&numTimes,sizeof(word));	// read in the number of scores
 
 	if(numTimes>0)
 	{
@@ -609,7 +605,7 @@ void LoadHiTimesFile(void)
 		SetupCrypto(3574,858734,298437);
 		for(i=0;i<numTimes;i++)			// read in each score, encrypted
 		{
-			SDL_RWread(f,enc_score,sizeof(char),scoreLen);
+			SDL_ReadIO(f,enc_score,scoreLen);
 			DecryptScore(&hiTime[i]);		// and decrypt!
 		}
 		ExitCrypto();
@@ -678,7 +674,7 @@ void CreateScore(dword score,Map *map)
 	saved[3]=SCORE_NEW;
 }
 
-void GetHiScores(byte time,Map *map)
+void GetHiScores(byte time,const Map *map)
 {
 	int i,me,num;
 	score_t *list;
@@ -893,7 +889,7 @@ byte TryHighScore(void)
 	return gotRecords;
 }
 
-byte GetTopScores(score_t *winners,Map *map)
+byte GetTopScores(score_t *winners,const Map *map)
 {
 	int i,cnt;
 
@@ -911,7 +907,7 @@ byte GetTopScores(score_t *winners,Map *map)
 	return cnt;
 }
 
-byte GetTopTimes(score_t *winners,Map *map)
+byte GetTopTimes(score_t *winners,const Map *map)
 {
 	int i,cnt;
 
@@ -982,17 +978,15 @@ void DeleteScores(Map *map)
 
 void EraseHighScores(world_t *world)
 {
-	int i;
-
 	if(!config.hiscores)
 		return;
 
 	if(!world)
 		return;
 
-	for(i=0;i<world->numMaps;i++)
+	for (Map *map : world->Maps())
 	{
-		DeleteScores(world->map[i]);
+		DeleteScores(map);
 	}
 	SaveHiScores();
 }

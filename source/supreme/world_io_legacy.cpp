@@ -5,6 +5,7 @@
 #include "monster.h"
 #include "sound.h"
 #include "appdata.h"
+#include "log.h"
 
 constexpr int OLD_MAX_MAPMONS = 128;
 constexpr int OLD_MAX_SPECIAL = 32;
@@ -104,12 +105,11 @@ static void ConvertToNewWorld(world_t *world)
 
 	world->numMaps=oldWorld->numMaps;
 	strcpy(world->author,"Author Unknown!");
-	world->totalPoints=0;
 	world->numTiles=400;
 	memset(world->terrain,0,sizeof(terrain_t)*400);
 	for(i=0;i<200;i++)
 	{
-		world->terrain[i].flags=oldWorld->terrain[i].flags;
+		world->terrain[i].flags=(TileFlags)oldWorld->terrain[i].flags;
 		world->terrain[i].next=(word)oldWorld->terrain[i].next;
 	}
 
@@ -123,35 +123,35 @@ static void ConvertToNewWorld(world_t *world)
 	world->map[0]->flags|=MAP_HUB;
 }
 
-static void LoadOldMap(old_map_t *map,SDL_RWops *f)
+static void LoadOldMap(old_map_t *map,SDL_IOStream *f)
 {
-	SDL_RWread(f,&map->width,1,sizeof(int));
-	SDL_RWread(f,&map->height,1,sizeof(int));
+	SDL_ReadIO(f,&map->width,sizeof(int));
+	SDL_ReadIO(f,&map->height,sizeof(int));
 
-	SDL_RWread(f,map->name,32,sizeof(char));
-	SDL_RWread(f,map->badguy,OLD_MAX_MAPMONS,sizeof(old_mapBadguy_t));
-	SDL_RWread(f,map->special,OLD_MAX_SPECIAL,sizeof(old_special_t));
-	SDL_RWread(f,&map->song,1,1);
-	SDL_RWread(f,&map->flags,1,1);
+	SDL_ReadIO(f,map->name,32);
+	SDL_ReadIO(f,map->badguy,OLD_MAX_MAPMONS*sizeof(old_mapBadguy_t));
+	SDL_ReadIO(f,map->special,OLD_MAX_SPECIAL*sizeof(old_special_t));
+	SDL_ReadIO(f,&map->song,1);
+	SDL_ReadIO(f,&map->flags,1);
 
 	map->map=(old_mapTile_t *)calloc(sizeof(old_mapTile_t)*map->width*map->height,1);
 
-	SDL_RWread(f,map->map,map->width*map->height,sizeof(old_mapTile_t));
+	SDL_ReadIO(f,map->map,map->width*map->height*sizeof(old_mapTile_t));
 }
 
-bool Legacy_LoadWorld(world_t *world, SDL_RWops *f)
+bool Legacy_LoadWorld(world_t *world, SDL_IOStream *f)
 {
 	int i;
 
 	oldWorld=new old_world_t;
 
-	SDL_RWread(f,&oldWorld->numMaps,1,1);
-	SDL_RWread(f,&oldWorld->totalPoints,1,4);
+	SDL_ReadIO(f,&oldWorld->numMaps,1);
+	SDL_ReadIO(f,&oldWorld->totalPoints,4);
 
-	SetNumTiles(400);
-	SDL_RWread(f, GetTileData(0), 32 * 24, 400);
+	world->tilegfx.numTiles = 400;
+	SDL_ReadIO(f, world->tilegfx.GetTileData(0), 32 * 24 * 400);
 
-	SDL_RWread(f,oldWorld->terrain,200,sizeof(old_terrain_t));
+	SDL_ReadIO(f,oldWorld->terrain,200*sizeof(old_terrain_t));
 
 	for(i=0;i<24;i++)
 		oldWorld->map[i]=NULL;
@@ -189,7 +189,7 @@ static void AddTrigger(word flag,byte trigValue,special_t *me,char *msg,byte orI
 		{
 			me->trigger[i].x=me->x;
 			me->trigger[i].y=me->y;
-			me->trigger[i].flags=0;
+			me->trigger[i].flags={};
 			me->trigger[i].value=0;
 			me->trigger[i].value2=0;
 			if(i>0)
@@ -246,7 +246,7 @@ static void AddTrigger(word flag,byte trigValue,special_t *me,char *msg,byte orI
 					break;
 				case 512:	// message
 					me->effect[1].type=EFF_MESSAGE;
-					me->effect[1].flags=0;
+					me->effect[1].flags={};
 					strcpy(me->effect[1].text,msg);
 					break;
 				case 1024:	// TRG_CHAIN
@@ -382,7 +382,7 @@ static void SpecialConvert(old_special_t *old,special_t *me,Map *map)
 		me->trigger[i].x=0;
 		me->trigger[i].y=0;
 		me->trigger[i].type=TRG_NONE;
-		me->trigger[i].flags=0;
+		me->trigger[i].flags={};
 		me->trigger[i].value=0;
 		me->trigger[i].value2=0;
 	}
@@ -391,9 +391,9 @@ static void SpecialConvert(old_special_t *old,special_t *me,Map *map)
 		me->effect[i].x=0;
 		me->effect[i].y=0;
 		me->effect[i].type=EFF_NONE;
-		me->effect[i].flags=EFF_NONE;
-		me->effect[i].value=EFF_NONE;
-		me->effect[i].value2=EFF_NONE;
+		me->effect[i].flags={};
+		me->effect[i].value=0;
+		me->effect[i].value2=0;
 	}
 
 	me->uses=1;
@@ -420,7 +420,7 @@ static void SpecialConvert(old_special_t *old,special_t *me,Map *map)
 
 	me->effect[0].x=old->effectX;
 	me->effect[0].y=old->effectY;
-	me->effect[0].flags=0;
+	me->effect[0].flags={};
 	me->effect[0].type=EFF_NONE;
 	me->effect[0].value=0;
 	me->effect[0].value2=0;
@@ -440,19 +440,19 @@ static void SpecialConvert(old_special_t *old,special_t *me,Map *map)
 		case 3:	//SPC_RAISEWALL	3
 			me->effect[0].type=EFF_CHANGETILE;
 			me->effect[0].flags=EF_CONTIGUOUS;
-			me->effect[0].value=map->map[old->effectX+old->effectY*map->width].floor;
+			me->effect[0].value=map->GetTile(old->effectX, old->effectY)->floor;
 			me->effect[0].value2=old->value+199;
 			break;
 		case 4: // SPC_TOGGLEWALL	4
 			me->effect[0].type=EFF_OLDTOGGLE;
-			if(map->map[old->effectX+old->effectY*map->width].wall)
+			if(map->GetTile(old->effectX, old->effectY)->wall)
 			{
 				me->effect[0].value=old->value;
-				me->effect[0].value2=map->map[old->effectX+old->effectY*map->width].wall;
+				me->effect[0].value2=map->GetTile(old->effectX, old->effectY)->wall;
 			}
 			else
 			{
-				me->effect[0].value=map->map[old->effectX+old->effectY*map->width].floor;
+				me->effect[0].value=map->GetTile(old->effectX, old->effectY)->floor;
 				me->effect[0].value2=old->value+199;
 			}
 			break;
@@ -479,7 +479,7 @@ static void SpecialConvert(old_special_t *old,special_t *me,Map *map)
 			break;
 		case 9:	//SPC_PICTURE		9
 			me->effect[0].type=EFF_PICTURE;
-			strcpy(me->effect[0].text,old->msg);
+			ham_strcpy(me->effect[0].text,old->msg);
 			me->effect[0].value=0;
 			break;
 		case 10:	//SPC_PLAYSONG	10
@@ -510,7 +510,7 @@ static void SpecialConvert(old_special_t *old,special_t *me,Map *map)
 			me->effect[0].type=EFF_CHANGETILE;
 			me->effect[0].flags|=EF_CONTIGUOUS;
 			me->effect[0].value=old->value;
-			me->effect[0].value2=map->map[old->effectX+old->effectY*map->width].wall;
+			me->effect[0].value2=map->GetTile(old->effectX, old->effectY)->wall;
 			break;
 		case 16:	//SPC_PLAYSOUND2	16
 			me->effect[0].type=EFF_SOUND;
@@ -591,7 +591,7 @@ Map *ConvertToNewMap(old_map_t *old)
 	else
 		strcpy(m->song,"");
 
-	m->flags=0;
+	m->flags={};
 	if(old->flags&1)	// snowing
 		m->flags|=MAP_SNOWING;
 	if(old->flags&2)	// many items
@@ -649,7 +649,7 @@ Map *ConvertToNewMap(old_map_t *old)
 		// obstacles or pickups in the SWC item list.
 		if (!ValidLunaticItem(old->map[i].item))
 		{
-			SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "legacyload: %s at (%d,%d): bad item %d", old->name, i % m->width, i / m->width, old->map[i].item);
+			LogWarn("legacyload: %s at (%d,%d): bad item %d", old->name, i % m->width, i / m->width, old->map[i].item);
 			m->map[i].item = 0;
 		}
 
@@ -665,7 +665,7 @@ Map *ConvertToNewMap(old_map_t *old)
 	return m;
 }
 
-bool Legacy_GetWorldName(SDL_RWops *f, StringDestination name)
+bool Legacy_GetWorldName(SDL_IOStream *f, StringDestination name)
 {
 	char buf[32];
 
@@ -673,11 +673,11 @@ bool Legacy_GetWorldName(SDL_RWops *f, StringDestination name)
 	//   the int totalpoints, the 400 32x24 tiles,
 	//   the 200 terrain types, the width&height of map 0, and bam there it is at the name
 	//   of map 0.
-	if (SDL_RWseek(f,1+sizeof(int)+400*32*24+200*sizeof(old_terrain_t)+2*sizeof(int),RW_SEEK_SET) < 0)
+	if (SDL_SeekIO(f,1+sizeof(int)+400*32*24+200*sizeof(old_terrain_t)+2*sizeof(int),SDL_IO_SEEK_SET) < 0)
 		return false;
 
 	// read the name
-	if (SDL_RWread(f, buf, 32, 1) < 1)
+	if (SDL_ReadIO(f, buf, 32) < 32)
 		return false;
 
 	buf[31] = 0;

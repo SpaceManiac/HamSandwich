@@ -1234,17 +1234,14 @@ void MakeItSnow(Map *map)
 {
 	int wid = GetDisplayMGL()->GetWidth(), hei = GetDisplayMGL()->GetHeight();
 
-	int i;
-	int cx,cy;
-
 	// only 25% of particles may be snowflakes
 	if(Random(100)>30 || snowCount>maxParticles/4)
 		return;
 
-	GetCamera(&cx,&cy);
-	cx-=320;
-	cy-=240;
-	for(i=0;i<maxParticles;i++)
+	auto [cx, cy] = GetCamera();
+	cx-=wid/2;
+	cy-=hei/2;
+	for(int i=0;i<maxParticles;i++)
 	{
 		if(!particleList[i].Alive())
 		{
@@ -1267,17 +1264,14 @@ void MakeItRain(Map *map)
 {
 	int wid = GetDisplayMGL()->GetWidth(), hei = GetDisplayMGL()->GetHeight();
 
-	int i;
-	int cx,cy;
-
 	// only 25% of particles may be rain
 	if(Random(100)>30 || snowCount>maxParticles/4)
 		return;
 
-	GetCamera(&cx,&cy);
-	cx-=320;
-	cy-=240;
-	for(i=0;i<maxParticles;i++)
+	auto [cx, cy] = GetCamera();
+	cx-=wid/2;
+	cy-=hei/2;
+	for(int i=0;i<maxParticles;i++)
 	{
 		if(!particleList[i].Alive())
 		{

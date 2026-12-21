@@ -38,30 +38,6 @@
 #define PART_SMOKESINGLE 56	// a single puff of smoke instead of a pile (which you get if you ParticleBoom(PART_SMOKE)
 #define PART_STEAM		57	// smoke particles shot upwards at high velocity
 
-class Particle
-{
-	public:
-		Particle(void);
-		~Particle(void);
-
-		void Go(byte type,int x,int y,int z,byte angle,byte force);
-		void GoLightning(int x,int y,int x2,int y2);
-		void GoRandom(byte type,int x,int y,int z,byte force);
-		void GoExact(byte type,int x,int y,int z,byte angle,byte force);
-
-		void Update(Map *map);
-		bool Alive(void);
-
-		byte size;
-		byte type;
-		byte color;
-		int tx,ty;
-		int x,y,z;
-		int dx,dy,dz;
-		int life;
-		short num;
-};
-
 void InitParticles(int max);
 void ExitParticles(void);
 void UpdateParticles(Map *map);

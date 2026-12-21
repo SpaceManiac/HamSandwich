@@ -30,11 +30,11 @@
 
 #define PE_CHEATS	50
 
-typedef struct pauseItem_t
+struct pauseItem_t
 {
 	byte effect;
 	char text[16];
-} pauseItem_t;
+};
 
 static const pauseItem_t gamePause[]={
 	{PE_CONTINUE,"Continue"},
@@ -705,7 +705,7 @@ PauseMenuResult UpdatePauseMenu(MGLDraw *mgl)
 	}
 
 	lastKey = mgl->LastKeyPressed();
-	if(lastKey==27 || (gamepad & ~oldGamepad) & (1 << SDL_CONTROLLER_BUTTON_START))	// hit ESC to exit pause menu
+	if(lastKey==27 || (gamepad & ~oldGamepad) & (1 << SDL_GAMEPAD_BUTTON_START))	// hit ESC to exit pause menu
 	{
 		MakeNormalSound(SND_MENUSELECT);
 		lastKey=0;

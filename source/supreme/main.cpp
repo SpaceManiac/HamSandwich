@@ -34,18 +34,14 @@
 #include "steam.h"
 #include "unpickled.h"
 
-extern const HamSandwichMetadata* GetHamSandwichMetadata();
+#include <SDL3/SDL_main.h>
 
-void AfterFlip()
-{
-	SteamManager::Get()->Update();
-}
+extern const HamSandwichMetadata* GetHamSandwichMetadata();
 
 TASK(int) main(int argc, char* argv[])
 {
 	g_HamExtern.ChooseNextSong = ChooseNextSong;
 	g_HamExtern.SoundLoadOverride = SoundLoadOverride;
-	g_HamExtern.AfterFlip = AfterFlip;
 
 	bool windowedGame = false;
 	bool unpickled = false;
@@ -61,7 +57,7 @@ TASK(int) main(int argc, char* argv[])
 	AppdataInit(GetHamSandwichMetadata());
 	LoadConfig();
 	SetHamMusicEnabled(config.music && !unpickled);
-	SetJamulSoundEnabled(config.sound && !unpickled, config.numSounds);
+	SetJamulSoundEnabled(config.sound || unpickled, unpickled ? 0 : config.numSounds);
 	SteamManager::Init("2547330");
 	MGLDraw *mainmgl = new MGLDraw("Supreme With Cheese", SCRWID, SCRHEI, windowedGame || unpickled);
 	if(!mainmgl)
@@ -72,6 +68,11 @@ TASK(int) main(int argc, char* argv[])
 	if (unpickled)
 	{
 		UnpickledMain();
+		StopSong();
+		LunaticExit();
+		delete mainmgl;
+		SteamManager::Quit();
+		JamulSoundExit();
 		CO_RETURN 0;
 	}
 

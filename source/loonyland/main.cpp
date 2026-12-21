@@ -17,6 +17,8 @@
 #include "appdata.h"
 #include "steam.h"
 
+#include <SDL3/SDL_main.h>
+
 extern const HamSandwichMetadata* GetHamSandwichMetadata();
 
 TASK(int) main(int argc, char *argv[])
@@ -44,7 +46,7 @@ TASK(int) main(int argc, char *argv[])
 	bool running = true;
 	while (running)
 	{
-		DBG("Mainmenu");
+		LogVerbose("Mainmenu");
 		switch(AWAIT MainMenu(mainmgl))
 		{
 			default:

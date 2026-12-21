@@ -68,7 +68,7 @@
 #define QE_QUEST 4
 #define QE_VAR	5
 
-char *QuestName(byte quest);
+const char *QuestName(byte quest);
 
 typedef struct Convo
 {

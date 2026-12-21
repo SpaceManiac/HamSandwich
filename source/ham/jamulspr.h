@@ -5,19 +5,25 @@
 #include <vector>
 #include <memory>
 #include "jamultypes.h"
+#include "recolor.h"
 
-typedef struct SDL_RWops SDL_RWops;
+typedef struct SDL_IOStream SDL_IOStream;
 
 class MGLDraw;
 
-class sprite_t
+class HAM_API sprite_t
 {
+	sprite_t(const sprite_t &) = delete;
+	void operator=(const sprite_t &) = delete;
 public:
 	sprite_t();
-	explicit sprite_t(byte *info);
+	explicit sprite_t(const byte *info) noexcept;
 
-	bool LoadData(SDL_RWops *f);
-	bool SaveData(SDL_RWops *f) const;
+	sprite_t(sprite_t &&) noexcept = default;
+	sprite_t &operator=(sprite_t &&) noexcept = default;
+
+	bool LoadData(SDL_IOStream *f);
+	bool SaveData(SDL_IOStream *f) const;
 	void GetHeader(byte *buffer) const;
 
 	void Draw(int x, int y, MGLDraw *mgl) const;
@@ -27,6 +33,7 @@ public:
 	void DrawGhost(int x, int y, MGLDraw *mgl, char bright) const;
 	void DrawGhostBright(int x, int y, MGLDraw *mgl, char bright) const;
 	void DrawGlow(int x, int y, MGLDraw *mgl, char bright) const;
+	void Draw(int x, int y, MGLDraw *mgl, Recolor recolor) const;
 	// this makes half-height tilted black shadows (they darken by 4)
 	void DrawShadow(int x, int y, MGLDraw *mgl) const;
 
@@ -37,15 +44,19 @@ public:
 	int16_t ofsx;
 	int16_t ofsy;
 protected:
-	dword size;
 	std::vector<byte> data;
 };
 
-class sprite_set_t
+class HAM_API sprite_set_t
 {
+	sprite_set_t(const sprite_set_t &) = delete;
+	void operator=(const sprite_set_t &) = delete;
 public:
 	sprite_set_t();
 	explicit sprite_set_t(const char *fname);
+
+	sprite_set_t(sprite_set_t &&) noexcept = default;
+	sprite_set_t &operator=(sprite_set_t &&) noexcept = default;
 
 	bool Save(const char *fname) const;
 	bool Load(const char *fname);
@@ -53,12 +64,12 @@ public:
 	const sprite_t* GetSprite(int which) const;
 	word GetCount() const;
 protected:
-	std::vector<std::unique_ptr<sprite_t>> spr;
+	std::vector<sprite_t> spr;
 };
 
-void NewComputerSpriteFix(const char *fname);
+HAM_API void NewComputerSpriteFix(const char *fname);
 // x2 and y2 are inclusive.
-void SetSpriteConstraints(int x, int y, int x2, int y2);
-void ClearSpriteConstraints();
+HAM_API void SetSpriteConstraints(int x, int y, int x2, int y2);
+HAM_API void ClearSpriteConstraints();
 
 #endif

@@ -80,15 +80,15 @@ void FreeProfile(void)
 	}
 }
 
-void SavePlayLists(SDL_RWops *f)
+void SavePlayLists(SDL_IOStream *f)
 {
 	int i;
 
 	for(i=0;i<NUM_PLAYLISTS;i++)
 	{
-		SDL_RWwrite(f,&profile.playList[i].numSongs,1,sizeof(byte));
+		SDL_WriteIO(f,&profile.playList[i].numSongs,sizeof(byte));
 		if(profile.playList[i].numSongs>0)
-			SDL_RWwrite(f,profile.playList[i].song,SONGNAME_LEN,profile.playList[i].numSongs);
+			SDL_WriteIO(f,profile.playList[i].song,SONGNAME_LEN*profile.playList[i].numSongs);
 	}
 }
 
@@ -97,28 +97,28 @@ void SaveProfile(void)
 	int i,j;
 
 	auto f = AppdataOpen_Write("profile.cfg");
-	SDL_RWprintf(f.get(), "%s\n", profile.name);
+	SDL_IOprintf(f.get(), "%s\n", profile.name);
 	f.reset();
 
 	sprintf(prfName,"profiles/%s.prf",profile.name);
 	// also actually save the profile!
 	f = AppdataOpen_Write(prfName);
 	// begin fwrite(&profile, sizeof(profile_t), 1, f) emulation
-	SDL_RWwrite(f, &profile, 68, 1);
+	SDL_WriteIO(f, &profile, 68);
 	for(i = 0; i < NUM_PLAYLISTS; ++i)
 	{
-		SDL_RWwrite(f, "\0\0\0\0\0\0\0\0", 8, 1);
+		SDL_WriteIO(f, "\0\0\0\0\0\0\0\0", 8);
 	}
-	SDL_RWwrite(f, &profile.difficulty, 8, 1);
+	SDL_WriteIO(f, &profile.difficulty, 8);
 	// begin progress_t part
 	{
-		SDL_RWwrite(f, &profile.progress, 112, 1);
-		SDL_RWwrite(f, "\0\0\0\0", 4, 1);  // skip worldData_t *world
-		SDL_RWwrite(f, &profile.progress.kills, 2152 - 112 - 4, 1);
+		SDL_WriteIO(f, &profile.progress, 112);
+		SDL_WriteIO(f, "\0\0\0\0", 4);  // skip worldData_t *world
+		SDL_WriteIO(f, &profile.progress.kills, 2152 - 112 - 4);
 	}
 	// end progress_t part
-	SDL_RWwrite(f, &profile.motd, sizeof(profile.motd), 1);
-	SDL_assert(SDL_RWtell(f) == 3284);
+	SDL_WriteIO(f, &profile.motd, sizeof(profile.motd));
+	SDL_assert(SDL_TellIO(f) == 3284);
 	// end fwrite emulation
 
 	SavePlayLists(f.get());
@@ -128,11 +128,11 @@ void SaveProfile(void)
 	// so that we can save the word!
 	for(i=0;i<profile.progress.num_worlds;i++)
 	{
-		SDL_RWwrite(f, &profile.progress.world[i],76,1);
-		SDL_RWwrite(f, "\0\0\0\0", 4, 1);
+		SDL_WriteIO(f, &profile.progress.world[i],76);
+		SDL_WriteIO(f, "\0\0\0\0", 4);
 		for(j=0;j<profile.progress.world[i].levels;j++)
 		{
-			SDL_RWwrite(f, &profile.progress.world[i].level[j],sizeof(levelData_t),1);
+			SDL_WriteIO(f, &profile.progress.world[i].level[j],sizeof(levelData_t));
 		}
 	}
 	f.reset();
@@ -140,17 +140,17 @@ void SaveProfile(void)
 	firstTime=0;
 }
 
-void LoadPlayLists(SDL_RWops *f)
+void LoadPlayLists(SDL_IOStream *f)
 {
 	int i;
 
 	for(i=0;i<NUM_PLAYLISTS;i++)
 	{
-		SDL_RWread(f,&profile.playList[i].numSongs,1,sizeof(byte));
+		SDL_ReadIO(f,&profile.playList[i].numSongs,sizeof(byte));
 		if(profile.playList[i].numSongs>0)
 		{
 			profile.playList[i].song=(char *)malloc(SONGNAME_LEN*profile.playList[i].numSongs);
-			SDL_RWread(f,profile.playList[i].song,SONGNAME_LEN,profile.playList[i].numSongs);
+			SDL_ReadIO(f,profile.playList[i].song,SONGNAME_LEN*profile.playList[i].numSongs);
 			static_assert(SONGNAME_LEN == 128, "save compatibility broken; adjust this assertion if you are sure");
 		}
 		else
@@ -162,12 +162,12 @@ void LoadProfile(const char *name)
 {
 	int i,j;
 
-	strcpy(profile.name,name);
+	ham_strcpy(profile.name,name);
 	sprintf(prfName,"profiles/%s.prf",profile.name);
 
 	// save this profile as the current one.
 	auto f = AppdataOpen_Write("profile.cfg");
-	SDL_RWprintf(f.get(), "%s\n", profile.name);
+	SDL_IOprintf(f.get(), "%s\n", profile.name);
 	f.reset();
 	AppdataSync();
 
@@ -179,22 +179,22 @@ void LoadProfile(const char *name)
 		return;
 	}
 	// begin fread(&profile, sizeof(profile_t), 1, f) emulation
-	SDL_RWread(f, &profile, 68, 1);
-	SDL_RWseek(f, NUM_PLAYLISTS * 8, RW_SEEK_CUR);
+	SDL_ReadIO(f, &profile, 68);
+	SDL_SeekIO(f, NUM_PLAYLISTS * 8, SDL_IO_SEEK_CUR);
 	static_assert(NUM_PLAYLISTS == 4, "save compatibility broken; adjust this assertion if you are sure");
-	SDL_RWread(f, &profile.difficulty, 8, 1);
+	SDL_ReadIO(f, &profile.difficulty, 8);
 	// begin progress_t part
 	{
-		SDL_RWread(f, &profile.progress, 112, 1);
+		SDL_ReadIO(f, &profile.progress, 112);
 		static_assert(offsetof(progress_t, world) == 112, "save compatibility broken; adjust this assertion if you are sure");
-		SDL_RWseek(f, 4, RW_SEEK_CUR);  // skip worldData_t *world
-		SDL_RWread(f, &profile.progress.kills, 2152 - 112 - 4, 1);
+		SDL_SeekIO(f, 4, SDL_IO_SEEK_CUR);  // skip worldData_t *world
+		SDL_ReadIO(f, &profile.progress.kills, 2152 - 112 - 4);
 		//static_assert(sizeof(progress_t) == 2152 + sizeof(worldData_t*), "save compatibility broken; adjust this assertion if you are sure");
 		static_assert(NUM_PROFILE_MONSTERS == 211, "save compatibility broken; adjust this assertion if you are sure");
 	}
 	// end progress_t part
-	SDL_RWread(f, &profile.motd, sizeof(profile.motd), 1);
-	SDL_assert(SDL_RWtell(f) == 3284);
+	SDL_ReadIO(f, &profile.motd, sizeof(profile.motd));
+	SDL_assert(SDL_TellIO(f) == 3284);
 	// end fread emulation
 	LoadPlayLists(f.get());
 
@@ -205,12 +205,12 @@ void LoadProfile(const char *name)
 		profile.progress.world=(worldData_t *)malloc(sizeof(worldData_t)*profile.progress.num_worlds);
 		for(i=0;i<profile.progress.num_worlds;i++)
 		{
-			SDL_RWread(f, &profile.progress.world[i],76,1);
-			SDL_RWseek(f, 4, RW_SEEK_CUR);
+			SDL_ReadIO(f, &profile.progress.world[i],76);
+			SDL_SeekIO(f, 4, SDL_IO_SEEK_CUR);
 			profile.progress.world[i].level=(levelData_t *)malloc(sizeof(levelData_t)*profile.progress.world[i].levels);
 			for(j=0;j<profile.progress.world[i].levels;j++)
 			{
-				SDL_RWread(f, &profile.progress.world[i].level[j],sizeof(levelData_t),1);
+				SDL_ReadIO(f, &profile.progress.world[i].level[j],sizeof(levelData_t));
 			}
 		}
 	}
@@ -226,7 +226,7 @@ void LoadProfile(const char *name)
 		profile.progress.moreJoyCtrl[1]=3;
 	}
 
-	SteamManager::Get()->ProfileReady();
+	Steam()->ProfileReady();
 }
 
 byte FirstTime(void)
@@ -347,7 +347,7 @@ void DefaultControls(void)
 
 void DefaultProfile(const char *name)
 {
-	strcpy(profile.name,name);
+	ham_strcpy(profile.name,name);
 
 	profile.sound=255;
 	profile.music=128;
@@ -375,26 +375,23 @@ void DefaultProfile(const char *name)
 
 void DefaultLevelProgress(levelData_t *me,byte levelNum)
 {
-	me->flags=0;
 	me->levelNum=levelNum;
+	me->flags={};
 	me->percentage=0;
-	me->recordBaseScore=0;
 	me->recordCombo=0;
 	me->recordDestroy=0;
+	me->recordBaseScore=0;
 }
 
 levelData_t *GetLevelProgress(const char *fname,byte levelNum)
 {
-	worldData_t *w;
-	int i;
+	worldData_t *w = GetWorldProgress(fname);
 
-	w=GetWorldProgress(fname);
-
-	for(i=0;i<w->levels;i++)
+	for (levelData_t &level : w->Levels())
 	{
-		if(w->level[i].levelNum==levelNum)
+		if (level.levelNum==levelNum)
 		{
-			return &w->level[i];
+			return &level;
 		}
 	}
 
@@ -415,20 +412,16 @@ levelData_t *GetLevelProgress(const char *fname,byte levelNum)
 
 void DefaultWorldProgress(worldData_t *me,const char *fname)
 {
-	int i;
-
 	if(me->level)
 		free(me->level);
 
-	strcpy(me->filename,fname);
-	me->keychains=0;
+	ham_strcpy(me->filename,fname);
+	memset(me->var, 0, sizeof(me->var));
+	me->keychains={};
 	me->percentage=0;
 	me->levelOn=0;
-	me->level=NULL;
 	me->levels=0;
-
-	for(i=0;i<8;i++)
-		me->var[i]=0;
+	me->level=nullptr;
 }
 
 void ClearTestProgress(void)
@@ -482,11 +475,10 @@ worldData_t *GetWorldProgressNoCreate(const char *fname)
 
 byte LevelsPassed(worldData_t *world)
 {
-	int i;
 	byte total=0;
 
-	for(i=0;i<world->levels;i++)
-		if((world->level[i].flags&LF_PASSED) && !(curWorld.map[world->level[i].levelNum]->flags&(MAP_SECRET|MAP_HUB)))
+	for (const levelData_t &level : world->Levels())
+		if((level.flags&LF_PASSED) && !(curWorld.map[level.levelNum]->flags&(MAP_SECRET|MAP_HUB)))
 			total++;
 
 	return total;
@@ -494,13 +486,11 @@ byte LevelsPassed(worldData_t *world)
 
 byte LevelIsPassed(worldData_t *world,byte level)
 {
-	int i;
-
 	if(world==NULL)
 		return 0;
 
-	for(i=0;i<world->levels;i++)
-		if(world->level[i].levelNum==level && (world->level[i].flags&LF_PASSED))
+	for (const levelData_t &levelData : world->Levels())
+		if (levelData.levelNum==level && (levelData.flags&LF_PASSED))
 			return 1;
 
 	return 0;
@@ -508,28 +498,23 @@ byte LevelIsPassed(worldData_t *world,byte level)
 
 void StoreWorldResults(worldData_t *me,world_t *world)
 {
-	float newpct;
-	int i,maxPts,pts;
-
-
-	newpct=0.0f;
-	pts=0;
-	maxPts=0;
-	for(i=0;i<world->numMaps;i++)
-		if(!(world->map[i]->flags&MAP_HUB))
+	int pts=0;
+	int maxPts=0;
+	for (const Map *map : world->Maps())
+		if(!(map->flags&MAP_HUB))
 			maxPts+=1000;
 
-	for(i=0;i<me->levels;i++)
+	for (const levelData_t &level : me->Levels())
 	{
-		if(me->level[i].flags&LF_PASSED)
+		if(level.flags&LF_PASSED)
 		{
 			pts+=800;
-			if(me->level[i].flags&LF_CANDLES)
+			if(level.flags&LF_CANDLES)
 				pts+=200;
 		}
 	}
 
-	newpct=(float)pts*100.0f/(float)maxPts;
+	float newpct=(float)pts*100.0f/(float)maxPts;
 
 	if(newpct>me->percentage)
 		me->percentage=newpct;
