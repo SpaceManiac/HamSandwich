@@ -2057,9 +2057,9 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 		meleeAttacker==goodguy))
 	{
 		if(meleeAttacker==NULL)	// throwing gets half the bonus
-			damage+=(int)((TalentBonus(TLT_SNEAKATTACK)+0.5f)/2.0f);
+			damage+=DamageAmt((word)((TalentBonus(TLT_SNEAKATTACK)+0.5f)/2.0f),GOOD);
 		else
-			damage+=(int)TalentBonus(TLT_SNEAKATTACK);
+			damage+=DamageAmt((word)TalentBonus(TLT_SNEAKATTACK),GOOD);
 	}
 
 	if(damage>armor)
@@ -2961,14 +2961,14 @@ void CameraOnPlayer(byte sum)
 		}
 
 	}
-	if(player.var[VAR_CLOCKLIFE]+player.var[VAR_CLOCKLIFE2]*256>0)	// you have a clock pal!
+	if(goodguy && player.var[VAR_CLOCKLIFE]+player.var[VAR_CLOCKLIFE2]*256>0)	// you have a clock pal!
 	{
 		DeleteMonsterByType(MONS_YOURBOT);
 		g=AddGuy(goodguy->x,goodguy->y,0,MONS_YOURBOT);
 		g->hp=player.var[VAR_CLOCKLIFE]+player.var[VAR_CLOCKLIFE2]*256;
 	}
 
-	if((curWorld.terrain[curMap->map[goodguy->mapx+goodguy->mapy*curMap->width].floor].flags&TF_ICE) && EquipCount(IT_ICESKATE)==0)
+	if(goodguy && (curWorld.terrain[curMap->map[goodguy->mapx+goodguy->mapy*curMap->width].floor].flags&TF_ICE) && EquipCount(IT_ICESKATE)==0)
 	{
 		if(player.levelNum==LVL_BASKERVILLE)
 		{
@@ -3366,7 +3366,7 @@ void RandomRespawnMap(Map *map)
 		}
 		if(map->map[x+y*map->width].wall || map->map[x+y*map->width].item)
 			continue;
-		if(abs(goodguy->mapx-x)<20 && abs(goodguy->mapy-y)<20)
+		if(goodguy && abs(goodguy->mapx-x)<20 && abs(goodguy->mapy-y)<20)
 			continue;	// can't be onscreen
 
 		if(RandomAdd(x,y,map))
@@ -4455,7 +4455,7 @@ void DropMoney(int money,int x,int y)
 	}
 }
 
-void NovaGuys(byte team,int x,int y,int radius,word dmg,byte stun,word knock)
+void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,word knock)
 {
 	int i;
 	int dx,dy;
@@ -4473,7 +4473,7 @@ void NovaGuys(byte team,int x,int y,int radius,word dmg,byte stun,word knock)
 				meleeAttacker=NULL;
 				if(guys[i].GetShot(dx,dy,DamageAmt(dmg,team),curMap,&curWorld))
 				{
-					if(team==EVIL)
+					if(effect==1)
 						guys[i].GetFrozen(stun);
 					else
 						guys[i].GetStunned(stun);
@@ -4731,7 +4731,8 @@ void AddHighwayPatrolFoes(Map *map)
 			}
 			else
 			{
-				g->tag=2;
+				if (g)
+					g->tag=2;
 				tries=0;
 			}
 		}
@@ -4781,15 +4782,18 @@ void AddRumbleGuys2(Map *map,byte row,byte team)
 			}
 			else
 			{
-				if(row==0)
+				if (g)
 				{
-					g->team=GOOD;
-					g->tag=1;
-				}
-				else
-				{
-					g->team=EVIL;
-					g->tag=2;
+					if(row==0)
+					{
+						g->team=GOOD;
+						g->tag=1;
+					}
+					else
+					{
+						g->team=EVIL;
+						g->tag=2;
+					}
 				}
 				tries=0;
 			}
@@ -4834,7 +4838,7 @@ void ExplodePlagueRats(void)
 {
 	int i;
 	for(i=0;i<maxGuys;i++)
-		if(guys[i].type==MONS_MOUSE4 && guys[i].hp && (guys[i].team==GOOD))
+		if(guys[i].type==MONS_MOUSE4 && guys[i].hp && (guys[i].team==GOOD) && (guys[i].mindControl==0))
 		{
 			guys[i].hp=1;
 			guys[i].reload=0;

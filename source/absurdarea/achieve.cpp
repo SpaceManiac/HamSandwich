@@ -131,7 +131,7 @@ achieve_t achievement[100]={
 	{"Sha Thl","Yriry 15 Fuebbz Fxvyy.",ACH_SKILL,SKILL_SHROOM},
 	{"Zntvp Gevpx","Yriry 15 Raretl Fxvyy.",ACH_SKILL,SKILL_ENERGY},
 	{"Gjvfg Bs Yrzba","Yriry 10 Zvkbybtl Gnyrag.",ACH_TALENT,TLT_MIXOLOGY},
-	{"Bofrffvir","100 bs rirel Znqpnc Pelfgny.",ACH_SPECIAL,0},
+	{"Pbzchyfvir","100 gbgny Znqpnc Pelfgnyf.",ACH_SPECIAL,0},
 };
 
 static const mod_t mod[MAX_MODS]={
@@ -286,7 +286,7 @@ void RenderAchieve(MGLDraw *mgl)
 
 		CenterPrintGlow(320,304,mod[newMod[0]].name,0,0);
 
-		PrintRectBlack2(107,334,533,360,mod[newMod[0]].desc,14,0);
+		PrintRectBlack2(107,327,533,365,mod[newMod[0]].desc,14,1);
 
 		if(newMod[1]!=0)
 		{
@@ -294,7 +294,7 @@ void RenderAchieve(MGLDraw *mgl)
 
 			CenterPrintGlow(320,374,mod[newMod[1]].name,0,0);
 
-			PrintRectBlack2(107,404,533,430,mod[newMod[1]].desc,14,0);
+			PrintRectBlack2(107,397,533,435,mod[newMod[1]].desc,14,1);
 		}
 	}
 }
@@ -348,14 +348,14 @@ void CheckForNewMods(byte newAch,byte *m)
 	}
 	m[0]=0;
 	m[1]=0;
-	if(vcnt==10)
+	if(vcnt>=5)
 	{
 		m[0]=modVert[(newAch%10)];
 		if(opt.modifier[m[0]])
 			m[0]=0;
 		opt.modifier[m[0]]=1;
 	}
-	if(hcnt==10)
+	if(hcnt>=5)
 	{
 		m[1]=modHoriz[(newAch/10)];
 		if(opt.modifier[m[1]])
@@ -416,6 +416,10 @@ void AchieveCheck(void)
 		if (level >= 18)
 			Achieved(ACH_SPECIAL,27);
 		skill_max = std::max(skill_max, level);
+
+		char buf[64];
+		sprintf(buf, "skill_%d", i);
+		Steam()->SetStat(buf, level);
 	}
 	Steam()->SetStat("skill_max", skill_max);
 
@@ -664,11 +668,11 @@ void RenderAchieveMenu(byte *backScr)
 		RightPrintGlow(635,440,ConvertText(achievement[subcursor].desc),0,1);
 
 		if(opt.modifier[modHoriz[subcursor/10]] && opt.modifier[modVert[subcursor%10]])
-			sprintf(s,"Completing this row and column unlocked Modifiers \"%s\" and \"%s\".",mod[modHoriz[(subcursor/10)]].name,mod[modVert[(subcursor%10)]].name);
+			sprintf(s,"Progressing this row and column unlocked Modifiers \"%s\" and \"%s\".",mod[modHoriz[(subcursor/10)]].name,mod[modVert[(subcursor%10)]].name);
 		else if(opt.modifier[modVert[subcursor%10]])
-			sprintf(s,"Completing this column unlocked Modifier \"%s\".",mod[modVert[(subcursor%10)]].name);
+			sprintf(s,"Progressing this column unlocked Modifier \"%s\".",mod[modVert[(subcursor%10)]].name);
 		else if(opt.modifier[modHoriz[subcursor/10]])
-			sprintf(s,"Completing this row unlocked Modifier \"%s\".",mod[modHoriz[(subcursor/10)]].name);
+			sprintf(s,"Progressing this row unlocked Modifier \"%s\".",mod[modHoriz[(subcursor/10)]].name);
 		else
 			s[0]='\0';
 

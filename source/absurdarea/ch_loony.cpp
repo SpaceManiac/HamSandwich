@@ -488,9 +488,11 @@ void CastSpell(Guy *me)
 	Guy *g;
 	word w;
 	bullet_t *b;
+	byte cost;
 
 	sp=player.spell;
-	if(SpecificSkillLevel(sp)==0 || player.magic<SpecificSkillCost(1,sp))
+	cost=(byte)SpecificSkillCost(1,sp);
+	if(SpecificSkillLevel(sp)==0 || player.magic<cost)
 	{
 		// you don't have this spell or lack the magic needed
 		// effects please
@@ -499,7 +501,7 @@ void CastSpell(Guy *me)
 		return;
 	}
 
-	player.magic-=(byte)SpecificSkillCost(1,sp);
+	player.magic-=cost;
 	if(curWorld.terrain[curMap->map[me->mapx+me->mapy*curMap->width].floor].flags&TF_ICE)
 		DoMove(me,ANIM_A1,128,1,me->dx,me->dy);
 	else
@@ -544,7 +546,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -660,7 +662,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -716,7 +718,7 @@ void CastSpell(Guy *me)
 				// refund for having no target
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -732,7 +734,7 @@ void CastSpell(Guy *me)
 				// refund for failing to summon
 				MakeNormalSound(SND_MAGICFAIL);
 				ParticleBoom(PART_WHITEPOP,me->x,me->y,FIXAMT*30);
-				player.magic+=(byte)SpecificSkillCost(1,sp);
+				player.magic+=cost;
 				return;
 			}
 			else
@@ -781,7 +783,7 @@ void CastSpell(Guy *me)
 		}
 	}
 	if(!(levelDef[player.levelNum].flags&LF_TOWN))
-		TalentPoint(TLT_MEDITATION,(byte)SpecificSkillCost(1,sp));
+		TalentPoint(TLT_MEDITATION,cost);
 }
 
 byte MagicRate(void)
@@ -837,7 +839,7 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 		monsType[player.monsType].offc[1]=MGL_random(8);
 		monsType[player.monsType].offc[2]=-4+MGL_random(9);
 		if((player.timeToFinish%30)==0)
-			NovaGuys(GOOD,goodguy->x,goodguy->y,FIXAMT*50,0,20,0);
+			NovaGuys(GOOD,0,goodguy->x,goodguy->y,FIXAMT*50,0,20,0);
 	}
 	else
 	{
@@ -1338,7 +1340,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 					stun=(byte)SpecificSkillVal(0,SKILL_STOMP)*10;
 					knock=(word)SpecificSkillVal(0,SKILL_STOMP)*8*FIXAMT;
 					ShakeScreen(20);
-					NovaGuys(me->team,me->x,me->y,(int)SpecificSkillVal(1,SKILL_STOMP)*FIXAMT,(word)SpecificSkillVal(0,SKILL_STOMP)*2,stun,knock);
+					NovaGuys(me->team,0,me->x,me->y,(int)SpecificSkillVal(1,SKILL_STOMP)*FIXAMT,(word)SpecificSkillVal(0,SKILL_STOMP)*2,stun,knock);
 					me->z=1;
 					me->dz=FIXAMT*5;
 					me->dx=0;

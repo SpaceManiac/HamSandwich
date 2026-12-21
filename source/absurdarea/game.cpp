@@ -189,8 +189,8 @@ byte InitLevel(byte map)
 			SaveGame();
 	}
 	ApplyControlSettingsMem(&player.var[VAR_CONTROLS]);
-	JamulSoundVolume(player.var[VAR_SOUND]*2);
-	SetMusicVolume(player.var[VAR_MUSIC]*2);
+	JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
+	SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
 	Song(levelDef[player.levelNum].song);
 	SetupWater();
 

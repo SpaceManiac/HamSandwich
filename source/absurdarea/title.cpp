@@ -267,8 +267,8 @@ void InitMainMenu(MGLDraw *mgl)
 	GetTaps();
 	oldc=255;
 	ApplyControlSettings();
-	JamulSoundVolume(opt.sound*2);
-	SetMusicVolume(opt.music*2);
+	JamulSoundVolume(SettingToVolume(opt.sound));
+	SetMusicVolume(SettingToVolume(opt.music));
 
 	backScr=(byte *)malloc(640*480);
 	if(!backScr)
