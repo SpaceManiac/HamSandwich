@@ -351,6 +351,11 @@
 #define VAA_SURVIVAL	928 // 928: are you healing with only Survival? 1 bit = healing from 10%, 2 bit = HealGoodguy was called from Survival skill.
 #define VAA_GALEBULLET	929 // 929: number of bullets galed away
 #define VAA_BERSERKOMBO	930 // 930: number axe killed in berserk combo
+#define VAA_EXTRABARS	931 // 931-938: extra indicator bars, storing max value
+#define BAR_RESTORE		0	// 931-932: restoration timer
+#define BAR_HEATSHIELD	2	// 933-934: heat shield timer
+#define BAR_BERSERK		4	// 935-936: berserk timer
+#define BAR_PLAGUE		6	// 937-938: plague timer
 
 #define PLAYER_SKILLS	(50)	// the most skills the player can have.  Presumably the map will be setup appropriately
 #define MAX_LEVEL		(50)	// the highest level you can level up to

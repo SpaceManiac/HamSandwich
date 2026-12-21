@@ -568,6 +568,7 @@ void CastSpell(Guy *me)
 		case SKILL_RESTORE:
 			HealGoodguy((word)(SpecificSkillVal(0,SKILL_RESTORE)*SpellDamageBoost(SC_ICE)/100.0f));
 			player.invinc=(word)SpecificSkillVal(1,SKILL_RESTORE);
+			StoreWordInVars(VAA_EXTRABARS+BAR_RESTORE,player.invinc);
 			player.var[VAA_IFRAMEWHY]=2;
 			me->poison=0;
 			me->frozen=0;

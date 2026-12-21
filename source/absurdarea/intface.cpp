@@ -335,6 +335,13 @@ void RenderPlayerMeters(void)
 		lfHgt=10;
 		NewMeter(64,player.potionClock*64/PotionDuration(player.potionType,player.potionPower),lfHgt,2,y,6);
 		//NewRvsMeter(64,player.potionClock*64/PotionDuration(player.potionType,player.potionPower),17,637,29,6);
+		y+=lfHgt+1;
+	}
+	if(player.invinc && player.var[VAA_IFRAMEWHY]==2 && RetrieveWordFromVars(VAA_EXTRABARS+BAR_RESTORE))
+	{
+		lfHgt=10;
+		NewMeter(64,player.invinc*64/(int)RetrieveWordFromVars(VAA_EXTRABARS+BAR_RESTORE),lfHgt,2,y,0);	// grey invincibility meter
+		y+=lfHgt+1;
 	}
 }
 

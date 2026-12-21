@@ -2677,6 +2677,7 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 		if(player.amulet.magic==EM_GUARDIAN)
 		{
 			player.invinc=15;
+			StoreWordInVars(VAA_EXTRABARS+BAR_RESTORE,player.invinc);
 			player.var[VAA_IFRAMEWHY]=2;
 		}
 

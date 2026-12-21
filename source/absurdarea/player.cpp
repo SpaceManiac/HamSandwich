@@ -227,7 +227,6 @@ void InitPlayer(byte initWhat,byte world,byte level)
 			player.skillClock[i]=0;
 	player.var[VAA_COMBOOM]=0;
 	player.var[VAA_PLAGUERAT]=0;
-	player.var[VAA_IFRAMEWHY]=0;
 }
 
 void MadcapPlayer(void)
