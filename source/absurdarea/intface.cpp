@@ -5,6 +5,7 @@
 #include "alchemy.h"
 #include "leveldef.h"
 #include "arena.h"
+#include "skill.h"
 
 #define SPR_LIFEMETER	0
 #define SPR_IFHAMMER	1
@@ -341,6 +342,13 @@ void RenderPlayerMeters(void)
 	{
 		lfHgt=10;
 		NewMeter(64,player.invinc*64/(int)RetrieveWordFromVars(VAA_EXTRABARS+BAR_RESTORE),lfHgt,2,y,0);	// grey invincibility meter
+		y+=lfHgt+1;
+	}
+	byte hsw=HeatShieldWhich();
+	if(hsw!=255 && player.skillClock[hsw] && RetrieveWordFromVars(VAA_EXTRABARS+BAR_HEATSHIELD))
+	{
+		lfHgt=10;
+		NewMeter(64,player.skillClock[hsw]*64/(int)RetrieveWordFromVars(VAA_EXTRABARS+BAR_HEATSHIELD),lfHgt,2,y,4);	// grey invincibility meter
 		y+=lfHgt+1;
 	}
 }

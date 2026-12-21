@@ -815,7 +815,10 @@ void CastSpell(Guy *me)
 			MakeNormalSound(SND_IGNITE);
 			for(x=0;x<PLAYER_SKILLS;x++)
 				if(player.skillHave[x]==SKILL_HEATSHIELD)
+				{
 					player.skillClock[x]=(int)SpecificSkillVal(1,SKILL_HEATSHIELD);
+					StoreWordInVars(VAA_EXTRABARS+BAR_HEATSHIELD,player.skillClock[x]);
+				}
 			break;
 	}
 	if(player.amulet.magic==EM_BOKBOK)

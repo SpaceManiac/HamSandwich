@@ -1243,6 +1243,20 @@ byte HeatShieldOn(void)
 	return 0;
 }
 
+byte HeatShieldWhich(void)
+{
+	int i;
+
+	for(i=0;i<PLAYER_SKILLS;i++)
+	{
+		if(player.skillHave[i]==SKILL_HEATSHIELD && player.skillClock[i])
+		{
+			return i;
+		}
+	}
+	return 255;
+}
+
 byte StaminaCost(void)
 {
 	int i;

@@ -170,6 +170,7 @@ byte SkillHave(byte s);
 
 byte PlagueOn(void);
 byte HeatShieldOn(void);
+byte HeatShieldWhich(void);
 byte HaveTwoOfASchool(void);
 
 float SpecificSkillVal(byte w,byte s);
