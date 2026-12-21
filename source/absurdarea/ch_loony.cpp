@@ -662,6 +662,7 @@ void CastSpell(Guy *me)
 		case SKILL_BERSERK:
 			MakeNormalSound(SND_BERSERK);
 			player.berserkClock=(word)SpecificSkillVal(0,SKILL_BERSERK);
+			StoreWordInVars(VAA_EXTRABARS+BAR_BERSERK,player.berserkClock);
 			if(!(levelDef[player.levelNum].flags&LF_TOWN))
 				TalentPoint(TLT_WINDBAG,1);
 			break;

@@ -2171,7 +2171,10 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 	if(type==player.monsType && player.parka.magic==EM_LINKIN)
 	{
 		if(player.berserkClock<60*2)
+		{
 			player.berserkClock=60*2;
+			StoreWordInVars(VAA_EXTRABARS+BAR_BERSERK,60*2);
+		}
 	}
 
 	if(type==MONS_YOURBOT && player.var[VAR_CLOCKBOT-IT_LOG+IT_GOLD])
