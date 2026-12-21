@@ -169,6 +169,7 @@ byte SkillHaveASpell(void);
 byte SkillHave(byte s);
 
 byte PlagueOn(void);
+byte PlagueWhich(void);
 byte HeatShieldOn(void);
 byte HeatShieldWhich(void);
 byte HaveTwoOfASchool(void);

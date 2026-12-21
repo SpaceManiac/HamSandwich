@@ -348,14 +348,21 @@ void RenderPlayerMeters(void)
 	if(hsw!=255 && player.skillClock[hsw] && RetrieveWordFromVars(VAA_EXTRABARS+BAR_HEATSHIELD))
 	{
 		lfHgt=10;
-		NewMeter(64,player.skillClock[hsw]*64/(int)RetrieveWordFromVars(VAA_EXTRABARS+BAR_HEATSHIELD),lfHgt,2,y,4);	// grey invincibility meter
+		NewMeter(64,player.skillClock[hsw]*64/(int)RetrieveWordFromVars(VAA_EXTRABARS+BAR_HEATSHIELD),lfHgt,2,y,4);	// red heatshield meter
 		y+=lfHgt+1;
 	}
 	if(player.berserkClock && RetrieveWordFromVars(VAA_EXTRABARS+BAR_BERSERK))
 	{
 		lfHgt=10;
-		NewMeter(64,player.berserkClock*64/(int)RetrieveWordFromVars(VAA_EXTRABARS+BAR_BERSERK),lfHgt,2,y,7);	// grey invincibility meter
+		NewMeter(64,player.berserkClock*64/(int)RetrieveWordFromVars(VAA_EXTRABARS+BAR_BERSERK),lfHgt,2,y,7);	// cyan berserk meter
 		y+=lfHgt+1;
+	}
+	byte pw=PlagueWhich();
+	if(pw!=255 && player.skillClock[pw] && RetrieveWordFromVars(VAA_EXTRABARS+BAR_PLAGUE))
+	{
+		lfHgt=10;
+		NewMeter(64,player.skillClock[pw]*64/(int)RetrieveWordFromVars(VAA_EXTRABARS+BAR_PLAGUE),lfHgt,2,y,1);	// green plague meter
+		//y+=lfHgt+1;
 	}
 }
 

@@ -1229,6 +1229,20 @@ byte PlagueOn(void)
 	return 0;
 }
 
+byte PlagueWhich(void)
+{
+	int i;
+
+	for(i=0;i<PLAYER_SKILLS;i++)
+	{
+		if(player.skillHave[i]==SKILL_PLAGUE && player.skillClock[i])
+		{
+			return i;
+		}
+	}
+	return 255;
+}
+
 byte HeatShieldOn(void)
 {
 	int i;

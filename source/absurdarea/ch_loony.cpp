@@ -810,7 +810,10 @@ void CastSpell(Guy *me)
 			MakeNormalSound(SND_POISON);
 			for(x=0;x<PLAYER_SKILLS;x++)
 				if(player.skillHave[x]==SKILL_PLAGUE)
+				{
 					player.skillClock[x]=(int)SpecificSkillVal(0,SKILL_PLAGUE);
+					StoreWordInVars(VAA_EXTRABARS+BAR_PLAGUE,player.skillClock[x]);
+				}
 			break;
 		case SKILL_HEATSHIELD:
 			MakeNormalSound(SND_IGNITE);
