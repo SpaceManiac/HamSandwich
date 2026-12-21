@@ -1169,6 +1169,12 @@ void LoonyControlCommon(Guy *me,mapTile_t *mapTile,world_t *world)
 		player.var[VAA_ENERGYACH]=0;
 		AchieveNow(97);
 	}
+	if(player.var[VAA_FLAMETIMER])
+	{
+		player.var[VAA_FLAMETIMER]--;
+		if(!player.var[VAA_FLAMETIMER])
+			player.var[VAA_FLAMECOMBO]=0;
+	}
 
 	SkillsUpdate();
 

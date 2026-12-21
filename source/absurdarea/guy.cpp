@@ -2370,6 +2370,21 @@ void Guy::GetShotReal(int dx,int dy,word damage,Map *map,world_t *world)
 		mind3=1;
 	if (team==EVIL && monsType[type].location&ML_BOSS && meleeAttacker==NULL && bulletHittingType==BLT_ICECUBE)
 		AchieveNow(70);
+	if (team==EVIL && meleeAttacker==NULL && (bulletHittingType==BLT_FLAME2 ||
+				bulletHittingType==BLT_FLAMEB2 || bulletHittingType==BLT_BURNFLAME2))
+	{
+		if(player.var[VAA_FLAMETIMER]==0)
+		{
+			player.var[VAA_FLAMETIMER]=30;
+			player.var[VAA_FLAMECOMBO]=0;
+		}
+		if(player.var[VAA_FLAMECOMBO]<255-damage)
+			player.var[VAA_FLAMECOMBO]+=damage;
+		else
+			player.var[VAA_FLAMECOMBO]=255;
+		if(player.var[VAA_FLAMECOMBO]>=30)
+			AchieveNow(38);
+	}
 
 	if(hp<=0)
 	{

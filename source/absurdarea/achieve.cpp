@@ -62,7 +62,7 @@ achieve_t achievement[100]={
 	{"Znfgre Genpxre","Svaq nyy 10 Obxobxf.",ACH_SKILL,SKILL_TRACKING},				// done
 	{"Fvzcyl Onananf","Sbhaq gur Zbaxrl Tebggb.",ACH_SPECIAL,0},	// AA change
 	{"Ihygher","Yriry 5 Fpniratvat Gnyrag.",ACH_TALENT,TLT_SCAVENGING},
-	{"Ebnfg Ornfg","Yriry 15 Synzr Fxvyy.",ACH_SKILL,SKILL_FLAME},
+	{"Znfgre Synzre","Qb 30 synzr qnzntr va n frpbaq.",ACH_SKILL,SKILL_FLAME},		// done
 	{"Znfgre Yhpxre","Fryy be oernx 100 zntvp vgrzf.",ACH_SKILL,SKILL_LUCK},		// done
 	// row 5
 	{"Gbnfgznfgre","Yriry 15 Gbnfgvrf Fxvyy.",ACH_SKILL,SKILL_TOASTIES},
