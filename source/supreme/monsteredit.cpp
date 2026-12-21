@@ -315,7 +315,7 @@ void MonsterEdit_Render(int mouseX,int mouseY,MGLDraw *mgl)
 
 	CenterPrint(317,270,MonsterName(curMons),0,1);
 	mgl->FillBox(170,286,460,286,31);
-	if(profile.progress.scanned[curMons] || curMons > NUM_PROFILE_MONSTERS)
+	if(curMons > NUM_PROFILE_MONSTERS || profile.progress.scanned[curMons])
 	{
 		PrintRect(164,290,470,479,13,MonsterNotes(curMons),1);
 
