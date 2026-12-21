@@ -194,24 +194,26 @@ void LoonyHitGuy(Guy *me,int n,world_t *world)
 	if((player.axe.magic==EM_VAMPIRIC && (rand()%100)<5) || (player.axe.magic==EM_VAMPIRIC2 && (rand()%100)<10))
 	{
 		HealGoodguy(RecoverAmt(1));
-		word slurp=(word)(player.var[VAA_NUMSLURPHI])*256+player.var[VAA_NUMSLURPLO];
+		word slurp=RetrieveWordFromVars(VAA_NUMSLURP);	//(word)(player.var[VAA_NUMSLURPHI])*256+player.var[VAA_NUMSLURPLO];
 		if (slurp<65535)
 			slurp++;
 		if (slurp>=500)
 			AchieveNow(16);
-		player.var[VAA_NUMSLURPHI]=slurp/256;
-		player.var[VAA_NUMSLURPLO]=slurp%256;
+		StoreWordInVars(VAA_NUMSLURP,slurp);
+		//player.var[VAA_NUMSLURPHI]=slurp/256;
+		//player.var[VAA_NUMSLURPLO]=slurp%256;
 	}
 	if((rand()%100)<SpecificSkillVal(0,SKILL_VAMPIRE))
 	{
 		HealGoodguy(RecoverAmt(1));
-		word slurp=(word)(player.var[VAA_NUMSLURPHI])*256+player.var[VAA_NUMSLURPLO];
+		word slurp=RetrieveWordFromVars(VAA_NUMSLURP);	//(word)(player.var[VAA_NUMSLURPHI])*256+player.var[VAA_NUMSLURPLO];
 		if (slurp<65535)
 			slurp++;
 		if (slurp>=500)
 			AchieveNow(16);
-		player.var[VAA_NUMSLURPHI]=slurp/256;
-		player.var[VAA_NUMSLURPLO]=slurp%256;
+		StoreWordInVars(VAA_NUMSLURP,slurp);
+		//player.var[VAA_NUMSLURPHI]=slurp/256;
+		//player.var[VAA_NUMSLURPLO]=slurp%256;
 	}
 
 
@@ -372,13 +374,14 @@ void LoonyHitGuyThrow(float factor,word dmg,Guy *me,int n,world_t *world)
 	if((player.axe.magic==EM_VAMPIRIC && (rand()%100)<5) || (player.axe.magic==EM_VAMPIRIC2 && (rand()%100)<10))
 	{
 		HealGoodguy(RecoverAmt(1));
-		word slurp=(word)(player.var[VAA_NUMSLURPHI])*256+player.var[VAA_NUMSLURPLO];
+		word slurp=RetrieveWordFromVars(VAA_NUMSLURP);	//(word)(player.var[VAA_NUMSLURPHI])*256+player.var[VAA_NUMSLURPLO];
 		if (slurp<65535)
 			slurp++;
 		if (slurp>=500)
 			AchieveNow(16);
-		player.var[VAA_NUMSLURPHI]=slurp/256;
-		player.var[VAA_NUMSLURPLO]=slurp%256;
+		StoreWordInVars(VAA_NUMSLURP,slurp);
+		//player.var[VAA_NUMSLURPHI]=slurp/256;
+		//player.var[VAA_NUMSLURPLO]=slurp%256;
 	}
 }
 

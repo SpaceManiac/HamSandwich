@@ -1372,14 +1372,26 @@ void DodgedAttack(word damage)
 	}
 	if (player.var[VAA_IFRAMEWHY]==2)
 	{
-		word total=(word)(player.var[VAA_NUMAVOIDHI])*256+player.var[VAA_NUMAVOIDLO];
+		word total=RetrieveWordFromVars(VAA_NUMAVOID);	//(word)(player.var[VAA_NUMAVOIDHI])*256+player.var[VAA_NUMAVOIDLO];
 		if (total<65535-damage)
 			total+=damage;
 		else
 			total=65535;
 		if(total>=10000)
 			AchieveNow(92);
-		player.var[VAA_NUMAVOIDHI]=total/256;
-		player.var[VAA_NUMAVOIDLO]=total%256;
+		StoreWordInVars(VAA_NUMAVOID,total);
+		//player.var[VAA_NUMAVOIDHI]=total/256;
+		//player.var[VAA_NUMAVOIDLO]=total%256;
 	}
+}
+
+void StoreWordInVars(int v,word value)
+{
+	player.var[v]=value%256;
+	player.var[v+1]=value/256;
+}
+
+word RetrieveWordFromVars(int v)
+{
+	return (word)(player.var[v+1])*256+player.var[v];
 }

@@ -341,12 +341,10 @@
 #define VAA_PLAGUERAT	916 // 916: Number of plaguerats
 #define VAA_IFRAMEWHY	917 // 917: Why do you have iframes? 1=Dodge, 2=Restoration
 #define VAA_NUMDODGED	918 // 918: Number of attacks dodged
-#define VAA_NUMAVOIDLO	919 // 919: Amount of damage avoided with Restoration invincibility, low byte
-#define VAA_NUMAVOIDHI	920 // 920: Amount of damage avoided with Restoration invincibility, high byte
+#define VAA_NUMAVOID	919 // 919-210: Amount of damage avoided with Restoration invincibility, two bytes
 #define VAA_HEATSHKILL	921 // 921: Number killed by Heat Shield retaliation
 #define VAA_MAGICSOLD	922 // 922: Number of magic items sold or broken
-#define VAA_NUMSLURPLO	923 // 923: Number of hp absorbed by Vampirism, low byte
-#define VAA_NUMSLURPHI	924 // 924: Number of hp absorbed by Vampirism, high byte
+#define VAA_NUMSLURP	923 // 923-924: Number of hp absorbed by Vampirism, two bytes
 #define VAA_ENEMYLIFEB	925 // 925: Number of Lifeberries fed to enemies
 #define VAA_COLDWAVEID	926 // 926: "pierces" ID of the most recently cast Cold Wave
 #define VAA_COLDWAVEHIT	927 // 927: number hit with the most recently cast Cold Wave
@@ -540,5 +538,7 @@ void PlayerAddKill(byte type);
 
 byte PlayerUpgradeStatus(byte n);
 void DodgedAttack(word damage);
+void StoreWordInVars(int v,word value);	// lo, then hi
+word RetrieveWordFromVars(int v);		// lo, then hi
 
 #endif
