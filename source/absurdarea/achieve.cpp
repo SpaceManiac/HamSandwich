@@ -427,7 +427,10 @@ void AchieveCheck(void)
 		int level = SpecificSkillLevel(i);
 		//if (level >= 15)
 		//	Achieved(ACH_SKILL,i);
-		if (level >= 18)
+#if 0 // AA
+		if (level>=18)
+#endif
+		if(level>=15)
 			Achieved(ACH_SPECIAL,27);
 		skill_max = std::max(skill_max, level);
 
@@ -444,8 +447,10 @@ void AchieveCheck(void)
 	int itemstack = 0;
 	for(int i=0;i<MAX_EQUIP;i++)
 	{
+#if 0 // AA
 		if(player.items[i].count==255)
 			Achieved(ACH_SPECIAL,66);
+#endif
 		itemstack = std::max(itemstack, (int)player.items[i].count);
 	}
 	Steam()->SetStat("itemstack", itemstack);
