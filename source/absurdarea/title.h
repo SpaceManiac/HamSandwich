@@ -4,7 +4,7 @@
 #include "winpch.h"
 #include "display.h"
 
-#define VERSION_NO	       "Version 1.3 AA"
+#define VERSION_NO	       "Version 2.0 AA"
 #define COPYRIGHT_YEARS    "2007-2026"
 #define COPYRIGHT_COMPANY  "CPE Gaebler & Hamumu Games, Inc."
 
