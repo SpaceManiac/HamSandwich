@@ -4,6 +4,7 @@
 #include "glasses.h"
 #include "help.h"
 #include "achieve.h"
+#include "steam.h"
 
 talent_t talents[MAX_TALENTS]={
 	// combat talents
@@ -342,6 +343,8 @@ void TalentPoint(byte which,word amt)
 				lv=10;
 			sprintf(txt,"%s Talent is now level %d!",TalentName(which),lv);
 			NewMessage(txt,0);
+			sprintf(txt, "talent_%d", (int)which);
+			Steam()->SetStat(txt, lv);
 			MakeNormalSound(SND_TALENTUP);
 			if(goodguy)
 			{

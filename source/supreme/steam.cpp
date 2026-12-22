@@ -17,6 +17,7 @@ void SteamManager::OpenURLOverlay(const char *url)
 #include <sstream>
 #include <algorithm>
 #include <steam/steam_api.h>
+#include "extern.h"
 #include "appdata.h"
 #include "vanilla_extract.h"
 #include "game.h"
@@ -27,6 +28,11 @@ void SteamManager::OpenURLOverlay(const char *url)
 #include "progress.h"
 #include "string_extras.h"
 #include "steam_utils.inl"
+
+static void SteamAfterFlip()
+{
+	Steam()->Update();
+}
 
 // Matches Unpack* in leaderboard.cpp
 static int32_t PackWorldProgress(worldData_t* worldProgress)
@@ -140,6 +146,7 @@ class SteamManagerImpl : public SteamManager
 public:
 	~SteamManagerImpl()
 	{
+		g_HamExtern.AfterFlip = nullptr;
 		SteamAPI_Shutdown();
 	}
 
@@ -154,6 +161,8 @@ public:
 		{
 			LogError("SteamUserStats::RequestCurrentStats() failed");
 		}
+
+		g_HamExtern.AfterFlip = SteamAfterFlip;
 	}
 
 	dword oldGamepad = ~0;

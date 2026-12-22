@@ -172,11 +172,11 @@ byte InitLevel(byte map)
 				TipEvent(TIP_BEGIN);
 			else
 			{
-				player.var[VAR_TIP + 0] = 1;
+				player.var[VAR_TIP+0]=1;
 #ifdef DIRECTORS
-				if (opt.modifier[29] == 0)
+				if(opt.modifier[29]==0)
 				{
-					opt.modifier[29] = 1;	// secret modifier slot used to house whether you can hear commentary or not
+					opt.modifier[29]=1;	// secret modifier slot used to house whether you can hear commentary or not
 					player.var[VAR_COMMENTARY]=1;
 				}
 #endif
@@ -189,8 +189,8 @@ byte InitLevel(byte map)
 			SaveGame();
 	}
 	ApplyControlSettingsMem(&player.var[VAR_CONTROLS]);
-	JamulSoundVolume(player.var[VAR_SOUND]*2);
-	SetMusicVolume(player.var[VAR_MUSIC]*2);
+	JamulSoundVolume(SettingToVolume(player.var[VAR_SOUND]));
+	SetMusicVolume(SettingToVolume(player.var[VAR_MUSIC]));
 	Song(levelDef[player.levelNum].song);
 	SetupWater();
 
@@ -648,6 +648,7 @@ void HandleKeyPresses(void)
 
 TASK(byte) PlayALevel(byte map)
 {
+	static bool wasPaused;
 	int lastTime=1;
 	byte exitcode=0;
 	dword tl;
@@ -674,9 +675,13 @@ TASK(byte) PlayALevel(byte map)
 		LunaticDraw();
 		AWAIT gamemgl->Flip();
 
-		if((lastKey == 27 || GetGamepadStart()) && gameMode == GAMEMODE_PLAY && !windingDown && !windingUp)	// AA gamepad start to pause
+		bool startHeld = GetGamepadButtons() & (1<<SDL_GAMEPAD_BUTTON_START);
+		if (gameMode == GAMEMODE_PLAY && wasPaused && !startHeld)
+			wasPaused = false;
+		if((lastKey==27 || startHeld || GetGameIdle()) && gameMode==GAMEMODE_PLAY && !windingDown && !windingUp && !wasPaused)
 		{
 			FreezeGamepadStart();		// AA gamepad add
+			wasPaused = true;
 			InitPauseMenu();
 			gameMode=GAMEMODE_MENU;
 		}

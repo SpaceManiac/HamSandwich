@@ -526,10 +526,10 @@ byte UpdateShop(MGLDraw *mgl)
 	oldc=c;
 
 	HandleShopKeyPresses(mgl);
-	if(lastKey == 27 || GetGamepadStart())	// hit ESC to exit shop
+	if(lastKey==27 || (GetGamepadButtons() & (1<<SDL_GAMEPAD_BUTTON_BACK)))	// hit ESC to exit shop
 	{
 		FreezeGamepadStart();
-		lastKey = 0;	// AA fix
+		lastKey=0;
 		return 0;
 	}
 
@@ -548,7 +548,7 @@ void ChangeShopItem(byte shop,byte pos)
 			while(type!=IT_MAGICAXE && type!=IT_GOLDENAXE &&
 				type!=IT_MAGICPARKA && type!=IT_GOLDENPARKA &&
 				type!=IT_MAGICAMULET && type!=IT_GOLDENAMULET)
-				EquipCreateItem((15+(rand()%70))*(1+(player.var[VAR_MADCAP])),&type,&v1,&v2);	// make magic or golden items of random quality
+				EquipCreateItem((15+MGL_random(70))*(1+(player.var[VAR_MADCAP])),&type,&v1,&v2);	// make magic or golden items of random quality
 			player.shopInv[SHOP_BLACKMARKET][pos].type=type;
 			player.shopInv[SHOP_BLACKMARKET][pos].value=v1%256;
 			player.shopInv[SHOP_BLACKMARKET][pos].speed=((v1)/256)%256;
@@ -643,14 +643,14 @@ void ChangeShopItem(byte shop,byte pos)
 				while(type!=IT_MAGICAXE && type!=IT_AXE && type!=IT_GOLDENAXE &&
 					type!=IT_MAGICPARKA && type!=IT_PARKA && type!=IT_GOLDENPARKA &&
 					type!=IT_MAGICAMULET && type!=IT_AMULET && type!=IT_GOLDENAMULET && (type<IT_POT1 || type>IT_POT20))
-					EquipCreateItem((10+(rand()%30))*(1+(player.var[VAR_MADCAP])),&type,&v1,&v2);	// make regular or magic items of random quality up to level 40
+					EquipCreateItem((10+MGL_random(30))*(1+(player.var[VAR_MADCAP])),&type,&v1,&v2);	// make regular or magic items of random quality up to level 40
 			}
 			else
 			{
 				while(type!=IT_MAGICAXE && type!=IT_AXE &&
 					type!=IT_MAGICPARKA && type!=IT_PARKA &&
 					type!=IT_MAGICAMULET && type!=IT_AMULET && (type<IT_POT1 || type>IT_POT20))
-					EquipCreateItem((10+(rand()%30))*(1+(player.var[VAR_MADCAP])),&type,&v1,&v2);	// make regular or magic items of random quality up to level 40
+					EquipCreateItem((10+MGL_random(30))*(1+(player.var[VAR_MADCAP])),&type,&v1,&v2);	// make regular or magic items of random quality up to level 40
 			}
 			player.shopInv[SHOP_SHROOM][pos].type=type;
 			player.shopInv[SHOP_SHROOM][pos].value=v1%256;
@@ -752,8 +752,8 @@ void UpdateShopInventories(void)
 				for(i=0;i<SHOP_SIZE;i++)
 				{
 					// 10% chance for empty spot to be refilled, 1% chance for filled spot to change
-					if(((player.shopInv[j][i].type==IT_NONE && (rand()%100)<10) ||
-						(player.shopInv[j][i].type!=IT_NONE && (rand()%100)==0)) && player.shopInv[j][i].type!=IT_GLASSES)
+					if(((player.shopInv[j][i].type==IT_NONE && MGL_random(100)<10) ||
+						(player.shopInv[j][i].type!=IT_NONE && MGL_random(100)==0)) && player.shopInv[j][i].type!=IT_GLASSES)
 						ChangeShopItem(j,i);
 				}
 				SortShop(j);

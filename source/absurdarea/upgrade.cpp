@@ -284,7 +284,7 @@ void PrintUpgradeName(byte n, char* s)
 		sprintf(s, "????");
 		return;
 	}
-	
+
 	u = GetUpgrade(n);
 	if (u->level == 255)
 		sprintf(s, "%s", u->name);
@@ -295,8 +295,8 @@ void PrintUpgradeName(byte n, char* s)
 void PrintRequirements(byte n, char* s)
 {
 	upgrade_t* u;
-	char s1[16];
-	char s2[16];
+	char s1[32];
+	char s2[32];
 
 	if (n >= MAX_UPGRADES)
 	{

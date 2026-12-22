@@ -89,6 +89,7 @@ public:
 	// handy little drawing routines
 	void Box(int x, int y, int x2, int y2, byte c);
 	void FillBox(int x, int y, int x2, int y2, byte c);
+	void HueBox(int x, int y, int x2, int y2, byte hue);
 	void SelectLineH(int x, int x2, int y, byte ofs);
 	void SelectLineV(int x, int y, int y2, byte ofs);
 	void BrightBox(int x, int y, int x2, int y2, byte amt);

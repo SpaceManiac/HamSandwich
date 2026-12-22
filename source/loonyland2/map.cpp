@@ -11,6 +11,7 @@
 #include "leveldef.h"
 #include "madcap.h"
 #include "config.h"
+#include "math_extras.h"
 
 #define NUM_STARS 400
 
@@ -195,7 +196,7 @@ void Map::Init(world_t *wrld)
 		if(map[i].item>=IT_KEY1 && map[i].item<=IT_KEY5 && GotItem(map[i].item))
 			map[i].item=IT_NONE;
 		if(player.var[VAR_GOURDDEAD] && map[i].item>=IT_VINEWALL && map[i].item<=IT_VINEWALL3)
-			map[i].item=IT_DEADVINE+(rand()%2);
+			map[i].item=IT_DEADVINE+MGL_random(2);
 		if(map[i].item==IT_ENERGYBARRIER && player.var[VAR_BARRIER+map[i].tag])
 			map[i].item=IT_NONE;
 		if(map[i].item==IT_STUMP && player.var[VAR_ROPED+map[i].tag])
@@ -349,7 +350,7 @@ void Map::Update(byte mode,world_t *world)
 	UpdateWater();
 
 	timeToReset++;
-	if(timeToReset<2)
+	if(timeToReset<2 && mode != UPDATE_EDIT)
 		return;
 
 	timeToAnim++;
@@ -428,13 +429,13 @@ void Map::Update(byte mode,world_t *world)
 					}
 				}
 			}
-			if(player.var[VAR_GOURDDEAD] && map[i].item>=IT_VINEWALL && map[i].item<=IT_VINEWALL3 && (rand()%1000)==0)
+			if(player.var[VAR_GOURDDEAD] && map[i].item>=IT_VINEWALL && map[i].item<=IT_VINEWALL3 && MGL_random(1000)==0)
 				map[i].item=IT_DEADVINE+map[i].item-IT_VINEWALL;	// randomly kill the vines over time
 			if(mode!=UPDATE_FADE)
 			{
 				if(map[i].item>=IT_SHROOM && map[i].item<=IT_SHROOMPATCH2 && config.shading==1)
 					BrightTorch(x,y,5,6);
-				if(rand()%2 && (map[i].item>=IT_CRYSTAL && map[i].item<=IT_CRYSTAL4))
+				if(MGL_random(2) && (map[i].item>=IT_CRYSTAL && map[i].item<=IT_CRYSTAL4))
 					BrightTorch(x,y,5,6);
 			}
 
@@ -672,7 +673,7 @@ byte TempNormalLightCallback(int x,int y,int cx,int cy,int value,Map *map)
 			return 1;
 	}
 
-	b=map->map[x+y*map->width].light;
+	b=map->map[x+y*map->width].templight;
 	if(b>brt)
 		return 1;	// already bright enough here
 	else b=brt;
@@ -832,29 +833,24 @@ void Map::Clone(int sx,int sy,int blkwidth,int blkheight,int dx,int dy)
 
 void Map::Render(world_t *world,int camX,int camY,byte flags)
 {
-	int i,j;
-
-	int tileX,tileY;
-	int ofsX,ofsY;
-	int scrX,scrY;
 	mapTile_t *m;
 	char lite;
 	char lites[9];
 	byte shdw;
 
-	camX-=320;//+TILE_WIDTH*6;
-	camY-=240;//+TILE_HEIGHT*6;
+	int scrWidth = GetDisplayMGL()->GetWidth(), scrHeight = GetDisplayMGL()->GetHeight();
+	camX -= scrWidth/2;
+	camY -= scrHeight/2;
 
-	tileX=(camX/TILE_WIDTH)-1-7;
-	tileY=(camY/TILE_HEIGHT)-1-6;
-	ofsX=camX%TILE_WIDTH;
-	ofsY=camY%TILE_HEIGHT;
+	auto [minTileX, ofsX] = floor_div(camX, TILE_WIDTH);
+	auto [minTileY, ofsY] = floor_div(camY, TILE_HEIGHT);
 
-	scrX=-ofsX-TILE_WIDTH*(8);
-	for(i=tileX;i<tileX+(SCRWID/TILE_WIDTH+7+8);i++)
+	int scrX = -ofsX;
+	for (int i = minTileX; i <= (camX + SCRWID) / TILE_WIDTH; ++i)
 	{
-		scrY=-ofsY-TILE_HEIGHT*(7);
-		for(j=tileY;j<tileY+(SCRHEI/TILE_HEIGHT+6+8);j++)
+		int scrY = -ofsY;
+		// +1 for roofs
+		for (int j = minTileY; j <= (camY + scrHeight) / TILE_HEIGHT + 1; ++j)
 		{
 			if(i>=0 && i<width && j>=0 && j<height)
 			{
@@ -931,9 +927,6 @@ void Map::Render(world_t *world,int camX,int camY,byte flags)
 				{
 					lites[0]=lites[1]=lites[2]=lites[3]=lites[4]=lites[5]=lites[6]=lites[7]=lites[8]=0;
 				}
-				if(flags&MAP_SHOWITEMS)
-					RenderItem(scrX+camX+(TILE_WIDTH/2),scrY+camY+(TILE_HEIGHT/2),0,
-						m->item,m->itemInfo,lite);
 
 				if(m->wall && (flags&MAP_SHOWWALLS))	// there is a wall on this tile
 				{
@@ -1012,7 +1005,7 @@ void Map::Render(world_t *world,int camX,int camY,byte flags)
 					{
 						// if there is a wall on the tile below this one, no
 						// point in rendering this floor (unless it is transparent
-						if((!map[i+(j+1)*width].wall) ||
+						if((!map[i+(j+1)*width].wall) || !(flags&MAP_SHOWWALLS) ||
 							(world->terrain[map[i+(j+1)*width].floor].flags&TF_TRANS))
 						{
 							if(world->terrain[map[i+j*width].floor].flags&TF_WATERFX)
@@ -1039,6 +1032,34 @@ void Map::Render(world_t *world,int camX,int camY,byte flags)
 			scrY+=TILE_HEIGHT;
 		}
 		scrX+=TILE_WIDTH;
+	}
+
+	if (flags & MAP_SHOWITEMS)
+	{
+		ItemRenderExtents extents = GetItemRenderExtents();
+		int scrX = -ofsX - extents.left*TILE_WIDTH;
+		for (int i = minTileX - extents.left; i <= (camX + SCRWID) / TILE_WIDTH + extents.right; i++)
+		{
+			int scrY = -ofsY - extents.up*TILE_HEIGHT;
+			for (int j = minTileY - extents.up; j <= (camY + SCRHEI) / TILE_HEIGHT + extents.down; j++)
+			{
+				if(i>=0 && i<width && j>=0 && j<height)
+				{
+					m=&map[i+j*width];
+
+					RenderItem(
+						scrX+camX+(TILE_WIDTH/2),
+						scrY+camY+(TILE_HEIGHT/2),
+						0,
+						m->item,
+						m->itemInfo,
+						(flags & MAP_SHOWLIGHTS) ? m->templight : 0
+					);
+				}
+				scrY+=TILE_HEIGHT;
+			}
+			scrX+=TILE_WIDTH;
+		}
 	}
 }
 
@@ -1084,6 +1105,66 @@ void Map::ShowTags(int camX,int camY,int copyX,int copyY,int copyWid,int copyHei
 				(-tileY+copyY)*TILE_HEIGHT-ofsY-TILE_HEIGHT,
 				(-tileX+copyX+copyWid)*TILE_WIDTH-ofsX-TILE_WIDTH,
 				(-tileY+copyY+copyHei)*TILE_HEIGHT-ofsY-TILE_HEIGHT,255);
+	}
+}
+
+void Map::ShowSpawns(const world_t *world, int camX, int camY)
+{
+	int i,j;
+
+	int tileX,tileY;
+	int ofsX,ofsY;
+	int scrX,scrY;
+	mapTile_t *m;
+	char s[6];
+
+	camX-=320;
+	camY-=240;
+
+	tileX=(camX/TILE_WIDTH)-1;
+	tileY=(camY/TILE_HEIGHT)-1;
+	ofsX=camX%TILE_WIDTH;
+	ofsY=camY%TILE_HEIGHT;
+
+	scrX=-ofsX-TILE_WIDTH;
+	for(i=tileX;i<tileX+(SCRWID/TILE_WIDTH+4);i++)
+	{
+		scrY=-ofsY-TILE_HEIGHT;
+		for(j=tileY;j<tileY+(SCRHEI/TILE_HEIGHT+6);j++)
+		{
+			if(i>=0 && i<width && j>=0 && j<height)
+			{
+				mapTile_t *m = &map[i+j*width];
+
+				// like guy.cpp Walkable
+				Recolor::Hue hue;
+				if (world->terrain[m->floor].flags&(TF_SKY|TF_CLIFF))
+					hue = Recolor::Hue::Aqua;
+				else if (world->terrain[m->floor].flags&(TF_WATER|TF_LAVA))
+					hue = Recolor::Hue::Blue;
+				else if (world->terrain[m->floor].flags&TF_SOLID)
+					hue = Recolor::Hue::Gray;
+				else if (m->tag==255 || m->tag==254)
+					hue = Recolor::Hue::Red;
+				else if (m->wall || (ItemFlags(m->item)&IF_OBSTACLE))
+					hue = Recolor::Hue::Brown;
+				else if (m->wall || (ItemFlags(m->item)&IF_TALL))
+					hue = Recolor::Hue::Purple;
+				else if (m->tag)
+					hue = Recolor::Hue::Yellow;
+				else
+					hue = Recolor::Hue::Green;
+
+				GetDisplayMGL()->HueBox(scrX, scrY, scrX + TILE_WIDTH - 1, scrY + TILE_HEIGHT - 1, hue);
+
+				sprintf(s,"%d",m->tag);
+				if(m->tag>0)
+					Print(i*TILE_WIDTH+2-camX,
+						  j*TILE_HEIGHT+12-camY,s,0,1);
+			}
+			scrY+=TILE_HEIGHT;
+		}
+		scrX+=TILE_WIDTH;
 	}
 }
 
@@ -1421,8 +1502,8 @@ void SpecialShootCheck(Map *map,int x,int y)
 
 	for(i=0;i<MAX_SPECIAL;i++)
 		if((map->special[i].trigger&TRG_SHOOT) &&
-			map->special[i].x>=x-1 && map->special[i].y>=y-1 &&
-			map->special[i].x<=x+1 && map->special[i].y<=y+1)
+			map->special[i].trigX>=x-1 && map->special[i].trigY>=y-1 &&
+			map->special[i].trigX<=x+1 && map->special[i].trigY<=y+1)
 		{
 			SpecialTakeEffect(i,map,&map->special[i],NULL);
 		}
@@ -1933,8 +2014,8 @@ byte DrawStones(Map *map,Guy *me,word dmg)
 		tries++;
 		if(tries==1000)
 			return (num<3);	// couldn't find any spots to do it!  returns 0 only if a complete failure (so boss can do something else)
-		x=rand()%(map->width);
-		y=rand()%(map->height);
+		x=MGL_random(map->width);
+		y=MGL_random(map->height);
 
 		if((map->map[x+y*map->width].tag==1 || map->map[x+y*map->width].tag==2) && (goodguy->mapx!=x && goodguy->mapy!=y))
 		{
@@ -1983,11 +2064,11 @@ void ExplodeStones(Map *map)
 					map->map[x+y*map->width].floor=298;	// edge
 				if(y<map->height-1 && map->map[x+(y+1)*map->width].floor==298)
 					map->map[x+(y+1)*map->width].floor=603;	// if there was an edge below it, we need to make it a hole instead
-				b=FireBullet(goodguy->ID,(x*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(y*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,(rand()%(FIXAMT*30)),(byte)(rand()%256),BLT_BLOCK4,0);
+				b=FireBullet(goodguy->ID,(x*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(y*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,MGL_random(FIXAMT*30),(byte)MGL_random(256),BLT_BLOCK4,0);
 				if(b)
 				{
-					b->dy=FIXAMT*8-FIXAMT*3+(rand()%(FIXAMT*6+1));
-					b->speed=FIXAMT*4-FIXAMT*2+(rand()%(FIXAMT*6));
+					b->dy=FIXAMT*8-FIXAMT*3+MGL_random(FIXAMT*6+1);
+					b->speed=FIXAMT*4-FIXAMT*2+MGL_random(FIXAMT*6);
 				}
 			}
 		}

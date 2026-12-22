@@ -4,6 +4,8 @@
 #include "player.h"
 #include "options.h"
 #include "title.h"
+#include "steam.h"
+#include <algorithm>
 
 typedef struct achieve_t
 {
@@ -129,10 +131,10 @@ achieve_t achievement[100]={
 	{"Znfgre Fuebbzre","Zhfu 200 Fuebbzf.",ACH_SKILL,SKILL_SHROOM},					// done
 	{"Znfgre Raretvmre","Pnfg 100 ZC va 5 frpbaqf.",ACH_SKILL,SKILL_ENERGY},		// done
 	{"Gjvfg Bs Yrzba","Yriry 5 Zvkbybtl Gnyrag.",ACH_TALENT,TLT_MIXOLOGY},
-	{"Pbzchyfvir","100 gbgny Znqpnc Pelfgnyf.",ACH_SPECIAL,0},	// AA change
+	{"Pbzchyfvir","100 gbgny Znqpnc Pelfgnyf.",ACH_SPECIAL,0},
 };
 
-mod_t mod[MAX_MODS]={
+static const mod_t mod[MAX_MODS]={
 	{"None","You haven't chosen a Modifier yet."},
 	{"Easy","You do double damage, and enemies do half damage."},
 	{"Hard","You do half damage, enemies do double damage.  Combining with Easy is the same as neither!"},
@@ -163,8 +165,8 @@ mod_t mod[MAX_MODS]={
 	{"Nerd","Your starting amulet gives +35% spell damage; your starting parka gives 0 stamina."},
 };
 
-byte modHoriz[10]={MOD_GLAUCOMA,MOD_BRUTAL,MOD_SKILLBOR,MOD_TRAMPLE,MOD_TIRELESS,MOD_HEIR,MOD_HAUNTED,MOD_TICKING,MOD_MERCHANT,MOD_EVEN};	// AA changed row: 1, 2
-byte modVert[10]={MOD_EXPERT,MOD_CROWDED,MOD_IRONMAN,MOD_RUSH,MOD_LITERACY,MOD_DISCO,MOD_VAMPIRE,MOD_GREASER,MOD_LIQUID,MOD_ARENA};			//AA changed col: 3, 5, 8, 9
+static const byte modHoriz[10]={MOD_GLAUCOMA,MOD_BRUTAL,MOD_SKILLBOR,MOD_TRAMPLE,MOD_TIRELESS,MOD_HEIR,MOD_HAUNTED,MOD_TICKING,MOD_MERCHANT,MOD_EVEN};	// AA changed row: 1, 2
+static const byte modVert[10]={MOD_EXPERT,MOD_CROWDED,MOD_IRONMAN,MOD_RUSH,MOD_LITERACY,MOD_DISCO,MOD_VAMPIRE,MOD_GREASER,MOD_LIQUID,MOD_ARENA};			//AA changed col: 3, 5, 8, 9
 
 byte ModifierOn(byte mod)
 {
@@ -295,7 +297,7 @@ void RenderAchieve(MGLDraw *mgl)
 
 		CenterPrintGlow(320,304,mod[newMod[0]].name,0,0);
 
-		PrintRectBlack2(107,328,533,360,mod[newMod[0]].desc,14,1);
+		PrintRectBlack2(107,327,533,365,mod[newMod[0]].desc,14,1);
 
 		if(newMod[1]!=0)
 		{
@@ -303,7 +305,7 @@ void RenderAchieve(MGLDraw *mgl)
 
 			CenterPrintGlow(320,374,mod[newMod[1]].name,0,0);
 
-			PrintRectBlack2(107,398,533,430,mod[newMod[1]].desc,14,1);
+			PrintRectBlack2(107,397,533,435,mod[newMod[1]].desc,14,1);
 		}
 	}
 }
@@ -360,14 +362,14 @@ void CheckForNewMods(byte newAch,byte *m)
 	}
 	m[0]=0;
 	m[1]=0;
-	if(vcnt==10)
+	if(vcnt>=5)
 	{
 		m[0]=modVert[(newAch%10)];
 		if(opt.modifier[m[0]])
 			m[0]=0;
 		opt.modifier[m[0]]=1;
 	}
-	if(hcnt==10)
+	if(hcnt>=5)
 	{
 		m[1]=modHoriz[(newAch/10)];
 		if(opt.modifier[m[1]])
@@ -398,6 +400,7 @@ void Achieved(byte type,byte val)
 					opt.achieve[i]=1;
 					CheckForNewMods(i,m);
 					EnterAchieve(i,m[0],m[1]);
+					Steam()->CompleteAchievement(i);
 				}
 			}
 	}
@@ -410,6 +413,7 @@ void Achieved(byte type,byte val)
 			opt.achieve[val]=1;
 			CheckForNewMods(val,m);
 			EnterAchieve(val,m[0],m[1]);
+			Steam()->CompleteAchievement(val);
 		}
 	}
 	SaveOptions();
@@ -417,23 +421,39 @@ void Achieved(byte type,byte val)
 
 void AchieveCheck(void)
 {
-	int i;
-
-	for(i=1;i<51;i++)
+	int skill_max = 0;
+	for(int i=1;i<51;i++)
 	{
-		//if(SpecificSkillLevel(i)>=15)
+		int level = SpecificSkillLevel(i);
+		//if (level >= 15)
 		//	Achieved(ACH_SKILL,i);
-		if(SpecificSkillLevel(i)>=15)
+		if (level >= 18)
 			Achieved(ACH_SPECIAL,27);
+		skill_max = std::max(skill_max, level);
+
+		char buf[64];
+		sprintf(buf, "skill_%d", i);
+		Steam()->SetStat(buf, level);
 	}
-	for(i=0;i<30;i++)
+	Steam()->SetStat("skill_max", skill_max);
+
+	for(int i=0;i<30;i++)
 		if(player.talentLevel[i]>=5&&player.talentLevel[i]<=10)
 			Achieved(ACH_TALENT,i);
-	//for(i=0;i<MAX_EQUIP;i++)
-	//	if(player.items[i].count==255)
-	//		Achieved(ACH_SPECIAL,66);
-	//if(player.money==MAX_MONEY)
-	//	Achieved(ACH_SPECIAL,88);
+
+	int itemstack = 0;
+	for(int i=0;i<MAX_EQUIP;i++)
+	{
+		if(player.items[i].count==255)
+			Achieved(ACH_SPECIAL,66);
+		itemstack = std::max(itemstack, (int)player.items[i].count);
+	}
+	Steam()->SetStat("itemstack", itemstack);
+
+#if 0 // AA
+	if(player.money==MAX_MONEY)
+		Achieved(ACH_SPECIAL,88);
+#endif
 }
 
 void AchieveNow(byte n)
@@ -479,10 +499,10 @@ void InitAchieveMenu(byte *backScr)
 	}
 	for(i=0;i<20;i++)
 	{
-		glowPos[i]=-100+rand()%800;
-		glowDir[i]=-10+(rand()%21);
+		glowPos[i]=-100+MGL_random(800);
+		glowDir[i]=-10+MGL_random(21);
 		while(glowDir[i]==0)
-			glowDir[i]=-10+(rand()%21);
+			glowDir[i]=-10+MGL_random(21);
 	}
 }
 
@@ -512,9 +532,9 @@ byte UpdateAchieveMenu(MGLDraw *mgl)
 		glowPos[i]+=glowDir[i];
 		if(glowPos[i]>700 || glowPos[i]<-100)
 		{
-			glowDir[i]=-10+(rand()%21);
+			glowDir[i]=-10+MGL_random(21);
 			while(glowDir[i]==0)
-				glowDir[i]=-10+(rand()%21);
+				glowDir[i]=-10+MGL_random(21);
 			if(glowDir[i]<0)
 				glowPos[i]=700;
 			if(glowDir[i]>0)
@@ -653,11 +673,11 @@ void RenderAchieveMenu(byte *backScr)
 		RightPrintGlow(635,440,ConvertText(achievement[subcursor].desc),0,1);
 
 		if(opt.modifier[modHoriz[subcursor/10]] && opt.modifier[modVert[subcursor%10]])
-			sprintf(s,"Completing this row and column unlocked Modifiers \"%s\" and \"%s\".",mod[modHoriz[(subcursor/10)]].name,mod[modVert[(subcursor%10)]].name);
+			sprintf(s,"Progressing this row and column unlocked Modifiers \"%s\" and \"%s\".",mod[modHoriz[(subcursor/10)]].name,mod[modVert[(subcursor%10)]].name);
 		else if(opt.modifier[modVert[subcursor%10]])
-			sprintf(s,"Completing this column unlocked Modifier \"%s\".",mod[modVert[(subcursor%10)]].name);
+			sprintf(s,"Progressing this column unlocked Modifier \"%s\".",mod[modVert[(subcursor%10)]].name);
 		else if(opt.modifier[modHoriz[subcursor/10]])
-			sprintf(s,"Completing this row unlocked Modifier \"%s\".",mod[modHoriz[(subcursor/10)]].name);
+			sprintf(s,"Progressing this row unlocked Modifier \"%s\".",mod[modHoriz[(subcursor/10)]].name);
 		else
 			s[0]='\0';
 

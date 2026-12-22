@@ -14,8 +14,22 @@
 #define GOOD	(1)
 #define EVIL	(2)
 
+struct GuyPtr
+{
+	static constexpr dword INVALID = 65535;
+	dword id;
+
+	GuyPtr() : id(INVALID) {}
+	GuyPtr(Guy* guy);
+	explicit operator bool() { return id != INVALID; }
+	bool operator==(Guy* other) const { return get() == other; }
+	bool operator!=(Guy* other) const { return get() != other; }
+	Guy* get() const;
+	Guy* operator->() { return get(); }
+};
+
 #pragma pack(push, 4)
-class Guy
+class Guy final
 {
 	public:
 		Guy(void);
@@ -46,6 +60,8 @@ class Guy
 
 		byte IsActive(Map *map);
 
+		byte RealTeam();	// for HP checking
+
 		int safeX,safeY;	// last time you were safely on the ground
 		int x,y,z;
 		int oldx,oldy;
@@ -69,8 +85,8 @@ class Guy
 		byte seq;
 		char bright;
 
-		Guy *target;
-		Guy *parent;
+		GuyPtr target;
+		GuyPtr parent;
 		int hp;
 		byte type;
 		byte tag;
@@ -88,6 +104,8 @@ class Guy
 		word ignited;		// how long to stay on fire
 };
 #pragma pack(pop)
+
+inline GuyPtr::GuyPtr(Guy* guy) : id(guy ? guy->ID : INVALID) {}
 
 extern Guy *goodguy;
 extern Guy *meleeAttacker;
@@ -123,7 +141,7 @@ byte SurpriseMonster(byte origType,byte tag,int x,int y,Map *map,world_t *world)
 void SurprisePlace(byte type,byte tag,int x,int y,Map *map,world_t *world);
 void BadguyDrop(byte guytype,byte level,int x,int y);
 void RandomRespawnMap(Map *map);
-void NovaGuys(byte team,int x,int y,int radius,word dmg,byte stun,word knock);
+void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,word knock);
 int BulletFindTarget(byte team,byte myFace,int x,int y,int notme,Map *map,world_t *world);
 int BulletFindTargetClosest(byte team,int x,int y,int notme,int maxRange,Map *map,world_t *world);
 int BulletFindDrainTarget(byte team,byte myFace,int x,int y,int notme,Map *map,world_t *world);

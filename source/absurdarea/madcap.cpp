@@ -105,17 +105,20 @@ word DamageAmt(word dmg,byte team)
 		return dmg*(100+player.var[VAR_MADGEM+MC_MIGHT]*10)/100;
 }
 
-word FlameDmg(word dmg, byte team)
+word PoisonDmg(word dmg, byte team)
 {
 	if (player.var[VAR_MADCAP])
 	{
-		if (team == EVIL)
+		if (team==EVIL)
 		{
-			return dmg * MADCAP_CURSEBOOST;
+			if (PlagueOn())
+				return dmg;
+			else
+				return dmg*MADCAP_CURSEBOOST;
 		}
 		else
 		{
-			return dmg * (100 + player.var[VAR_MADGEM + MC_CURSE] * 20) / 100;
+			return dmg*(100+player.var[VAR_MADGEM+MC_CURSE]*20)/100;
 		}
 	}
 	else
@@ -128,10 +131,7 @@ word CurseDmg(word dmg,byte team)
 	{
 		if(team==EVIL)
 		{
-			if(PlagueOn())
-				return dmg;
-			else
-				return dmg*MADCAP_CURSEBOOST;
+			return dmg*MADCAP_CURSEBOOST;
 		}
 		else
 		{

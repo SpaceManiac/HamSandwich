@@ -1424,10 +1424,10 @@ void BurninateSpew(bullet_t *me)
 
 	for(i=0;i<SpecificSkillLevel(SKILL_BURNINATE)*5;i++)
 	{
-		x=me->x-64*FIXAMT+(rand()%(128*FIXAMT+1));
-		y=me->y-64*FIXAMT+(rand()%(128*FIXAMT+1));
+		x=me->x-64*FIXAMT+MGL_random(128*FIXAMT+1);
+		y=me->y-64*FIXAMT+MGL_random(128*FIXAMT+1);
 
-		FireBullet(me->owner,x,y,FIXAMT*10,rand()%256,BLT_BURNFLAME,FlameDmg(1,GOOD));
+		FireBullet(me->owner,x,y,FIXAMT*10,MGL_random(256),BLT_BURNFLAME,CurseDmg(1,GOOD));
 	}
 }
 
@@ -1510,7 +1510,7 @@ void BulletHitWall(byte y,bullet_t *me,Map *map,world_t *world)
 				if(b)
 				{
 					b->canthit=me->canthit;
-					b->team=me->team;	// AA fix
+					b->team=me->team;
 				}
 				newT=0;
 			}
@@ -1523,7 +1523,7 @@ void BulletHitWall(byte y,bullet_t *me,Map *map,world_t *world)
 
 					for(i=0;i<player.var[VAR_CLOCKBOT-IT_LOG+IT_CLAW];i++)
 					{
-						b=FireBullet(me->owner,me->x,me->y,me->z,rand()%256,BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
+						b=FireBullet(me->owner,me->x,me->y,me->z,MGL_random(256),BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
 						if(b)
 							b->canthit=me->canthit;
 					}
@@ -1531,7 +1531,7 @@ void BulletHitWall(byte y,bullet_t *me,Map *map,world_t *world)
 				if(player.var[VAR_CLOCKBOT-IT_LOG+IT_DIAMOND])
 				{
 					bullet_t *b;
-					b=FireBullet(me->owner,me->x,me->y,me->z,rand()%256,BLT_CLOCKBOOM,me->damage);
+					b=FireBullet(me->owner,me->x,me->y,me->z,MGL_random(256),BLT_CLOCKBOOM,me->damage);
 					if(b)
 						b->canthit=me->canthit;
 					MakeSound(SND_BOOM, me->x, me->y, SND_CUTOFF | SND_RANDOM, 100);
@@ -1554,7 +1554,7 @@ void BulletHitWall(byte y,bullet_t *me,Map *map,world_t *world)
 			int i;
 			for(i=0;i<SpecificSkillVal(0,SKILL_SHATTER);i++)
 			{
-				b=FireBullet(me->owner,me->x,me->y,me->z,rand()%256,BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
+				b=FireBullet(me->owner,me->x,me->y,me->z,MGL_random(256),BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
 				if(b)
 					b->canthit=me->canthit;
 			}
@@ -1569,7 +1569,7 @@ void BulletHitWall(byte y,bullet_t *me,Map *map,world_t *world)
 
 			for(i=0;i<SpecificSkillValDiminished(0,SKILL_SHATTER,SpecificSkillVal(0,SKILL_TRIPLE));i++)
 			{
-				b=FireBullet(me->owner,me->x,me->y,me->z,rand()%256,BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
+				b=FireBullet(me->owner,me->x,me->y,me->z,MGL_random(256),BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
 				if(b)
 					b->canthit=me->canthit;
 			}
@@ -1704,7 +1704,7 @@ void BulletRanOut(bullet_t *me,Map *map,world_t *world)
 				if(b)
 				{
 					b->canthit=me->canthit;
-					b->team=me->team;	// AA fix
+					b->team=me->team;
 				}
 			}
 			break;
@@ -1760,7 +1760,7 @@ void BulletHitAGuy(bullet_t *me,Map *map,world_t *world)
 				if(b)
 				{
 					b->canthit=me->canthit;
-					b->team=me->team;	// AA fix
+					b->team=me->team;
 				}
 				newT=0;
 			}
@@ -1786,7 +1786,7 @@ void BulletHitAGuy(bullet_t *me,Map *map,world_t *world)
 
 			for(i=0;i<n;i++)
 			{
-				b=FireBullet(me->owner,me->x,me->y,me->z,rand()%256,BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
+				b=FireBullet(me->owner,me->x,me->y,me->z,MGL_random(256),BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
 				if(b)
 					b->canthit=me->canthit;
 			}
@@ -1805,7 +1805,7 @@ void BulletHitAGuy(bullet_t *me,Map *map,world_t *world)
 
 			for(i=0;i<n;i++)
 			{
-				b=FireBullet(me->owner,me->x,me->y,me->z,rand()%256,BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
+				b=FireBullet(me->owner,me->x,me->y,me->z,MGL_random(256),BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
 				if(b)
 					b->canthit=me->canthit;
 			}
@@ -1820,7 +1820,7 @@ void BulletHitAGuy(bullet_t *me,Map *map,world_t *world)
 
 			for(i=0;i<player.var[VAR_CLOCKBOT-IT_LOG+IT_CLAW];i++)
 			{
-				b=FireBullet(me->owner,me->x,me->y,me->z,rand()%256,BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
+				b=FireBullet(me->owner,me->x,me->y,me->z,MGL_random(256),BLT_AXESHARD,bulDef[BLT_AXESHARD].damage);
 				if(b)
 					b->canthit=me->canthit;
 			}
@@ -1828,7 +1828,7 @@ void BulletHitAGuy(bullet_t *me,Map *map,world_t *world)
 		if(player.var[VAR_CLOCKBOT-IT_LOG+IT_DIAMOND])
 		{
 			bullet_t *b;
-			b=FireBullet(me->owner,me->x,me->y,me->z,rand()%256,BLT_CLOCKBOOM,me->damage);
+			b=FireBullet(me->owner,me->x,me->y,me->z,MGL_random(256),BLT_CLOCKBOOM,me->damage);
 			if(b)
 				b->canthit=me->canthit;
 			MakeSound(SND_BOOM, me->x, me->y, SND_CUTOFF | SND_RANDOM, 100);
@@ -2043,8 +2043,8 @@ void HitBadguys(bullet_t *me,Map *map,world_t *world)
 			if(GetGuy(i-1)->type!=player.monsType)
 			{
 				GetGuy(i-1)->hp+=me->damage;
-				if(GetGuy(i-1)->hp>MonsterHP(GetGuy(i-1)->type,GetGuy(i-1)->RealTeam()))	// AA hp fix
-					GetGuy(i-1)->hp=MonsterHP(GetGuy(i-1)->type,GetGuy(i-1)->RealTeam());	// AA hp fix
+				if(GetGuy(i-1)->hp>MonsterHP(GetGuy(i-1)->type,GetGuy(i-1)->RealTeam()))
+					GetGuy(i-1)->hp=MonsterHP(GetGuy(i-1)->type,GetGuy(i-1)->RealTeam());
 				if(GetGuy(i-1)->type==MONS_YOURBOT)
 				{
 					player.var[VAR_CLOCKLIFE]=GetGuy(i-1)->hp&0xFF;
@@ -2106,17 +2106,17 @@ void SpawnFromMe(bullet_t *me)
 		switch(bulDef[me->type].spawnMethod)
 		{
 			case BS_RANDOM:
-				f=rand()%256;
+				f=MGL_random(256);
 				break;
 			case BS_SAMEDIR:
 				f=me->facing;
 				break;
 			case BS_RANDDIR:
-				f=me->facing-16+(rand()%33);
+				f=me->facing-16+MGL_random(33);
 				break;
 			case BS_RADIUS:
-				f=rand()%256;
-				d=rand()%(bulDef[me->type].size);
+				f=MGL_random(256);
+				d=MGL_random(bulDef[me->type].size);
 				FireBullet(me->owner,me->x+Cosine(f)*d,me->y+Sine(f)*d,me->z,f,bulDef[me->type].spawnType,bulDef[me->type].spawnDmg);
 				continue;
 				break;
@@ -2141,9 +2141,9 @@ void SpawnFromMe(bullet_t *me)
 			dmg = me->damage;	// actual AA fix
 		}
 
-		bullet_t *b = FireBullet(me->owner,me->x,me->y,me->z,f,bulDef[me->type].spawnType, dmg);
+		bullet_t *b=FireBullet(me->owner,me->x,me->y,me->z,f,bulDef[me->type].spawnType,dmg);
 		if (b)
-			b->team = me->team;	// AA, spawn keeps same team, in case the original owner changed teams
+			b->team=me->team;
 	}
 }
 
@@ -2165,7 +2165,7 @@ void UpdateBullet(bullet_t *me,Map *map,world_t *world)
 		return;
 	}
 
-	if(me->team==EVIL && goodguy && (rand()%100)<5 && HeatShieldOn() && Distance(me->x,me->y,goodguy->x,goodguy->y)<FIXAMT*60)
+	if(me->team==EVIL && goodguy && MGL_random(100)<5 && HeatShieldOn() && Distance(me->x,me->y,goodguy->x,goodguy->y)<FIXAMT*60)
 	{
 		ParticleBoom(PART_FIRE,me->x,me->y,me->z);
 		me->type=BLT_NONE;
@@ -2296,11 +2296,11 @@ void UpdateBullet(bullet_t *me,Map *map,world_t *world)
 			return;
 		}
 		//if(me->timer%2)
-		//	FireBullet(me->owner,me->x,me->y,me->z,(byte)(rand()%256),BLT_DRAIN,0);
+		//	FireBullet(me->owner,me->x,me->y,me->z,(byte)MGL_random(256),BLT_DRAIN,0);
 		if((me->timer%45)==44)
 		{
 			GetGuy(me->owner)->GetShotReal(0,0,me->damage,map,world);
-			FireBullet(me->owner,me->x,me->y,me->z,(byte)(rand()%256),BLT_DRAIN,0);
+			FireBullet(me->owner,me->x,me->y,me->z,(byte)MGL_random(256),BLT_DRAIN,0);
 			MakeSound(SND_DRAIN,me->x,me->y,SND_CUTOFF|SND_RANDOM,600);
 		}
 	}
@@ -2393,7 +2393,7 @@ void UpdateBullet(bullet_t *me,Map *map,world_t *world)
 				int t;
 				me->pSpawnTimer=bulDef[me->type].partDelay;
 				t=BulletFindTargetClosest(me->team,me->x,me->y,0,160*FIXAMT,map,world);
-				LightningBolt(me->x,me->y-me->z,me->x-10*FIXAMT+(rand()%(20*FIXAMT+1)),me->y-me->z-10*FIXAMT+(rand()%(20*FIXAMT+1)));
+				LightningBolt(me->x,me->y-me->z,me->x-10*FIXAMT+MGL_random(20*FIXAMT+1),me->y-me->z-10*FIXAMT+MGL_random(20*FIXAMT+1));
 				curMap->BrightTorch(mapx,mapy,9,7);
 				if(t!=0 && curMap->CheckLOS(mapx,mapy,8,GetGuy(t-1)->mapx,GetGuy(t-1)->mapy))
 				{
@@ -2558,8 +2558,8 @@ void FireMe(bullet_t *me,int x,int y,int z,int owner,byte facing,byte type,word 
 	me->anim=0;
 	me->frame=bulDef[me->type].firstFrm;
 	me->team=GetGuy(owner)->team;
-	if (type==BLT_DRAINMASTER||type==BLT_DRAIN||type==BLT_GALE2)	//added: test if this is an enemy-attached bullet
-		me->team=(GOOD+EVIL)-me->team;								//was attached by enemy, invert team
+	if (type == BLT_DRAINMASTER || type == BLT_DRAIN || type == BLT_GALE2)  //fix so restoration doesn't cure enemies
+		me->team = (GOOD + EVIL) - me->team;
 	me->nohit=0;
 	me->bSpawnTimer=bulDef[me->type].spawnDelay;
 	me->pSpawnTimer=bulDef[me->type].partDelay;
@@ -2798,7 +2798,7 @@ void SmashTrees(int owner,int x,int y,int radius,Map *map)
 				map->map[i+j*map->width].item=IT_PINESTUMP;
 				for(n=0;n<10;n++)
 				{
-					FireBullet(owner,(i*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(j*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,FIXAMT*20,(rand()%256),BLT_WOODSHARD,DamageAmt(2,GetGuy(owner)->team));
+					FireBullet(owner,(i*TILE_WIDTH+TILE_WIDTH/2)*FIXAMT,(j*TILE_HEIGHT+TILE_HEIGHT/2)*FIXAMT,FIXAMT*20,MGL_random(256),BLT_WOODSHARD,DamageAmt(2,GetGuy(owner)->team));
 				}
 			}
 		}

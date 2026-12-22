@@ -4,7 +4,7 @@
 #include "winpch.h"
 #include "jamulspr.h"
 
-enum itemList {
+enum : byte {
 	IT_NONE,
 	IT_TREE1,
 	IT_TREE2,
@@ -232,9 +232,10 @@ enum itemList {
 	IT_GREENCRY2,
 	IT_GREENCRY3,
 	IT_GREENCRY4,
-};
 
-#define MAX_ITMS	215
+	// Keep last!
+	MAX_ITMS
+};
 
 // item flags
 #define IF_GET			1	// can be picked up by player
@@ -251,12 +252,12 @@ enum itemList {
 #define IF_BOTTOM		2048	// draw under everything else, even shadows
 #define IF_STEAM		4096	// it hurts you if you have no asbestos.  If you have asbestos, it is an exit to a specific place
 
-typedef struct item_t
+struct item_t
 {
 	char name[32];
 	int sprset,rate,spr,spr2;
 	dword flags;
-} item_t;
+};
 
 class Map;
 extern item_t itemInfo[MAX_ITMS];
@@ -271,5 +272,11 @@ void InstaRenderItem2(int x,int y,byte type,int anim,char bright,MGLDraw *mgl);
 char *ItemName(byte itm);
 void ChestPop(byte type,int mapx,int mapy);
 void RenderClock(int x,int y,MGLDraw *mgl);
+
+struct ItemRenderExtents
+{
+	int left, right, up, down;
+};
+ItemRenderExtents GetItemRenderExtents();
 
 #endif

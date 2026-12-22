@@ -11,6 +11,7 @@
 #include "madcap.h"
 #include "achieve.h"
 #include "services.h"
+#include "steam.h"
 
 // characters
 #include "ch_loony.h"
@@ -257,7 +258,7 @@ void MadcapPlayer(void)
 	// strip out all quest items, from stash too
 	for(i=0;i<MAX_EQUIP;i++)
 	{
-		if(player.items[i].count>0 && (ItemCost(&player.items[i],1)==0 || player.items[i].type==IT_ROPE || player.items[i].type==IT_TOYCRYSTAL || player.items[i].type==IT_STOLEN))	// unsellable item, must be important!	// AA fix include stolengoods
+		if(player.items[i].count>0 && (ItemCost(&player.items[i],1)==0 || player.items[i].type==IT_ROPE || player.items[i].type==IT_TOYCRYSTAL || player.items[i].type == IT_STOLEN))	// unsellable item, must be important!
 		{
 			player.items[i].count=0;
 			player.items[i].type=IT_NONE;
@@ -266,7 +267,7 @@ void MadcapPlayer(void)
 	SortEquipment();
 	for(i=0;i<SHOP_SIZE;i++)
 	{
-		if(player.shopInv[SHOP_STASH][i].count>0 && (ItemCost(&player.shopInv[SHOP_STASH][i],1)==0 || player.shopInv[SHOP_STASH][i].type==IT_ROPE || player.shopInv[SHOP_STASH][i].type==IT_TOYCRYSTAL || player.shopInv[SHOP_STASH][i].type==IT_STOLEN))	// unsellable item, must be important!	// AA fix include stolengoods
+		if(player.shopInv[SHOP_STASH][i].count>0 && (ItemCost(&player.shopInv[SHOP_STASH][i],1)==0 || player.shopInv[SHOP_STASH][i].type==IT_ROPE || player.shopInv[SHOP_STASH][i].type==IT_TOYCRYSTAL || player.shopInv[SHOP_STASH][i].type == IT_STOLEN))	// unsellable item, must be important!
 		{
 			player.shopInv[SHOP_STASH][i].count=0;
 			player.shopInv[SHOP_STASH][i].type=IT_NONE;
@@ -352,8 +353,11 @@ void PlayerWinLevel(byte w,byte l,byte isSecret)
 
 void SetPlayerHP(int hp)
 {
-	if(hp<player.hearts)
-		player.hitsTaken+=player.hearts-hp;
+	if (hp < player.hearts)
+	{
+		player.hitsTaken += player.hearts - hp;
+		Steam()->IncrementStat("hitsTaken", player.hitsTaken, player.hearts - hp);
+	}
 	player.hearts=(word)hp;
 }
 
@@ -465,15 +469,16 @@ byte PlayerGetItem(byte itm,int val1,int val2)
 #ifdef DIRECTORS
 		{
 			char s[64];
-	//if(opt.galPix[val1-1]==0)//AA fix
-		//{
-		//	opt.galPix[val1-1]=1;
+			//if(opt.galPix[val1-1]==0)//AA fix
+			//{
+			//opt.galPix[val1-1]=1;
 			MakeNormalSound(SND_SPECIALGET);
 			sprintf(s, "You unlocked Gallery Picture #%02d!", val1);
 			NewMessage(s,0);
 			//SaveOptions();
+			//Steam()->CompleteGalleryGoal(val1-1);
 			picToDrop=0;
-		//}
+			//}
 		}
 #endif
 			return 0;
@@ -528,13 +533,15 @@ byte PlayerGetItem(byte itm,int val1,int val2)
 			return 0;
 			break;
 		case IT_SCROLL:
-			LearnSkill((byte)val1);
-			TipEvent(TIP_SKILL);
-			if(HaveTwoOfASchool())
-				TipEvent(TIP_SYNERGY);
+			if (LearnSkill((byte)val1))
+			{
+				TipEvent(TIP_SKILL);
+				if(HaveTwoOfASchool())
+					TipEvent(TIP_SYNERGY);
 
-			MakeNormalSound(SND_SPECIALGET);
-			QuestReportEvent(QE_SKILL,val1);
+				MakeNormalSound(SND_SPECIALGET);
+				QuestReportEvent(QE_SKILL,val1);
+			}
 			return 0;
 			break;
 		case IT_PRESENT:
@@ -602,6 +609,7 @@ byte PlayerGetItem(byte itm,int val1,int val2)
 			if(EquipAdd(itm,0,0))
 			{
 				player.herbsPicked++;
+				Steam()->IncrementStat("herbsPicked", player.herbsPicked, 1);
 				TalentPoint(TLT_HERBALISM,1);
 				// make herby noises
 				MakeNormalSound(SND_JUNKGET);
@@ -717,7 +725,7 @@ void TryToGetItem(byte item, int val1, int val2)
 	if (PlayerGetItem(item, val1, val2))
 	{
 		bullet_t* b;
-		b = FireBullet(goodguy->ID, goodguy->x, goodguy->y, FIXAMT * 15, rand() % 256, BLT_ITEM, 0);
+		b = FireBullet(goodguy->ID, goodguy->x, goodguy->y, FIXAMT * 15, MGL_random(256), BLT_ITEM, 0);
 		if (b)
 		{
 			b->anim = item;
@@ -798,6 +806,7 @@ void PlayerGetExactXP(int amt)
 		amt=amt*3/2;
 	oldXP=player.xp;
 	player.xp+=(int)amt;
+	Steam()->IncrementStat("xp", player.xp, amt);
 	if(oldXP/MADCAP_XP<player.xp/MADCAP_XP && player.var[VAR_MADCAP])
 	{
 		char s[64];
@@ -856,7 +865,7 @@ void PlayerGetMonsterPoints(int level)
 	if(pp<1)
 		pp=1;
 
-	mul=(float)(rand()%(SkillTrainingAmount()+1));
+	mul=(float)MGL_random(SkillTrainingAmount()+1);
 	mul+=100;
 	if(player.potionType==POT_SMARTSAUCE)
 		mul+=PotionEffect(player.potionType,player.potionPower);
@@ -883,7 +892,7 @@ void PlayerGetBossPoints(int level)
 	if(pp<1)
 		pp=1;
 
-	mul=(float)(rand()%(SkillTrainingAmount()+1));
+	mul=(float)MGL_random(SkillTrainingAmount()+1);
 	mul+=100;
 	if(player.potionType==POT_SMARTSAUCE)
 		mul+=PotionEffect(player.potionType,player.potionPower);
@@ -1133,7 +1142,7 @@ void MinedSpot(Map *map,int x,int y)
 	MakeNormalSound(SND_DIG);
 	while(1)
 	{
-		n=rand()%100;
+		n=MGL_random(100);
 		t=IT_NONE;
 		if(n<20)	// 20% chance of silver
 			t=IT_SILVER;
@@ -1146,18 +1155,18 @@ void MinedSpot(Map *map,int x,int y)
 		else if(n<20+10+5+2+1)	// 1% chance of diamond
 			t=IT_DIAMOND;
 		// leaving 62% chance of JACK
-		if(t==IT_NONE && (rand()%100)<(byte)TalentBonus(TLT_MINING))
+		if(t==IT_NONE && MGL_random(100)<(byte)TalentBonus(TLT_MINING))
 			continue;	// give it another try if it failed and your mining skill allows it
 
 		if(t==IT_NONE)
 			break;
 
 		TalentPoint(TLT_MINING,1);
-		b=FireBullet(goodguy->ID,sx,sy,0,rand()%256,BLT_ITEM,0);
+		b=FireBullet(goodguy->ID,sx,sy,0,MGL_random(256),BLT_ITEM,0);
 		if(b)
 			b->anim=t;
 
-		if((rand()%100)<(byte)TalentBonus(TLT_MINING))
+		if(MGL_random(100)<(byte)TalentBonus(TLT_MINING))
 			continue;	// chance of redigging even if you got an item, based on the talent!
 		else
 			break;
@@ -1184,9 +1193,10 @@ void Dig(Map *map,int x,int y)
 				{
 					MakeNormalSound(SND_DIG);
 					player.holesDug++;
+					Steam()->IncrementStat("holesDug", player.holesDug, 1);
 					map->map[i+j*map->width].item=IT_NONE;
 					ExplodeParticles2(PART_SNOW2,xx,yy,2,20,2);
-					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
 						b->anim=IT_HERBA;
@@ -1196,9 +1206,10 @@ void Dig(Map *map,int x,int y)
 				{
 					MakeNormalSound(SND_DIG);
 					player.holesDug++;
+					Steam()->IncrementStat("holesDug", player.holesDug, 1);
 					map->map[i+j*map->width].item=IT_NONE;
 					ExplodeParticles2(PART_SNOW2,xx,yy,2,20,2);
-					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
 						b->anim=IT_SHARPSTONE;
@@ -1207,19 +1218,21 @@ void Dig(Map *map,int x,int y)
 				else if(map->map[i+j*map->width].item==IT_CRACK || map->map[i+j*map->width].item==IT_CRACKUNDER)
 				{
 					player.holesDug++;
+					Steam()->IncrementStat("holesDug", player.holesDug, 1);
 					map->map[i+j*map->width].item=IT_NONE;
 					MinedSpot(map,i,j);
 				}
 				else if(map->map[i+j*map->width].item==IT_SUPCRACK)
 				{
 					player.holesDug++;
+					Steam()->IncrementStat("holesDug", player.holesDug, 1);
 					map->map[i+j*map->width].item=IT_NONE;
 					ExplodeParticles2(PART_DIRT,xx,yy,0,30,6);
 					MakeNormalSound(SND_DIG);
-					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,rand()%256,BLT_ITEM,0);
+					b=FireBullet(goodguy->ID,xx,yy,FIXAMT*15,MGL_random(256),BLT_ITEM,0);
 					if(b)
 					{
-						b->anim=IT_SUPPLIES+(rand()%2);
+						b->anim=IT_SUPPLIES+MGL_random(2);
 					}
 				}
 			}
@@ -1232,6 +1245,7 @@ void Dig(Map *map,int x,int y)
 		{
 			MakeNormalSound(SND_DIG);
 			player.holesDug++;
+			Steam()->IncrementStat("holesDug", player.holesDug, 1);
 
 			GetGuy(i-1)->tag=20;
 			FXRing(0,GetGuy(i-1)->x,GetGuy(i-1)->y,0,16,3);
@@ -1250,6 +1264,8 @@ void PlayerGetMoney(int amt)
 	else
 		player.money=MAX_MONEY;
 	player.gemsGotten+=amt;
+	Steam()->IncrementStat("gemsGotten", player.gemsGotten, amt);
+	Steam()->SetStat("money_held", player.money);
 }
 
 void PlayerAddKill(byte type)
@@ -1262,82 +1278,88 @@ void PlayerAddKill(byte type)
 	if(w<65535)
 		w++;
 
+	char buf[64];
+	sprintf(buf, "killcount_%d", (int)type);
+	Steam()->IncrementStat(buf, w, 1);
+
 	if(type==KC_SHROOM && w>=200)
 		AchieveNow(96);
-	// check here for achievements // AA removed
-	//if(type==KC_PLANT && w>=5000)
-	//	AchieveNow(18);
-	//if(type==KC_MONKEY && w>=5000)
-	//	AchieveNow(36);
-	//if(type==KC_PUPPET && w>=5000)
-	//	AchieveNow(45);
-	//if(type==KC_BODZHA && w>=5000)
-	//	AchieveNow(54);
-	//if(type==KC_GHOST && w>=2000)
-	//	AchieveNow(63);
-	//if(type==KC_BEAR && w>=5000)
-	//	AchieveNow(72);
-	//if(type==KC_ICE && w>=1000)
-	//	AchieveNow(81);
-	//if(type==KC_MICE && w>=5000)
-	//	AchieveNow(90);
+
+#if 0 // AA removed
+	// check here for achievements
+	if(type==KC_PLANT && w>=5000)
+		AchieveNow(18);
+	if(type==KC_MONKEY && w>=5000)
+		AchieveNow(36);
+	if(type==KC_PUPPET && w>=5000)
+		AchieveNow(45);
+	if(type==KC_BODZHA && w>=5000)
+		AchieveNow(54);
+	if(type==KC_GHOST && w>=2000)
+		AchieveNow(63);
+	if(type==KC_BEAR && w>=5000)
+		AchieveNow(72);
+	if(type==KC_ICE && w>=1000)
 	player.kills++;
-//#ifdef DIRECTORS
-//	if(type==KC_ONION && w>=500)
-//	{
-//		picToDrop=1;
-//		if(opt.galPix[picToDrop-1]==0 && player.var[VAR_TEMP+15]==0)
-//		{
-//			bullet_t *b;
-//
-//			b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,64,BLT_ITEM,0);
-//			if(b)
-//			{
-//				player.var[VAR_TEMP+15]=1;
-//				b->anim=IT_PICTURE;
-//				b->target=picToDrop;
-//				NewMessage("500 Gangsters beaten!",0);
-//			}
-//		}
-//		picToDrop=0;
-//	}
-//	if(type==KC_BUNNY && w>=500)
-//	{
-//		picToDrop=3;
-//		if(opt.galPix[picToDrop-1]==0 && player.var[VAR_TEMP+15]==0)
-//		{
-//			bullet_t *b;
-//
-//			b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,64,BLT_ITEM,0);
-//			if(b)
-//			{
-//				player.var[VAR_TEMP+15]=1;
-//				b->anim=IT_PICTURE;
-//				b->target=picToDrop;
-//				NewMessage("500 Knights beaten!",0);
-//			}
-//		}
-//		picToDrop=0;
-//	}
-//	if(player.kills>=10000)
-//	{
-//		picToDrop=4;
-//		if(opt.galPix[picToDrop-1]==0 && player.var[VAR_TEMP+15]==0)
-//		{
-//			bullet_t *b;
-//
-//			b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,64,BLT_ITEM,0);
-//			if(b)
-//			{
-//				player.var[VAR_TEMP+15]=1;
-//				b->anim=IT_PICTURE;
-//				b->target=picToDrop;
-//				NewMessage("10,000 monsters slain!",0);
-//			}
-//		}
-//		picToDrop=0;
-//	}
-//#endif
+	Steam()->IncrementStat("kills", player.kills, 1);
+#if 0 // AA removed
+#ifdef DIRECTORS
+	if(type==KC_ONION && w>=500)
+	{
+		picToDrop=1;
+		if(opt.galPix[picToDrop-1]==0 && player.var[VAR_TEMP+15]==0)
+		{
+			bullet_t *b;
+
+			b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,64,BLT_ITEM,0);
+			if(b)
+			{
+				player.var[VAR_TEMP+15]=1;
+				b->anim=IT_PICTURE;
+				b->target=picToDrop;
+				NewMessage("500 Gangsters beaten!",0);
+			}
+		}
+		picToDrop=0;
+	}
+	if(type==KC_BUNNY && w>=500)
+	{
+		picToDrop=3;
+		if(opt.galPix[picToDrop-1]==0 && player.var[VAR_TEMP+15]==0)
+		{
+			bullet_t *b;
+
+			b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,64,BLT_ITEM,0);
+			if(b)
+			{
+				player.var[VAR_TEMP+15]=1;
+				b->anim=IT_PICTURE;
+				b->target=picToDrop;
+				NewMessage("500 Knights beaten!",0);
+			}
+		}
+		picToDrop=0;
+	}
+	if(player.kills>=10000)
+	{
+		picToDrop=4;
+		if(opt.galPix[picToDrop-1]==0 && player.var[VAR_TEMP+15]==0)
+		{
+			bullet_t *b;
+
+			b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*15,64,BLT_ITEM,0);
+			if(b)
+			{
+				player.var[VAR_TEMP+15]=1;
+				b->anim=IT_PICTURE;
+				b->target=picToDrop;
+				NewMessage("10,000 monsters slain!",0);
+			}
+		}
+		picToDrop=0;
+	}
+#endif
+#endif // AA removed
 	player.var[VAR_KILLCOUNTS+type]=(byte)(w%256);
 	player.var[VAR_KILLCOUNTS+type+1]=(byte)(w/256);
 }

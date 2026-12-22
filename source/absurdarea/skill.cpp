@@ -1351,14 +1351,12 @@ skill_t *GetSkill(byte n)
 
 byte PickSkillToBoost(byte type)
 {
-	byte ok[4],s;
+	byte ok[4];
 	word cnt;
 
 	if(type==0)
 	{
-		s=rand()%(MAX_SKILLS);
-		s++;
-		return s;
+		return 1 + MGL_random(MAX_SKILLS);
 	}
 
 	ok[0]=ok[1]=ok[2]=ok[3]=255;
@@ -1382,8 +1380,7 @@ byte PickSkillToBoost(byte type)
 	cnt=0;
 	while((cnt++)<1000)
 	{
-		s=rand()%(MAX_SKILLS);
-		s++;
+		int s = 1 + MGL_random(MAX_SKILLS);
 		if(skills[s].type==ok[0] || skills[s].type==ok[1] ||
 		   skills[s].type==ok[2] || skills[s].type==ok[3])
 		   return s;
@@ -1391,7 +1388,7 @@ byte PickSkillToBoost(byte type)
 	return 1;
 }
 
-void LearnSkill(byte s)
+bool LearnSkill(byte s)
 {
 	char txt[64];
 
@@ -1417,8 +1414,9 @@ void LearnSkill(byte s)
 			NewMessage(txt,0);
 			EnterNewSkill(50);
 		}
-		return;
+		return true;
 	}
+	return false;
 }
 
 word SkillTrainingAmount(void)

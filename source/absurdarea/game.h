@@ -72,8 +72,6 @@ void LunaticExit(void);
 byte InitLevel(byte map);
 void ExitLevel(void);
 
-byte GameStartup(void);
-
 void EnterStatusScreen(void);
 void EnterPictureDisplay(void);
 void EnterChatMode(void);

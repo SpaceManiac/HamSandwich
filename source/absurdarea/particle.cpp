@@ -6,8 +6,32 @@
 #include "leveldef.h"
 #include "skill.h"
 
-Particle **particleList;
-int		maxParticles;
+class Particle final
+{
+	public:
+		Particle(void);
+		~Particle(void);
+
+		void Go(byte type,int x,int y,int z,byte angle,byte force);
+		void GoLightning(int x,int y,int x2,int y2);
+		void GoRandom(byte type,int x,int y,int z,byte force);
+		void GoExact(byte type,int x,int y,int z,byte angle,byte force);
+
+		void Update(Map *map);
+		bool Alive(void);
+
+		byte size;
+		byte type;
+		byte color;
+		int tx,ty;
+		int x,y,z;
+		int dx,dy,dz;
+		int life;
+		short num;
+};
+
+static std::unique_ptr<Particle[]> particleList;
+static int maxParticles;
 static int snowCount=0;
 
 Particle::Particle(void)
@@ -138,8 +162,8 @@ void Particle::Update(Map *map)
 				break;
 			case PART_SMOKE:
 				dz+=FIXAMT+FIXAMT/8;
-				dx+=-FIXAMT/16+rand()%(FIXAMT/8+1);
-				dy+=-FIXAMT/16+rand()%(FIXAMT/8+1);
+				dx+=-FIXAMT/16+MGL_random(FIXAMT/8+1);
+				dy+=-FIXAMT/16+MGL_random(FIXAMT/8+1);
 				color=life/4;
 				break;
 			case PART_GHOST:
@@ -393,23 +417,14 @@ bool Particle::Alive(void)
 
 void InitParticles(int max)
 {
-	int i;
-
-	maxParticles=max;
-
-	particleList=(Particle **)malloc(sizeof(Particle *)*maxParticles);
-	for(i=0;i<maxParticles;i++)
-		particleList[i]=new Particle();
+	particleList = std::make_unique<Particle[]>(max);
+	maxParticles = max;
 }
 
 void ExitParticles(void)
 {
-	int i;
-
-	for(i=0;i<maxParticles;i++)
-		delete particleList[i];
-
-	free(particleList);
+	maxParticles = 0;
+	particleList.reset();
 }
 
 void UpdateParticles(Map *map)
@@ -418,7 +433,7 @@ void UpdateParticles(Map *map)
 
 	snowCount=0;
 	for(i=0;i<maxParticles;i++)
-		particleList[i]->Update(map);
+		particleList[i].Update(map);
 }
 
 void RenderParticle(int x,int y,byte *scrn,byte color,byte size)
@@ -755,79 +770,79 @@ void RenderParticles(void)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(particleList[i]->Alive())
+		if(particleList[i].Alive())
 		{
-			if(particleList[i]->type==PART_LIGHTNING)
-				LightningDraw(particleList[i]->x>>FIXSHIFT,particleList[i]->y>>FIXSHIFT,
-								particleList[i]->dx>>FIXSHIFT,particleList[i]->dy>>FIXSHIFT,
-								particleList[i]->color,(char)particleList[i]->size);
-			else if(particleList[i]->type==PART_NUM || particleList[i]->type==PART_XP)
+			if(particleList[i].type==PART_LIGHTNING)
+				LightningDraw(particleList[i].x>>FIXSHIFT,particleList[i].y>>FIXSHIFT,
+								particleList[i].dx>>FIXSHIFT,particleList[i].dy>>FIXSHIFT,
+								particleList[i].color,(char)particleList[i].size);
+			else if(particleList[i].type==PART_NUM || particleList[i].type==PART_XP)
 			{
-				if(particleList[i]->life>10 || (particleList[i]->life&1))
-					NumberDraw(particleList[i]->x>>FIXSHIFT,particleList[i]->y>>FIXSHIFT,particleList[i]->z>>FIXSHIFT,particleList[i]->type,particleList[i]->color,
-							   particleList[i]->num,DISPLAY_DRAWME|DISPLAY_NUMBER);
+				if(particleList[i].life>10 || (particleList[i].life&1))
+					NumberDraw(particleList[i].x>>FIXSHIFT,particleList[i].y>>FIXSHIFT,particleList[i].z>>FIXSHIFT,particleList[i].type,particleList[i].color,
+							   particleList[i].num,DISPLAY_DRAWME|DISPLAY_NUMBER);
 			}
-			else if(particleList[i]->type==PART_BAN)
+			else if(particleList[i].type==PART_BAN)
 			{
-				if(particleList[i]->life>10 || (particleList[i]->life&1))
-					NumberDraw(particleList[i]->x>>FIXSHIFT,particleList[i]->y>>FIXSHIFT,particleList[i]->z>>FIXSHIFT,particleList[i]->type,particleList[i]->color,
-							   particleList[i]->num,DISPLAY_DRAWME|DISPLAY_NUMBER);
+				if(particleList[i].life>10 || (particleList[i].life&1))
+					NumberDraw(particleList[i].x>>FIXSHIFT,particleList[i].y>>FIXSHIFT,particleList[i].z>>FIXSHIFT,particleList[i].type,particleList[i].color,
+							   particleList[i].num,DISPLAY_DRAWME|DISPLAY_NUMBER);
 			}
-			else if(particleList[i]->type==PART_CIRCLE || particleList[i]->type==PART_FLOATY)
-				ParticleDraw(particleList[i]->x>>FIXSHIFT,particleList[i]->y>>FIXSHIFT,
-							 particleList[i]->z>>FIXSHIFT,particleList[i]->color,(byte)Random(particleList[i]->size+1),
+			else if(particleList[i].type==PART_CIRCLE || particleList[i].type==PART_FLOATY)
+				ParticleDraw(particleList[i].x>>FIXSHIFT,particleList[i].y>>FIXSHIFT,
+							 particleList[i].z>>FIXSHIFT,particleList[i].color,(byte)Random(particleList[i].size+1),
 							 DISPLAY_DRAWME|DISPLAY_CIRCLEPART);
-			else if(particleList[i]->type==PART_FX || particleList[i]->type==PART_WATER)
-				ParticleDraw(particleList[i]->x>>FIXSHIFT,particleList[i]->y>>FIXSHIFT,
-							 particleList[i]->z>>FIXSHIFT,particleList[i]->color,particleList[i]->size,
+			else if(particleList[i].type==PART_FX || particleList[i].type==PART_WATER)
+				ParticleDraw(particleList[i].x>>FIXSHIFT,particleList[i].y>>FIXSHIFT,
+							 particleList[i].z>>FIXSHIFT,particleList[i].color,particleList[i].size,
 							 DISPLAY_DRAWME|DISPLAY_CIRCLEPART);
-			else if(particleList[i]->type==PART_CLOUD)
-				ParticleDraw(particleList[i]->x>>FIXSHIFT,particleList[i]->y>>FIXSHIFT,
-							 particleList[i]->z>>FIXSHIFT,particleList[i]->color,particleList[i]->size,
+			else if(particleList[i].type==PART_CLOUD)
+				ParticleDraw(particleList[i].x>>FIXSHIFT,particleList[i].y>>FIXSHIFT,
+							 particleList[i].z>>FIXSHIFT,particleList[i].color,particleList[i].size,
 							 DISPLAY_DRAWME|DISPLAY_CIRCLEPART);
-			else if(particleList[i]->type==PART_RING)
-				ParticleDraw(particleList[i]->x>>FIXSHIFT,particleList[i]->y>>FIXSHIFT,
-							 particleList[i]->z>>FIXSHIFT,particleList[i]->color,particleList[i]->size,
+			else if(particleList[i].type==PART_RING)
+				ParticleDraw(particleList[i].x>>FIXSHIFT,particleList[i].y>>FIXSHIFT,
+							 particleList[i].z>>FIXSHIFT,particleList[i].color,particleList[i].size,
 							 DISPLAY_DRAWME|DISPLAY_RINGPART);
-			else if(particleList[i]->type==PART_FIRE || particleList[i]->type==PART_COLDFIRE)
+			else if(particleList[i].type==PART_FIRE || particleList[i].type==PART_COLDFIRE)
 			{
-				ParticleDraw(particleList[i]->x>>FIXSHIFT,particleList[i]->y>>FIXSHIFT,
-						 particleList[i]->z>>FIXSHIFT,particleList[i]->color,particleList[i]->size/4,
+				ParticleDraw(particleList[i].x>>FIXSHIFT,particleList[i].y>>FIXSHIFT,
+						 particleList[i].z>>FIXSHIFT,particleList[i].color,particleList[i].size/4,
 						 DISPLAY_DRAWME|DISPLAY_CIRCLEPART|DISPLAY_GLOW);
 			}
-			else if(particleList[i]->type==PART_GHOST)
+			else if(particleList[i].type==PART_GHOST)
 			{
 				bullet_t b;
 				b.anim=0;
-				b.x=particleList[i]->x;
-				b.y=particleList[i]->y;
-				b.z=particleList[i]->z;
-				b.bright=(char)particleList[i]->color-30;
+				b.x=particleList[i].x;
+				b.y=particleList[i].y;
+				b.z=particleList[i].z;
+				b.bright=(char)particleList[i].color-30;
 				b.type=BLT_DRAIN;
 				b.facing=0;
 				b.frame=243;
 				b.timer=1;
 				RenderBullet(&b);
 			}
-			else if(particleList[i]->type==PART_SMOKE)
+			else if(particleList[i].type==PART_SMOKE)
 			{
 				bullet_t b;
 				b.anim=0;
-				b.x=particleList[i]->x;
-				b.y=particleList[i]->y;
-				b.z=particleList[i]->z;
+				b.x=particleList[i].x;
+				b.y=particleList[i].y;
+				b.z=particleList[i].z;
 				b.bright=0;
 				b.type=BLT_SMOKE;
 				b.facing=0;
-				b.frame=321-(particleList[i]->color);
+				b.frame=321-(particleList[i].color);
 				if(b.frame<314)
 					b.frame=314;
 				b.timer=1;
 				RenderBullet(&b);
 			}
 			else
-				ParticleDraw(particleList[i]->x>>FIXSHIFT,particleList[i]->y>>FIXSHIFT,
-							 particleList[i]->z>>FIXSHIFT,particleList[i]->color,particleList[i]->size,
+				ParticleDraw(particleList[i].x>>FIXSHIFT,particleList[i].y>>FIXSHIFT,
+							 particleList[i].z>>FIXSHIFT,particleList[i].color,particleList[i].size,
 							 DISPLAY_DRAWME|DISPLAY_PARTICLE);
 		}
 	}
@@ -838,18 +853,18 @@ void MakeCircleParticle(int x,int y, int z,byte size)
 	int i;
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->x=x;
-			particleList[i]->y=y;
-			particleList[i]->z=z;
-			particleList[i]->dx=0;
-			particleList[i]->dy=0;
-			particleList[i]->dz=0;
-			particleList[i]->life=size/2;
-			particleList[i]->size=size;
-			particleList[i]->color=255;
-			particleList[i]->type=PART_CIRCLE;
+			particleList[i].x=x;
+			particleList[i].y=y;
+			particleList[i].z=z;
+			particleList[i].dx=0;
+			particleList[i].dy=0;
+			particleList[i].dz=0;
+			particleList[i].life=size/2;
+			particleList[i].size=size;
+			particleList[i].color=255;
+			particleList[i].type=PART_CIRCLE;
 			break;
 		}
 	}
@@ -860,18 +875,18 @@ void MakeCircleParticle2(int x,int y, int z,byte size)
 	int i;
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->x=x;
-			particleList[i]->y=y;
-			particleList[i]->z=z;
-			particleList[i]->dx=0;
-			particleList[i]->dy=0;
-			particleList[i]->dz=0;
-			particleList[i]->life=size/4+2;
-			particleList[i]->size=size;
-			particleList[i]->color=255;
-			particleList[i]->type=PART_CIRCLE;
+			particleList[i].x=x;
+			particleList[i].y=y;
+			particleList[i].z=z;
+			particleList[i].dx=0;
+			particleList[i].dy=0;
+			particleList[i].dz=0;
+			particleList[i].life=size/4+2;
+			particleList[i].size=size;
+			particleList[i].color=255;
+			particleList[i].type=PART_CIRCLE;
 			break;
 		}
 	}
@@ -884,19 +899,19 @@ void MakeRingParticle(int x,int y, int z,byte size,byte cnt)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
 			ang=(byte)Random(256);
-			particleList[i]->x=x+Cosine(ang)*size;
-			particleList[i]->y=y+Sine(ang)*size;
-			particleList[i]->z=z;
-			particleList[i]->dx=0;
-			particleList[i]->dy=0;
-			particleList[i]->dz=Random(FIXAMT*2);
-			particleList[i]->color=191;
-			particleList[i]->life=10+(byte)Random(30);
-			particleList[i]->size=8*4+(byte)Random(4*4);
-			particleList[i]->type=PART_FIRE;
+			particleList[i].x=x+Cosine(ang)*size;
+			particleList[i].y=y+Sine(ang)*size;
+			particleList[i].z=z;
+			particleList[i].dx=0;
+			particleList[i].dy=0;
+			particleList[i].dz=Random(FIXAMT*2);
+			particleList[i].color=191;
+			particleList[i].life=10+(byte)Random(30);
+			particleList[i].size=8*4+(byte)Random(4*4);
+			particleList[i].type=PART_FIRE;
 			cnt--;
 			if(!cnt)
 				break;
@@ -912,18 +927,18 @@ void MakeColdRingParticle(int x,int y, int z,byte size)
 	ang=0;
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->x=x+Cosine(ang)*size;
-			particleList[i]->y=y+Sine(ang)*size;
-			particleList[i]->z=z;
-			particleList[i]->dx=0;
-			particleList[i]->dy=0;
-			particleList[i]->dz=Random(FIXAMT*2);
-			particleList[i]->color=31;
-			particleList[i]->life=10+Random(30);
-			particleList[i]->size=8*4+(byte)Random(4*4);
-			particleList[i]->type=PART_COLDFIRE;
+			particleList[i].x=x+Cosine(ang)*size;
+			particleList[i].y=y+Sine(ang)*size;
+			particleList[i].z=z;
+			particleList[i].dx=0;
+			particleList[i].dy=0;
+			particleList[i].dz=Random(FIXAMT*2);
+			particleList[i].color=31;
+			particleList[i].life=10+Random(30);
+			particleList[i].size=8*4+(byte)Random(4*4);
+			particleList[i].type=PART_COLDFIRE;
 			ang+=4;
 			if(!ang)
 				break;
@@ -936,21 +951,21 @@ void MakePlagueRingParticle(int x,int y, int z,int size)
 	int i;
 	int ang;
 
-	ang=-(rand()%6);
+	ang=-MGL_random(6);
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->x=x+Cosine(ang)*size;
-			particleList[i]->y=y+Sine(ang)*size;
-			particleList[i]->z=z;
-			particleList[i]->dx=-FIXAMT*2+Random(FIXAMT*4+1);
-			particleList[i]->dy=-FIXAMT*2+Random(FIXAMT*4+1);
-			particleList[i]->dz=Random(FIXAMT*2);
-			particleList[i]->color=31;
-			particleList[i]->life=20+Random(10);
-			particleList[i]->size=10;
-			particleList[i]->type=PART_FLOATY;
+			particleList[i].x=x+Cosine(ang)*size;
+			particleList[i].y=y+Sine(ang)*size;
+			particleList[i].z=z;
+			particleList[i].dx=-FIXAMT*2+Random(FIXAMT*4+1);
+			particleList[i].dy=-FIXAMT*2+Random(FIXAMT*4+1);
+			particleList[i].dz=Random(FIXAMT*2);
+			particleList[i].color=31;
+			particleList[i].life=20+Random(10);
+			particleList[i].size=10;
+			particleList[i].type=PART_FLOATY;
 			ang+=6;
 			if(ang>255)
 				break;
@@ -964,14 +979,14 @@ void GlassShatter(int x,int y,int x2,int y2,int z,byte amt)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->x=(x+Random(x2-x));
-			particleList[i]->y=(y+Random(y2-y));
-			particleList[i]->z=z;
-			particleList[i]->GoRandom(PART_GLASS,(x+Random(x2-x)),(y+Random(y2-y)),
+			particleList[i].x=(x+Random(x2-x));
+			particleList[i].y=(y+Random(y2-y));
+			particleList[i].z=z;
+			particleList[i].GoRandom(PART_GLASS,(x+Random(x2-x)),(y+Random(y2-y)),
 					Random(10*FIXAMT),20);
-			particleList[i]->color=(byte)Random(8)*32+16;
+			particleList[i].color=(byte)Random(8)*32+16;
 			if(!(--amt))
 				break;
 		}
@@ -997,9 +1012,9 @@ void SpurtParticles(byte type,bool left,int x,int y,int z,byte angle,byte force)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->Go(type,x,y,z,angle,force);
+			particleList[i].Go(type,x,y,z,angle,force);
 			if(!--amt)
 				break;
 		}
@@ -1014,9 +1029,9 @@ void ExplodeParticles(byte type,int x,int y,int z,byte force)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->GoRandom(type,x,y,z,force);
+			particleList[i].GoRandom(type,x,y,z,force);
 			if(!--amt)
 				break;
 		}
@@ -1032,9 +1047,9 @@ void ExplodeParticles2(byte type,int x,int y,int z,byte num,byte force)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->GoRandom(type,x,y,z,force);
+			particleList[i].GoRandom(type,x,y,z,force);
 			if(!--num)
 				break;
 		}
@@ -1055,18 +1070,18 @@ void MakeItSnow(Map *map)
 	cy-=240;
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->x=(Random(640)+cx)<<FIXSHIFT;
-			particleList[i]->y=(Random(480)+cy)<<FIXSHIFT;
-			particleList[i]->z=(300+Random(300))<<FIXSHIFT;
-			particleList[i]->dx=0;
-			particleList[i]->dy=0;
-			particleList[i]->dz=0;
-			particleList[i]->size=2;
-			particleList[i]->life=50+Random(50);
-			particleList[i]->type=PART_SNOW;
-			particleList[i]->color=31;
+			particleList[i].x=(Random(640)+cx)<<FIXSHIFT;
+			particleList[i].y=(Random(480)+cy)<<FIXSHIFT;
+			particleList[i].z=(300+Random(300))<<FIXSHIFT;
+			particleList[i].dx=0;
+			particleList[i].dy=0;
+			particleList[i].dz=0;
+			particleList[i].size=2;
+			particleList[i].life=50+Random(50);
+			particleList[i].type=PART_SNOW;
+			particleList[i].color=31;
 			break;
 		}
 	}
@@ -1078,18 +1093,18 @@ void SpecialSnow(int x,int y)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
 
-			particleList[i]->x=x-FIXAMT*10+Random(FIXAMT*20);
-			particleList[i]->y=y-FIXAMT*10+Random(FIXAMT*20);
-			particleList[i]->z=(50+Random(20))<<FIXSHIFT;
-			particleList[i]->dx=0;
-			particleList[i]->dy=0;
-			particleList[i]->dz=0;
-			particleList[i]->size=2;
-			particleList[i]->life=20+Random(30);
-			particleList[i]->type=PART_SNOW;
+			particleList[i].x=x-FIXAMT*10+Random(FIXAMT*20);
+			particleList[i].y=y-FIXAMT*10+Random(FIXAMT*20);
+			particleList[i].z=(50+Random(20))<<FIXSHIFT;
+			particleList[i].dx=0;
+			particleList[i].dy=0;
+			particleList[i].dz=0;
+			particleList[i].size=2;
+			particleList[i].life=20+Random(30);
+			particleList[i].type=PART_SNOW;
 			break;
 		}
 	}
@@ -1101,10 +1116,10 @@ void LightningBolt(int x,int y,int x2,int y2)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
 			MakeSound(SND_SHOCK,x,y,SND_CUTOFF|SND_RANDOM,300);
-			particleList[i]->GoLightning(x,y,x2,y2);
+			particleList[i].GoLightning(x,y,x2,y2);
 			break;
 		}
 	}
@@ -1118,18 +1133,18 @@ void Burn(int x,int y,int z)
 	num=(byte)Random(8)+1;
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->x=x-FIXAMT*2+Random(FIXAMT*4);
-			particleList[i]->y=y;
-			particleList[i]->z=z-FIXAMT*2+Random(FIXAMT*4);
-			particleList[i]->dx=-FIXAMT*2+Random(FIXAMT*4);
-			particleList[i]->dy=0;
-			particleList[i]->dz=Random(FIXAMT*2);
-			particleList[i]->color=191;
-			particleList[i]->life=10+Random(30);
-			particleList[i]->size=8*4+(byte)Random(4*4);
-			particleList[i]->type=PART_FIRE;
+			particleList[i].x=x-FIXAMT*2+Random(FIXAMT*4);
+			particleList[i].y=y;
+			particleList[i].z=z-FIXAMT*2+Random(FIXAMT*4);
+			particleList[i].dx=-FIXAMT*2+Random(FIXAMT*4);
+			particleList[i].dy=0;
+			particleList[i].dz=Random(FIXAMT*2);
+			particleList[i].color=191;
+			particleList[i].life=10+Random(30);
+			particleList[i].size=8*4+(byte)Random(4*4);
+			particleList[i].type=PART_FIRE;
 			if(--num==0)
 				break;
 		}
@@ -1142,18 +1157,18 @@ void Smoke(int x,int y,int z)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->x=x-FIXAMT*2+Random(FIXAMT*4);
-			particleList[i]->y=y;
-			particleList[i]->z=z-FIXAMT*2+Random(FIXAMT*4);
-			particleList[i]->dx=0;
-			particleList[i]->dy=0;
-			particleList[i]->dz=0;
-			particleList[i]->color=7;
-			particleList[i]->life=7*4+3;
-			particleList[i]->size=1;
-			particleList[i]->type=PART_SMOKE;
+			particleList[i].x=x-FIXAMT*2+Random(FIXAMT*4);
+			particleList[i].y=y;
+			particleList[i].z=z-FIXAMT*2+Random(FIXAMT*4);
+			particleList[i].dx=0;
+			particleList[i].dy=0;
+			particleList[i].dz=0;
+			particleList[i].color=7;
+			particleList[i].life=7*4+3;
+			particleList[i].size=1;
+			particleList[i].type=PART_SMOKE;
 			return;
 		}
 	}
@@ -1170,18 +1185,18 @@ void ParticleBoom(byte type,int x,int y,int z)
 		case PART_GHOST:
 			for(i=0;i<maxParticles;i++)
 			{
-				if(!particleList[i]->Alive())
+				if(!particleList[i].Alive())
 				{
-					particleList[i]->x=x-FIXAMT*2+Random(FIXAMT*4+1);
-					particleList[i]->y=y-FIXAMT*2+Random(FIXAMT*4+1);
-					particleList[i]->z=z;
-					particleList[i]->dx=-FIXAMT/2+Random(FIXAMT+1);
-					particleList[i]->dy=-FIXAMT/2+Random(FIXAMT+1);
-					particleList[i]->dz=0;
-					particleList[i]->color=31;
-					particleList[i]->life=60;
-					particleList[i]->size=1;
-					particleList[i]->type=PART_GHOST;
+					particleList[i].x=x-FIXAMT*2+Random(FIXAMT*4+1);
+					particleList[i].y=y-FIXAMT*2+Random(FIXAMT*4+1);
+					particleList[i].z=z;
+					particleList[i].dx=-FIXAMT/2+Random(FIXAMT+1);
+					particleList[i].dy=-FIXAMT/2+Random(FIXAMT+1);
+					particleList[i].dz=0;
+					particleList[i].color=31;
+					particleList[i].life=60;
+					particleList[i].size=1;
+					particleList[i].type=PART_GHOST;
 					break;
 				}
 			}
@@ -1218,18 +1233,18 @@ void ParticleBoom(byte type,int x,int y,int z)
 			amt=8;
 			for(i=0;i<maxParticles;i++)
 			{
-				if(!particleList[i]->Alive())
+				if(!particleList[i].Alive())
 				{
-					particleList[i]->x=x-FIXAMT*2+Random(FIXAMT*4+1);
-					particleList[i]->y=y;
-					particleList[i]->z=z-FIXAMT*2+Random(FIXAMT*4+1);
-					particleList[i]->dx=-FIXAMT*3+Random(FIXAMT*6+1);
-					particleList[i]->dy=-FIXAMT*3+Random(FIXAMT*6+1);
-					particleList[i]->dz=Random(FIXAMT*2);
-					particleList[i]->color=191;
-					particleList[i]->life=10+Random(30);
-					particleList[i]->size=8*4+(byte)Random(4*4);
-					particleList[i]->type=PART_FIRE;
+					particleList[i].x=x-FIXAMT*2+Random(FIXAMT*4+1);
+					particleList[i].y=y;
+					particleList[i].z=z-FIXAMT*2+Random(FIXAMT*4+1);
+					particleList[i].dx=-FIXAMT*3+Random(FIXAMT*6+1);
+					particleList[i].dy=-FIXAMT*3+Random(FIXAMT*6+1);
+					particleList[i].dz=Random(FIXAMT*2);
+					particleList[i].color=191;
+					particleList[i].life=10+Random(30);
+					particleList[i].size=8*4+(byte)Random(4*4);
+					particleList[i].type=PART_FIRE;
 					if(--amt==0)
 						break;
 				}
@@ -1242,18 +1257,18 @@ void ParticleBoom(byte type,int x,int y,int z)
 			amt=1;
 			for(i=0;i<maxParticles;i++)
 			{
-				if(!particleList[i]->Alive())
+				if(!particleList[i].Alive())
 				{
-					particleList[i]->x=x-FIXAMT*1+Random(FIXAMT*2+1);
-					particleList[i]->y=y;
-					particleList[i]->z=z-FIXAMT*1+Random(FIXAMT*2+1);
-					particleList[i]->dx=0;
-					particleList[i]->dy=0;
-					particleList[i]->dz=0;
-					particleList[i]->size=2;
-					particleList[i]->life=20+Random(20);
-					particleList[i]->type=PART_SNOW;
-					particleList[i]->color=31;
+					particleList[i].x=x-FIXAMT*1+Random(FIXAMT*2+1);
+					particleList[i].y=y;
+					particleList[i].z=z-FIXAMT*1+Random(FIXAMT*2+1);
+					particleList[i].dx=0;
+					particleList[i].dy=0;
+					particleList[i].dz=0;
+					particleList[i].size=2;
+					particleList[i].life=20+Random(20);
+					particleList[i].type=PART_SNOW;
+					particleList[i].color=31;
 					if(--amt==0)
 						break;
 				}
@@ -1264,20 +1279,20 @@ void ParticleBoom(byte type,int x,int y,int z)
 			ptype=PART_CLOUD;
 			for(i=0;i<maxParticles;i++)
 			{
-				if(!particleList[i]->Alive())
+				if(!particleList[i].Alive())
 				{
-					amt=rand()%256;
-					force=rand()%bulDef[BLT_BLIZZARD].size;
-					particleList[i]->x=x+Cosine(amt)*force;
-					particleList[i]->y=y+Sine(amt)*force;
-					particleList[i]->z=z;
-					particleList[i]->dx=0;
-					particleList[i]->dy=0;
-					particleList[i]->dz=0;
-					particleList[i]->size=1;
-					particleList[i]->life=90;
-					particleList[i]->type=PART_CLOUD;
-					particleList[i]->color=31;
+					amt=MGL_random(256);
+					force=MGL_random(bulDef[BLT_BLIZZARD].size);
+					particleList[i].x=x+Cosine(amt)*force;
+					particleList[i].y=y+Sine(amt)*force;
+					particleList[i].z=z;
+					particleList[i].dx=0;
+					particleList[i].dy=0;
+					particleList[i].dz=0;
+					particleList[i].size=1;
+					particleList[i].life=90;
+					particleList[i].type=PART_CLOUD;
+					particleList[i].color=31;
 					break;
 				}
 			}
@@ -1289,18 +1304,18 @@ void ParticleBoom(byte type,int x,int y,int z)
 			amt=1;
 			for(i=0;i<maxParticles;i++)
 			{
-				if(!particleList[i]->Alive())
+				if(!particleList[i].Alive())
 				{
-					particleList[i]->x=x-FIXAMT*10+Random(FIXAMT*20+1);
-					particleList[i]->y=y-FIXAMT*10+Random(FIXAMT*20+1);
-					particleList[i]->z=FIXAMT*2+Random(FIXAMT*4+1);
-					particleList[i]->dx=-FIXAMT*2+Random(FIXAMT*4+1);
-					particleList[i]->dy=-FIXAMT*2+Random(FIXAMT*4+1);
-					particleList[i]->dz=Random(FIXAMT*2);
-					particleList[i]->color=31;
-					particleList[i]->life=20+Random(10);
-					particleList[i]->size=10;
-					particleList[i]->type=ptype;
+					particleList[i].x=x-FIXAMT*10+Random(FIXAMT*20+1);
+					particleList[i].y=y-FIXAMT*10+Random(FIXAMT*20+1);
+					particleList[i].z=FIXAMT*2+Random(FIXAMT*4+1);
+					particleList[i].dx=-FIXAMT*2+Random(FIXAMT*4+1);
+					particleList[i].dy=-FIXAMT*2+Random(FIXAMT*4+1);
+					particleList[i].dz=Random(FIXAMT*2);
+					particleList[i].color=31;
+					particleList[i].life=20+Random(10);
+					particleList[i].size=10;
+					particleList[i].type=ptype;
 					if(--amt==0)
 						break;
 				}
@@ -1313,18 +1328,18 @@ void ParticleBoom(byte type,int x,int y,int z)
 			amt=15-14*(type==PART_SMOKESINGLE);
 			for(i=0;i<maxParticles;i++)
 			{
-				if(!particleList[i]->Alive())
+				if(!particleList[i].Alive())
 				{
-					particleList[i]->x=x-FIXAMT*10+Random(FIXAMT*20+1);
-					particleList[i]->y=y-FIXAMT*10+Random(FIXAMT*20+1);
-					particleList[i]->z=FIXAMT*2+Random(FIXAMT*15+1);
-					particleList[i]->dx=-FIXAMT+Random(FIXAMT*2+1);
-					particleList[i]->dy=-FIXAMT+Random(FIXAMT*2+1);
-					particleList[i]->dz=Random(FIXAMT);
-					particleList[i]->color=7;
-					particleList[i]->life=7*4+3;
-					particleList[i]->size=1;
-					particleList[i]->type=ptype;
+					particleList[i].x=x-FIXAMT*10+Random(FIXAMT*20+1);
+					particleList[i].y=y-FIXAMT*10+Random(FIXAMT*20+1);
+					particleList[i].z=FIXAMT*2+Random(FIXAMT*15+1);
+					particleList[i].dx=-FIXAMT+Random(FIXAMT*2+1);
+					particleList[i].dy=-FIXAMT+Random(FIXAMT*2+1);
+					particleList[i].dz=Random(FIXAMT);
+					particleList[i].color=7;
+					particleList[i].life=7*4+3;
+					particleList[i].size=1;
+					particleList[i].type=ptype;
 					if(--amt==0)
 						break;
 				}
@@ -1336,18 +1351,18 @@ void ParticleBoom(byte type,int x,int y,int z)
 			amt=4;
 			for(i=0;i<maxParticles;i++)
 			{
-				if(!particleList[i]->Alive())
+				if(!particleList[i].Alive())
 				{
-					particleList[i]->x=x-FIXAMT*10+Random(FIXAMT*20+1);
-					particleList[i]->y=y-FIXAMT*10+Random(FIXAMT*20+1);
-					particleList[i]->z=z-FIXAMT*4+Random(FIXAMT*8+1);
-					particleList[i]->dx=-FIXAMT+Random(FIXAMT*2+1);
-					particleList[i]->dy=-FIXAMT+Random(FIXAMT*2+1);
-					particleList[i]->dz=Random(FIXAMT*2)+FIXAMT*5;
-					particleList[i]->color=7;
-					particleList[i]->life=7*4+3;
-					particleList[i]->size=1;
-					particleList[i]->type=ptype;
+					particleList[i].x=x-FIXAMT*10+Random(FIXAMT*20+1);
+					particleList[i].y=y-FIXAMT*10+Random(FIXAMT*20+1);
+					particleList[i].z=z-FIXAMT*4+Random(FIXAMT*8+1);
+					particleList[i].dx=-FIXAMT+Random(FIXAMT*2+1);
+					particleList[i].dy=-FIXAMT+Random(FIXAMT*2+1);
+					particleList[i].dz=Random(FIXAMT*2)+FIXAMT*5;
+					particleList[i].color=7;
+					particleList[i].life=7*4+3;
+					particleList[i].size=1;
+					particleList[i].type=ptype;
 					if(--amt==0)
 						break;
 				}
@@ -1360,18 +1375,18 @@ void ParticleBoom(byte type,int x,int y,int z)
 			force=1;
 			for(i=0;i<maxParticles;i++)
 			{
-				if(!particleList[i]->Alive())
+				if(!particleList[i].Alive())
 				{
-					particleList[i]->x=x-FIXAMT*2+Random(FIXAMT*4);
-					particleList[i]->y=y;
-					particleList[i]->z=z-FIXAMT*2+Random(FIXAMT*4);
-					particleList[i]->dx=-FIXAMT*2+Random(FIXAMT*4);
-					particleList[i]->dy=0;
-					particleList[i]->dz=Random(FIXAMT*2);
-					particleList[i]->color=191;
-					particleList[i]->life=10+Random(30);
-					particleList[i]->size=8*4+(byte)Random(4*4);
-					particleList[i]->type=PART_FIRE;
+					particleList[i].x=x-FIXAMT*2+Random(FIXAMT*4);
+					particleList[i].y=y;
+					particleList[i].z=z-FIXAMT*2+Random(FIXAMT*4);
+					particleList[i].dx=-FIXAMT*2+Random(FIXAMT*4);
+					particleList[i].dy=0;
+					particleList[i].dz=Random(FIXAMT*2);
+					particleList[i].color=191;
+					particleList[i].life=10+Random(30);
+					particleList[i].size=8*4+(byte)Random(4*4);
+					particleList[i].type=PART_FIRE;
 					if(--amt==0)
 						break;
 				}
@@ -1384,9 +1399,9 @@ void ParticleBoom(byte type,int x,int y,int z)
 	}
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->GoRandom(ptype,x,y,z,force);
+			particleList[i].GoRandom(ptype,x,y,z,force);
 			if(!--amt)
 				break;
 		}
@@ -1402,19 +1417,19 @@ void NumberParticle(short num,int x,int y,byte color)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->x=x;
-			particleList[i]->y=y;
-			particleList[i]->z=FIXAMT*40;
-			particleList[i]->dx=0;
-			particleList[i]->dy=0;
-			particleList[i]->dz=FIXAMT+FIXAMT;
-			particleList[i]->size=2;
-			particleList[i]->life=60;
-			particleList[i]->type=PART_NUM;
-			particleList[i]->num=num;
-			particleList[i]->color=color;
+			particleList[i].x=x;
+			particleList[i].y=y;
+			particleList[i].z=FIXAMT*40;
+			particleList[i].dx=0;
+			particleList[i].dy=0;
+			particleList[i].dz=FIXAMT+FIXAMT;
+			particleList[i].size=2;
+			particleList[i].life=60;
+			particleList[i].type=PART_NUM;
+			particleList[i].num=num;
+			particleList[i].color=color;
 			break;
 		}
 	}
@@ -1429,21 +1444,21 @@ void NumberParticle2(short num,int x,int y,byte color,byte type)
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->x=x;
-			particleList[i]->y=y;
-			particleList[i]->z=FIXAMT*40;
-			particleList[i]->dx=0;
-			particleList[i]->dy=0;
-			particleList[i]->dz=FIXAMT+FIXAMT;
+			particleList[i].x=x;
+			particleList[i].y=y;
+			particleList[i].z=FIXAMT*40;
+			particleList[i].dx=0;
+			particleList[i].dy=0;
+			particleList[i].dz=FIXAMT+FIXAMT;
 			if(type==PART_XP)
-				particleList[i]->dz=FIXAMT+FIXAMT*2;
-			particleList[i]->size=2;
-			particleList[i]->life=60;
-			particleList[i]->type=type;
-			particleList[i]->num=num;
-			particleList[i]->color=color;
+				particleList[i].dz=FIXAMT+FIXAMT*2;
+			particleList[i].size=2;
+			particleList[i].life=60;
+			particleList[i].type=type;
+			particleList[i].num=num;
+			particleList[i].color=color;
 			break;
 		}
 	}
@@ -1457,23 +1472,23 @@ void FXRing(byte color,int x,int y,int z,byte num,byte force)
 	if(num==0)
 		return;
 
-	a=rand()%256;
+	a=MGL_random(256);
 	aPlus=256/num;
 
 	for(i=0;i<maxParticles;i++)
 	{
-		if(!particleList[i]->Alive())
+		if(!particleList[i].Alive())
 		{
-			particleList[i]->GoExact(PART_FX,x,y,z,a,force);
-			particleList[i]->x+=particleList[i]->dx*20;
-			particleList[i]->y+=particleList[i]->dy*20;
-			particleList[i]->dx+=-(force/4)+Random(force/2+1);
-			particleList[i]->dy+=-(force/4)+Random(force/2+1);
-			particleList[i]->dz=FIXAMT*5-Random(FIXAMT*3);
-			particleList[i]->color=color*32+16;
-			particleList[i]->tx=x;
-			particleList[i]->life=50;
-			particleList[i]->ty=y;
+			particleList[i].GoExact(PART_FX,x,y,z,a,force);
+			particleList[i].x+=particleList[i].dx*20;
+			particleList[i].y+=particleList[i].dy*20;
+			particleList[i].dx+=-(force/4)+Random(force/2+1);
+			particleList[i].dy+=-(force/4)+Random(force/2+1);
+			particleList[i].dz=FIXAMT*5-Random(FIXAMT*3);
+			particleList[i].color=color*32+16;
+			particleList[i].tx=x;
+			particleList[i].life=50;
+			particleList[i].ty=y;
 			a+=aPlus;
 			if(!--num)
 				break;

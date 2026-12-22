@@ -55,11 +55,11 @@ byte ModifyDiscoColor(byte color, byte disco)
 
 // Disco!
 
-byte discoTab[] = {1, 3, 4, 5, 6, 7};
+static const byte discoTab[] = {1, 3, 4, 5, 6, 7};
 
 static inline byte PickDiscoColor()
 {
-	return discoTab[rand() % 6]*32;
+	return discoTab[MGL_random(std::size(discoTab))]*32;
 }
 
 // Rendering for real!

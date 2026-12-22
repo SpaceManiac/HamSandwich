@@ -71,7 +71,7 @@
 #define QE_LEVELXP  6
 #define QE_LEVELTL	7
 
-char *QuestName(byte quest);
+const char *QuestName(byte quest);
 
 typedef struct Convo
 {

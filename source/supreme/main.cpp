@@ -38,16 +38,10 @@
 
 extern const HamSandwichMetadata* GetHamSandwichMetadata();
 
-void AfterFlip()
-{
-	Steam()->Update();
-}
-
 TASK(int) main(int argc, char* argv[])
 {
 	g_HamExtern.ChooseNextSong = ChooseNextSong;
 	g_HamExtern.SoundLoadOverride = SoundLoadOverride;
-	g_HamExtern.AfterFlip = AfterFlip;
 
 	bool windowedGame = false;
 	bool unpickled = false;

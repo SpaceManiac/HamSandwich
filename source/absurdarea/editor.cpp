@@ -20,7 +20,7 @@
 #define EDITMODE_SPECIAL	10
 #define EDITMODE_TILELOAD	11
 #define EDITMODE_PICKRANDOM 12
-#define EDITMODE_MAPSCREEN	13	// AA added
+#define EDITMODE_MAPSCREEN	13
 
 static char lastKey=0;
 static byte showPwrUps;
@@ -46,7 +46,8 @@ static word  numRunsToMakeUp;
 
 static byte plopCounter=0;
 static byte msButton=0;
-static byte showTags;
+static bool showTags;
+static bool showSpawns;
 
 static int tileOffset;
 
@@ -73,7 +74,8 @@ byte InitEditor(void)
 	lastKey=0;
 	InitPlayer(INIT_GAME,0,0);
 	tileOffset=0;
-	showTags=1;
+	showTags=true;
+	showSpawns=false;
 	editing=1;
 	SetupWater();
 	warning=255;
@@ -416,7 +418,7 @@ void EditorMenuClick(void)
 	if(mouseX>171 && mouseX<213 && mouseY>437 && mouseY<438+14)
 		editopt.displayFlags^=MAP_SHOWSPECIALS;
 	if(mouseX>171 && mouseX<213 && mouseY>453 && mouseY<454+14)
-		showTags=1-showTags;
+		showTags=!showTags;
 
 	// song changing/playing
 	if(mouseX>215 && mouseX<227 && mouseY>421 && mouseY<422+14)
@@ -534,19 +536,19 @@ word ProcessFloorChoice(int x,int y,word f)
 	switch(f)
 	{
 		case 0:	// basic rock ground, solid 3x3 pattern
-			if(rand()%8==0)
+			if(MGL_random(8)==0)
 				return threeby+15;
 			else
 				return threeby;
 			break;
 		case 3:	// basic snow, 3x3 pattern
-			if(rand()%5==0)
+			if(MGL_random(5)==0)
 				return threeby+63;
 			else
 				return threeby+3;
 			break;
 		case 60:	// basic dirt, 3x3 pattern
-			if(rand()%5==0)
+			if(MGL_random(5)==0)
 				return threeby+120;
 			else
 				return threeby+60;
@@ -576,7 +578,7 @@ word ProcessFloorChoice(int x,int y,word f)
 				threeby=0;	// upper left edge of snow
 			if(n[0]==0 && n[1]==1 && n[2]==1 && n[3]==0)
 				threeby=2;	// upper right edge of snow
-			return threeby+6+(rand()%3)*3;
+			return threeby+6+MGL_random(3)*3;
 			break;
 		case 66:	// rock/dirt interface
 			n[0]=DirtCheck(GetFloor(x+1,y,3));
@@ -672,7 +674,7 @@ word ProcessFloorChoice(int x,int y,word f)
 			return 435+(y%3)*20;
 			break;
 		case 534:
-			return 534+(rand()%5);
+			return 534+MGL_random(5);
 			break;
 		case 560:
 			return 560+(x%3)+(y%3)*20;
@@ -681,10 +683,10 @@ word ProcessFloorChoice(int x,int y,word f)
 			return 340+(x%3)+(y%3)*20;
 			break;
 		case 641: // purple stone
-			return 641-(641-625)*(rand()%2)+(x%3)+(y%3)*20;
+			return 641-(641-625)*MGL_random(2)+(x%3)+(y%3)*20;
 			break;
 		case 689: // AA add grey stone
-			return 689 - (689 - 673) * (rand() % 2) + (x % 3) + (y % 3) * 20;
+			return 689 - (689 - 673) * MGL_random(2) + (x % 3) + (y % 3) * 20;
 			break;
 		//case 840: // AA add lava rocks
 		case 900: // AA greycliffs impassable
@@ -787,9 +789,9 @@ byte EditorMouseClick(void)
 		TerrainMouseClick();
 		return 0;
 	}
-	else if (editMode == EDITMODE_MAPSCREEN)	// AA added
+	else if(editMode==EDITMODE_MAPSCREEN)
 	{
-		MapScreenClick(mouseX, mouseY);
+		MapScreenClick(mouseX,mouseY);
 		return 0;
 	}
 
@@ -857,7 +859,7 @@ byte EditorMouseClick(void)
 						{
 							if(editopt.curWall==514)
 							{
-								curMap->map[i+j*curMap->width].wall=514+(rand()%5);
+								curMap->map[i+j*curMap->width].wall=514+MGL_random(5);
 								curMap->map[i+j*curMap->width].floor=curMap->map[i+j*curMap->width].wall-20;
 							}
 							else
@@ -888,75 +890,75 @@ byte EditorMouseClick(void)
 					case IT_TREE1:
 					case IT_TREE2:
 					case IT_TREE3:
-						editopt.curItem=IT_TREE1+(rand()%3);
+						editopt.curItem=IT_TREE1+MGL_random(3);
 						break;
 					case IT_POST1:
 					case IT_POST2:
 					case IT_POST3:
-						editopt.curItem=IT_POST1+(rand()%3);
+						editopt.curItem=IT_POST1+MGL_random(3);
 						break;
 					case IT_ROCK:
 					case IT_ROCK2:
-						editopt.curItem=IT_ROCK+(rand()%2);
+						editopt.curItem=IT_ROCK+MGL_random(2);
 						break;
 					case IT_ROCK3:
 					case IT_ROCK4:
-						editopt.curItem=IT_ROCK3+(rand()%2);
+						editopt.curItem=IT_ROCK3+MGL_random(2);
 						break;
 					case IT_DEADPLANT:
 					case IT_DEADPLANT2:
 					case IT_DEADPLANT3:
-						editopt.curItem=IT_DEADPLANT+(rand()%3);
+						editopt.curItem=IT_DEADPLANT+MGL_random(3);
 						break;
 					case IT_CAVEROCK:
 					case IT_CAVEROCK2:
 					case IT_CAVEROCK3:
-						editopt.curItem=IT_CAVEROCK+(rand()%3);
+						editopt.curItem=IT_CAVEROCK+MGL_random(3);
 						break;
 					case IT_SMLCAVEROCK:
 					case IT_SMLCAVEROCK2:
-						editopt.curItem=IT_SMLCAVEROCK+(rand()%2);
+						editopt.curItem=IT_SMLCAVEROCK+MGL_random(2);
 						break;
 					case IT_MTNROCK:
 					case IT_MTNROCK2:
 					case IT_MTNROCK3:
-						editopt.curItem=IT_MTNROCK+(rand()%3);
+						editopt.curItem=IT_MTNROCK+MGL_random(3);
 						break;
 					case IT_PURPLEROCK:
 					case IT_PURPLEROCK2:
-						editopt.curItem=IT_PURPLEROCK+(rand()%2);
+						editopt.curItem=IT_PURPLEROCK+MGL_random(2);
 						break;
 					case IT_PURPLEROCKSML:
 					case IT_PURPLEROCKSML2:
-						editopt.curItem=IT_PURPLEROCKSML+(rand()%2);
+						editopt.curItem=IT_PURPLEROCKSML+MGL_random(2);
 						break;
 					case IT_SHROOM:
 					case IT_SHROOM2:
-						editopt.curItem=IT_SHROOM+(rand()%2);
+						editopt.curItem=IT_SHROOM+MGL_random(2);
 						break;
 					case IT_SHROOMBIG:
 					case IT_SHROOMBIG2:
-						editopt.curItem=IT_SHROOMBIG+(rand()%2);
+						editopt.curItem=IT_SHROOMBIG+MGL_random(2);
 						break;
 					case IT_SHROOMPATCH:
 					case IT_SHROOMPATCH2:
-						editopt.curItem=IT_SHROOMPATCH+(rand()%2);
+						editopt.curItem=IT_SHROOMPATCH+MGL_random(2);
 						break;
 					case IT_CRYSTAL:
 					case IT_CRYSTAL2:
 					case IT_CRYSTAL3:
 					case IT_CRYSTAL4:
-						editopt.curItem=IT_CRYSTAL+(rand()%4);
+						editopt.curItem=IT_CRYSTAL+MGL_random(4);
 						break;
 					case IT_VINEWALL:
 					case IT_VINEWALL2:
 					case IT_VINEWALL3:
-						editopt.curItem=IT_VINEWALL+(rand()%3);
+						editopt.curItem=IT_VINEWALL+MGL_random(3);
 						break;
 					case IT_GREENCRY2:
 					case IT_GREENCRY3:
 					case IT_GREENCRY4:
-						editopt.curItem=IT_GREENCRY2+(rand()%3);
+						editopt.curItem=IT_GREENCRY2+MGL_random(3);
 						break;
 				}
 				AddItem(tileX,tileY,editopt.curItem);
@@ -1119,7 +1121,7 @@ void RenderEditMenu(void)
 	Print(174,424,"Mstrs",0,1);
 	editmgl->Box(172,438,212,438+14,31*((editopt.displayFlags&MAP_SHOWSPECIALS)>0));
 	Print(174,440,"Spcls",0,1);
-	editmgl->Box(172,454,212,454+14,31*(showTags>0));
+	editmgl->Box(172,454,212,454+14,31*showTags);
 	Print(174,456,"Tags",0,1);
 
 	// the CD stuff
@@ -1439,6 +1441,16 @@ static void ShowTags()
 	}
 }
 
+static void ShowSpawns()
+{
+	if (showSpawns)
+	{
+		int x, y;
+		GetCamera(&x, &y);
+		curMap->ShowSpawns(&world, x, y);
+	}
+}
+
 void EditorDraw(void)
 {
 	switch(editMode)
@@ -1450,6 +1462,7 @@ void EditorDraw(void)
 			ShowSpecials();
 			ShowTarget();
 			ShowTags();
+			ShowSpawns();
 			RenderEditMenu();
 			break;
 		case EDITMODE_TERRAIN:
@@ -1512,13 +1525,13 @@ void EditorDraw(void)
 			RenderEditMenu();
 			RenderSpclDialog(mouseX,mouseY,editmgl);
 			break;
-		case EDITMODE_MAPSCREEN:	// AA added
-			if (editopt.displayFlags & MAP_SHOWBADGUYS)
-				RenderGuys(editopt.displayFlags & MAP_SHOWLIGHTS);
-			RenderItAll(&world, curMap, editopt.displayFlags);
+		case EDITMODE_MAPSCREEN:
+			if(editopt.displayFlags&MAP_SHOWBADGUYS)
+				RenderGuys(editopt.displayFlags&MAP_SHOWLIGHTS);
+			RenderItAll(&world,curMap,editopt.displayFlags);
 			ShowSpecials();
 			RenderEditMenu();
-			RenderMapScreen(mouseX, mouseY, editmgl);
+			RenderMapScreen(mouseX,mouseY,editmgl);
 			break;
 	}
 
@@ -1607,11 +1620,11 @@ void Cavernize(void)
 					wal=252;
 
 				// random alternates for the normal part
-				if(wal==250 && (rand()%4)==0)
+				if(wal==250 && MGL_random(4)==0)
 					wal=253;
-				if(flr==230 && (rand()%4)==0)
+				if(flr==230 && MGL_random(4)==0)
 					flr=233;
-				if(flr==210 && (rand()%4)==0)
+				if(flr==210 && MGL_random(4)==0)
 					flr=213;
 
 				curMap->map[x+y*curMap->width].floor=flr;
@@ -1727,7 +1740,7 @@ void Gorgify(void)
 				else if(walls[5]==1)
 					flr=706+48;	// hole to upper left
 				else
-					flr=641+48-(641-625)*(rand()%2)+(x%3)+(y%3)*20;	// default is plain old ground
+					flr=641+48-(641-625)*MGL_random(2)+(x%3)+(y%3)*20;	// default is plain old ground
 
 				curMap->map[x+y*curMap->width].floor=flr;
 			}
@@ -1808,11 +1821,11 @@ void CavernizeBrown(byte adj)
 					wal=593+adj;
 
 				// random alternates for the normal part
-				if(wal==591+adj && (rand()%4)==0)
+				if(wal==591+adj && MGL_random(4)==0)
 					wal=594+adj;
-				if(flr==571+adj && (rand()%4)==0)
+				if(flr==571+adj && MGL_random(4)==0)
 					flr=574+adj;
-				if(flr==551+adj && (rand()%4)==0)
+				if(flr==551+adj && MGL_random(4)==0)
 					flr=554+adj;
 
 				curMap->map[x+y*curMap->width].floor=flr;
@@ -1898,7 +1911,7 @@ void CavernizeBrown(byte adj)
 				else if(walls[5]==1)
 					flr=706+l*351;	// hole to upper left
 				else
-					flr=641-(641-625)*(rand()%2)+(x%3)+(y%3)*20;	// default is plain old ground
+					flr=641-(641-625)*MGL_random(2)+(x%3)+(y%3)*20;	// default is plain old ground
 
 				curMap->map[x+y*curMap->width].floor=flr;
 			}
@@ -2095,13 +2108,13 @@ void ScanChests(void)
 		{
 			if(world.map[i]->map[j].item==IT_PRESENT)
 			{
-				if(pres[world.map[i]->map[j].tag]!=0)
+				// if(pres[world.map[i]->map[j].tag]!=0)
 					SDL_IOprintf(f.get(), "Present #%d in %d and %d!\n",world.map[i]->map[j].tag,pres[world.map[i]->map[j].tag]-1,i);
 				pres[world.map[i]->map[j].tag]=i+1;
 			}
 			if(world.map[i]->map[j].item>=IT_CHEST1 && world.map[i]->map[j].item<=IT_CHEST5)
 			{
-				if(chest[world.map[i]->map[j].tag]!=0)
+				// if(chest[world.map[i]->map[j].tag]!=0)
 					SDL_IOprintf(f.get(), "Chest #%d in %d and %d!\n",world.map[i]->map[j].tag,chest[world.map[i]->map[j].tag]-1,i);
 				chest[world.map[i]->map[j].tag]=i+1;
 			}
@@ -2331,6 +2344,9 @@ static void HandleKeyPresses(void)
 				y=curMap->height*TILE_HEIGHT;
 			PutCamera(x<<FIXSHIFT,y<<FIXSHIFT);
 			break;
+		case SDL_SCANCODE_F1:
+			showSpawns = !showSpawns;
+			break;
 	}
 
 	if(editMode==EDITMODE_EDIT)
@@ -2347,7 +2363,7 @@ static void HandleKeyPresses(void)
 				break;
 			case '\t':
 				editMode=EDITMODE_MAPSCREEN;
-				InitMapScreen(&world, curMapNum);
+				InitMapScreen(&world,curMapNum);
 				break;
 			case ' ':
 				editopt.plopMode++;
@@ -2716,9 +2732,9 @@ static void HandleKeyPresses(void)
 				break;
 		}
 	}
-	else if (editMode == EDITMODE_MAPSCREEN)	// AA added
+	else if(editMode==EDITMODE_MAPSCREEN)
 	{
-		if (k)
+		if(k)
 		{
 			if (!MapScreenKey(lastKey))
 			{
@@ -2760,7 +2776,7 @@ TASK(byte) LunaticEditor(MGLDraw *mgl)
 		EditorDraw();
 		AWAIT editmgl->Flip();
 
-		if(lastKey == 27)
+		if(lastKey==27 || (GetGamepadButtons()&(1<<SDL_GAMEPAD_BUTTON_START)))
 			exitcode=QUITGAME;
 
 		if(!editmgl->Process())
@@ -2815,7 +2831,7 @@ void EditorSaveWorld(const char *fname)
 {
 	char s[64];
 
-	sprintf(s,"backup/%s_back%d%d%d%d.aaw",fname,rand()%10,rand()%10,rand()%10,rand()%10);
+	sprintf(s,"backup/%s_back%d%d%d%d.aaw",fname,MGL_random(10),MGL_random(10),MGL_random(10),MGL_random(10));
 	SaveWorld(&world,s);
 	sprintf(s,"addons/%s",fname);
 	SaveWorld(&world,s);

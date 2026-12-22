@@ -4,5 +4,6 @@ HamSandwich_add_executable(
 	SOURCES ${sources}
 )
 target_compile_definitions(absurdarea PRIVATE DIRECTORS)
+target_link_libraries(absurdarea steam_api)
 
-install(FILES "LICENSE.txt" RENAME "LICENSE.AbsurdArea.txt" TYPE BIN COMPONENT generic/executables)
+install(FILES "LICENSE.txt" RENAME "LICENSE.AbsurdArea.txt" TYPE BIN COMPONENT absurdarea/executables)

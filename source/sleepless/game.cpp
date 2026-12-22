@@ -257,7 +257,7 @@ TASK(byte) LunaticRun(int *lastTime)
 		{
 			profile.progress.totalTime=player.clock;
 
-			if((rand()%20)==0)
+			if(MGL_random(20)==0)
 				RespawnGuys(curMap);	// 1 in 20 chance of calling this, then each dead guy has 1 in 100 chance of respawning
 			UpdateInterface(curMap);
 			UpdateUnpaused();

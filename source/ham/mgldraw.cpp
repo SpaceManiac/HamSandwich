@@ -913,6 +913,26 @@ void MGLDraw::FillBox(int x,int y,int x2,int y2,byte c)
 	}
 }
 
+void MGLDraw::HueBox(int x,int y,int x2,int y2,byte hue)
+{
+	if(x >= xRes || y >= yRes || x2 < 0 || y2 < 0)
+		return;
+
+	x = std::clamp(x, 0, xRes - 1);
+	y = std::clamp(y, 0, yRes - 1);
+	x2 = std::clamp(x2, 0, xRes - 1);
+	y2 = std::clamp(y2, 0, yRes - 1);
+
+	for(int j=y;j<=y2;j++)
+	{
+		for(int i=x;i<=x2;i++)
+		{
+			byte *b = &scrn[i+j*pitch];
+			*b = (hue << 5) | ((*b & 31) / 2 + 8);
+		}
+	}
+}
+
 void MGLDraw::SelectLineH(int x,int x2,int y,byte ofs)
 {
 	int i;
@@ -1335,7 +1355,7 @@ int MGL_random(int range)
 long MGL_randoml(long range)
 {
 	if (range < 1) range = 1;
-	return std::uniform_int_distribution<int>(0, range - 1)(mersenne);
+	return std::uniform_int_distribution<long>(0, range - 1)(mersenne);
 }
 
 void MGL_srand(int seed)

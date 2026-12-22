@@ -1,0 +1,84 @@
+"AppBuild"
+{
+	"AppID" "4499230"
+	"Desc" "Loonyland 2"
+
+	"ContentRoot" "../../build/dist/loonyland2/"
+	"BuildOutput" "../../build/steam-cache/"
+
+	"Depots"
+	{
+		"4499231"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "steam-assets/*"
+				"DepotPath" "."
+				"Recursive" "1"
+			}
+		}
+		"4499232"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "ll2ce/*"
+				"DepotPath" "installers/LL2CEinstall.exe/"
+				"Recursive" "1"
+			}
+		}
+		"4499233"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "steam-windows/*"
+				"DepotPath" "."
+				"Recursive" "1"
+			}
+		}
+		"4499234"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "steam-linux/*"
+				"DepotPath" "."
+				"Recursive" "1"
+			}
+		}
+		"4499235"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "addons/*"
+				"DepotPath" "installers/"
+				"Recursive" "1"
+			}
+		}
+		"5503261"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "absurdarea-steam-assets/*"
+				"DepotPath" "."
+				"Recursive" "1"
+			}
+		}
+		"5503263"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "absurdarea-steam-windows/*"
+				"DepotPath" "."
+				"Recursive" "1"
+			}
+		}
+		"5503264"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "absurdarea-steam-linux/*"
+				"DepotPath" "."
+				"Recursive" "1"
+			}
+		}
+	}
+}

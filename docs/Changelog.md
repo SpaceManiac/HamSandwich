@@ -479,7 +479,67 @@ Nothing!
 
 ## Loonyland 2: Winter Woods
 
-### HamSandwich (2019–present)
+### [Steam edition](https://store.steampowered.com/app/4499230/Loonyland_2_Winter_Woods/) special features
+
+* Earn Steam Achievements and track progress towards them across profiles.
+* Automatically transfer your saves across devices with Steam Cloud.
+* Save Winter Woods wherever you are with a native Steam Deck build.
+* Play seven bundled add-on campaigns developed by the community.
+* Install the epic [Absurd Area] mod and share achievement progress with the base game.
+
+[Absurd Area]: https://store.steampowered.com/app/5503260/Loonyland_2_Absurd_Area/
+
+### HamSandwich (since last release)
+
+Nothing!
+
+### v2.0 (2026-12-21)
+
+* Add a few new achievement icons (by Jamul).
+* Add higher quality and extended versions of the music (by Jamul).
+* Add a cheat to refund skill points.
+* Add a cheat to enable the commentary early.
+* Replace achievement "Obsessive: 100 of every Madcap Crystal" with an easier version.
+* Unlock modifiers after 5 achievements in a row or column instead of all 10.
+* Improve appearance of modifier unlock notification.
+* Improve precision of volume controls.
+* Improve gamepad support.
+* Fix some of J.P. Toymonger's dialogue going offscreen.
+* Fix some sources of visual flicker in dark maps.
+* Fix monsters spawning in unreachable spots on some maps.
+* Fix rare cases where the player or monsters could get stuck after being shoved (by CPE Gaebler, [#40], [#41]).
+* Fix Restoration curing enemies affected by Drain and Gale (by CPE Gaebler, [#36]).
+* Fix Magicsmith undercharging for golden amulets and parkas (by CPE Gaebler, [#34]).
+* Fix mind-controlled Plague Rats dying when Plague expires (by CPE Gaebler, [#57]).
+* Fix the Escape key allowing escape from an important situation it shouldn't (by CPE Gaebler, [#26]).
+* Madcap Mode:
+  * Fix Stolen Goods not being removed from inventory when Madcap begins (by CPE Gaebler, [#28]).
+  * Fix Madcap damage multiplier not applying for some sources while Plague is active (by CPE Gaebler, [#37]).
+  * Fix monster max health calculations when mind controlled in Madcap Mode (by CPE Gaebler, [#29]).
+  * Fix Clockbot vampiric healing not benefiting from Healing Madcap Crystals (by CPE Gaebler, [#30]).
+  * Fix Sneak Attack not benefiting from Madcap Crystals (by CPE Gaebler, [#60]).
+* Editor:
+  * Add monster spawning and tag visualization, accessible with <kbd>F1</kbd> key.
+  * Add editor minimap, accessible with <kbd>Tab</kbd> key (by CPE Gaebler, [#44]).
+  * Show "Invisowalk" item in green and "Invisoblock" item in red (by CPE Gaebler, [#54]).
+  * Fix graphical glitch when hiding walls (by CPE Gaebler, [#56]).
+
+[#26]: https://github.com/SpaceManiac/HamSandwich/pull/26
+[#28]: https://github.com/SpaceManiac/HamSandwich/pull/28
+[#29]: https://github.com/SpaceManiac/HamSandwich/pull/29
+[#30]: https://github.com/SpaceManiac/HamSandwich/pull/30
+[#34]: https://github.com/SpaceManiac/HamSandwich/pull/34
+[#36]: https://github.com/SpaceManiac/HamSandwich/pull/36
+[#37]: https://github.com/SpaceManiac/HamSandwich/pull/37
+[#40]: https://github.com/SpaceManiac/HamSandwich/pull/40
+[#41]: https://github.com/SpaceManiac/HamSandwich/pull/41
+[#44]: https://github.com/SpaceManiac/HamSandwich/pull/44
+[#54]: https://github.com/SpaceManiac/HamSandwich/pull/54
+[#56]: https://github.com/SpaceManiac/HamSandwich/pull/56
+[#57]: https://github.com/SpaceManiac/HamSandwich/pull/57
+[#60]: https://github.com/SpaceManiac/HamSandwich/pull/60
+
+### HamSandwich (2019–2026)
 
 * Fix high Stone Spike damage numbers wrapping to low again
 * Fix player-aligned melee monsters (especially Bruisers) hitting themselves
