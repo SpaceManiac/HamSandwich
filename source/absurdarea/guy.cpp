@@ -2841,13 +2841,13 @@ void UpdateGuys(Map *map,world_t *world)
 					if(PlagueOn() && guys[i].team==EVIL && Distance(guys[i].x,guys[i].y,goodguy->x,goodguy->y)<=(int)(SpecificSkillVal(1,SKILL_PLAGUE)*FIXAMT))
 						j+=2;
 
-					guys[i]->GetShotReal(0,0,PoisonDmg(j,GOOD+EVIL-guys[i]->team),map,world);
-					if(guys[i]->hp!=0)
-						guys[i]->ouch=3;
-					else if (guys[i]->team==EVIL||guys[i]->mindControl)
+					guys[i].GetShotReal(0,0,PoisonDmg(j,GOOD+EVIL-guys[i].team),map,world);
+					if(guys[i].hp!=0)
+						guys[i].ouch=3;
+					else if (guys[i].team==EVIL||guys[i].mindControl)
 					{
-						if (guys[i]->type==MONS_MOUSE4 || guys[i]->type==MONS_LION ||
-							guys[i]->type==MONS_MONKEY2 || guys[i]->type==MONS_BADGER3)
+						if (guys[i].type==MONS_MOUSE4 || guys[i].type==MONS_LION ||
+							guys[i].type==MONS_MONKEY2 || guys[i].type==MONS_BADGER3)
 							AchieveNow(83);
 					}
 				}
@@ -4764,20 +4764,20 @@ void NovaGuys(byte team,byte effect,int x,int y,int radius,word dmg,byte stun,wo
 							guys[i].hp = MonsterHP(guys[i].type, guys[i].RealTeam());	// AA hp madcap fix
 						NumberParticle(HealAmtTeams(dmg, team), guys[i].x, guys[i].y + 1, 1);
 					}
-					if (guys[i]->stun>0)
-						guys[i]->stun = -10030;
-					guys[i]->poison = 0;
-					guys[i]->frozen = 0;
-					guys[i]->ignited = 0;
-					guys[i]->shroomTime = 0;
+					if (guys[i].stun>0)
+						guys[i].stun = -10030;
+					guys[i].poison = 0;
+					guys[i].frozen = 0;
+					guys[i].ignited = 0;
+					guys[i].shroomTime = 0;
 				}
 				else if(guys[i].GetShot(dx,dy,DamageAmt(dmg,team),curMap,&curWorld))
 				{
 					if(effect==0)
 					{
-						bool stunnable = guys[i]->hp>0 && guys[i]->stun==0;
-						guys[i]->GetStunned(stun);
-						if (stunnable && guys[i]->stun)
+						bool stunnable = guys[i].hp>0 && guys[i].stun==0;
+						guys[i].GetStunned(stun);
+						if (stunnable && guys[i].stun)
 						{
 							if (stomped<255)
 								stomped++;
@@ -5141,10 +5141,10 @@ void TornadoGuys(byte team,int x,int y,int radius,Map *map,world_t *world)
 				ang=AngleFrom(guys[i].x,guys[i].y,x,y);
 
 				// bosses and player are pulled half as much
-				guys[i]->kbdx+=Cosine(ang)*5/(1+((monsType[guys[i]->type].location&ML_BOSS)!=0)+(guys[i]->type==player.monsType));
-				guys[i]->kbdy+=Sine(ang)*5/(1+((monsType[guys[i]->type].location&ML_BOSS)!=0)+(guys[i]->type==player.monsType));
-				Clamp(&guys[i]->kbdx,FIXAMT*80);
-				Clamp(&guys[i]->kbdy,FIXAMT*80);
+				guys[i].kbdx+=Cosine(ang)*5/(1+((monsType[guys[i].type].location&ML_BOSS)!=0)+(guys[i].type==player.monsType));
+				guys[i].kbdy+=Sine(ang)*5/(1+((monsType[guys[i].type].location&ML_BOSS)!=0)+(guys[i].type==player.monsType));
+				Clamp(&guys[i].kbdx,FIXAMT*80);
+				Clamp(&guys[i].kbdy,FIXAMT*80);
 
 				if(team==GOOD && range<100*FIXAMT)
 				{

@@ -1300,6 +1300,10 @@ void PlayerAddKill(byte type)
 	if(type==KC_BEAR && w>=5000)
 		AchieveNow(72);
 	if(type==KC_ICE && w>=1000)
+		AchieveNow(81);
+	if(type==KC_MICE && w>=5000)
+		AchieveNow(90);
+#endif
 	player.kills++;
 	Steam()->IncrementStat("kills", player.kills, 1);
 #if 0 // AA removed
