@@ -9,7 +9,7 @@
 static const char credits[][48]={
 	"Absurd Area",
 	"",
-	"Copyright 2025,",
+	"Copyright 2025-2026,",
 	"CPE Gaebler",
 	"AKA Frogdude",
 	"",
@@ -38,7 +38,7 @@ static const char credits[][48]={
 #endif
 	"",
 	("Copyright " COPYRIGHT_YEARS ","),
-	(COPYRIGHT_COMPANY),
+	("Hamumu Games, Inc."),
 	"",
 	"Programming",
 	"Mike Hommel",
