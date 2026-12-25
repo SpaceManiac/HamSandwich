@@ -414,6 +414,7 @@ TASK(void) MGLDraw::FinishFlip(void)
 	};
 
 	SDL_UpdateTexture(texture, NULL, buffer.get(), pitch * sizeof(RGB));
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 	SDL_RenderClear(renderer);
 	SDL_RenderTexture(renderer, texture, NULL, &dest);
 	bool enableTouchMouse = true;
