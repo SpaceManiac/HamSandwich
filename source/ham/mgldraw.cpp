@@ -618,8 +618,6 @@ TASK(void) MGLDraw::FinishFlip(void)
 			// On some platforms (Linux i3) we don't get SIZE_CHANGED when
 			// we go fullscreen, but we do get an EXPOSED, and this works.
 			SDL_GetWindowSize(window, &winWidth, &winHeight);
-			SDL_Rect rect = { 0, 0, winWidth, winHeight };
-			SDL_SetRenderViewport(renderer, &rect);
 		}
 
 		if (softJoystick)
