@@ -240,7 +240,7 @@ void RenderClockJunkStuff(MGLDraw *mgl)
 				RenderInvItem(7+i*43,38+j*43,svcStuff[i+j*SHOP_WID],1,(cursor==(i+j*4+100)));
 		}
 
-	if(cursor>=100)
+	if(100 <= cursor && cursor < 100 + SHOP_WID*SHOP_HEI)
 	{
 		if(svcStuff[cursor-100]!=IT_NONE)
 		{
