@@ -195,7 +195,7 @@ void PlantHerbs(Map *map,world_t *world)
 	AddCracks(map,world,amt[6]);	// mining cracks
 }
 
-void GuyDropPotion(byte level, byte *type, unaligned_int *val1, unaligned_int *val2)
+void GuyDropPotion(byte level, byte *type, unaligned_int *val1, unaligned_int *val2, int (*rng)(int))
 {
 	// some potions are likelier than others, odds add to 100
 	static const byte odds[20]={
@@ -227,7 +227,7 @@ void GuyDropPotion(byte level, byte *type, unaligned_int *val1, unaligned_int *v
 
 	// decide which potion
 	total=0;
-	chose=MGL_random(100);
+	chose=rng(100);
 	for(i=0;i<20;i++)
 	{
 		total+=odds[i];
@@ -246,7 +246,7 @@ void GuyDropPotion(byte level, byte *type, unaligned_int *val1, unaligned_int *v
 	if(val>9)
 		val=9;
 
-	upAmt=MGL_random(100);
+	upAmt=rng(100);
 	while(1)
 	{
 		if(upAmt<30)
@@ -262,7 +262,7 @@ void GuyDropPotion(byte level, byte *type, unaligned_int *val1, unaligned_int *v
 				val++;	// 35% chance of up
 		}
 
-		upAmt=MGL_random(100);
+		upAmt=rng(100);
 	}
 
 	(*val1)=val;

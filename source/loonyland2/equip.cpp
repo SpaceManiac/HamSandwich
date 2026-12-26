@@ -1242,15 +1242,15 @@ byte SimpleEquipAdd(equip_t *e)
 	return 0;	// no open slots!
 }
 
-void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int *val2)
+void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int *val2, int (*rng)(int))
 {
 	byte val,spd,sk[3],magic;
 	byte upAmt;
 
-	val=MGL_random(13);
+	val=rng(13);
 	if(ModifierOn(MOD_LIQUID))
 	{
-		if(MGL_random(2))
+		if(rng(2))
 			val=9;	// 50% chance to guarantee it's a potion
 	}
 	if(!bossDrop)
@@ -1274,19 +1274,19 @@ void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int 
 				break;
 			case 9:
 			case 10:
-				GuyDropPotion(level,type,val1,val2);
+				GuyDropPotion(level,type,val1,val2,rng);
 				return;
 				break;
 			case 11:
 			case 12:
-				GuyDropLens(level,type,val1,val2);
+				GuyDropLens(level,type,val1,val2,rng);
 				return;
 				break;
 		}
 	}
 	else
 	{
-		switch(MGL_random(3))
+		switch(rng(3))
 		{
 			case 0:
 				(*type)=IT_AXE;
@@ -1307,7 +1307,7 @@ void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int 
 	if(val>10)
 		val=10;
 
-	upAmt=MGL_random(100);
+	upAmt=rng(100);
 	while(1)
 	{
 		if(upAmt<30)
@@ -1323,11 +1323,11 @@ void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int 
 				val++;	// 35% chance of up
 		}
 
-		upAmt=MGL_random(100);
+		upAmt=rng(100);
 	}
 
 	sk[0]=val*2;
-	val=MGL_random(sk[0]);
+	val=rng(sk[0]);
 	if(val==0)
 		val=1;
 	if(val>10)
@@ -1343,27 +1343,27 @@ void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int 
 		spd=10;
 	if(val>10)
 		val=10;
-	if(MGL_random(10-2*(player.var[VAR_MADCAP]!=0))==0 || bossDrop)	// 1 in 10 chance of getting magic instead of normal, magic also adds +1,+1
+	if(rng(10-2*(player.var[VAR_MADCAP]!=0))==0 || bossDrop)	// 1 in 10 chance of getting magic instead of normal, magic also adds +1,+1
 	{
 		bossDrop=0;
 		(*type)++;
 		spd++;
 		val++;
-		magic=1+MGL_random(10)+((*type)==IT_MAGICAMULET)*20+((*type)==IT_MAGICPARKA)*10;
+		magic=1+rng(10)+((*type)==IT_MAGICAMULET)*20+((*type)==IT_MAGICPARKA)*10;
 
 		// 1 in 30 chance of it being cursed instead
-		if(MGL_random(30)==0)
+		if(rng(30)==0)
 		{
 			// 1 in 10 chance of being elite instead of that
-			if(MGL_random(10)==0)
+			if(rng(10)==0)
 			{
-				magic=EM_POISON2+MGL_random(5)+((*type)==IT_MAGICAMULET)*10+((*type)==IT_MAGICPARKA)*5;
+				magic=EM_POISON2+rng(5)+((*type)==IT_MAGICAMULET)*10+((*type)==IT_MAGICPARKA)*5;
 			}
 			else
-				magic=EM_DEFEND+MGL_random(3)+((*type)==IT_MAGICAMULET)*6+((*type)==IT_MAGICPARKA)*3;
+				magic=EM_DEFEND+rng(3)+((*type)==IT_MAGICAMULET)*6+((*type)==IT_MAGICPARKA)*3;
 		}
 
-		if(MGL_random(5)==0)	// 1 in 5 chance of it being golden (1 in 50 chance of any item being golden), golden adds another +1,+1
+		if(rng(5)==0)	// 1 in 5 chance of it being golden (1 in 50 chance of any item being golden), golden adds another +1,+1
 		{
 			(*type)++;
 			spd++;
@@ -1382,17 +1382,17 @@ void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int 
 	}
 	else
 	{
-		sk[0]=PickSkillToBoost((*type));
+		sk[0]=PickSkillToBoost(*type, rng);
 		if((*type)==IT_GOLDENAXE || (*type)==IT_GOLDENAMULET || (*type)==IT_GOLDENPARKA)
 		{
-			sk[1]=PickSkillToBoost(0);
-			sk[2]=PickSkillToBoost(0);
+			sk[1]=PickSkillToBoost(0, rng);
+			sk[2]=PickSkillToBoost(0, rng);
 			// if golden, 2% chance to be artifact
-			if(MGL_random(100)<2)
+			if(rng(100)<2)
 			{
 				byte m;
 
-				m=EM_ARTSTART+MGL_random(EM_ARTEND-EM_ARTSTART+1);
+				m=EM_ARTSTART+rng(EM_ARTEND-EM_ARTSTART+1);
 				if(!HaveArtifact(m))
 				{
 					magic=m;
@@ -1474,9 +1474,9 @@ void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int 
 							(*type)=IT_GOLDENAXE;
 							spd=10;
 							val=10;
-							sk[0]=Random(MAX_SKILLS)+1;
-							sk[1]=Random(MAX_SKILLS)+1;
-							sk[2]=Random(MAX_SKILLS)+1;
+							sk[0]=rng(MAX_SKILLS)+1;
+							sk[1]=rng(MAX_SKILLS)+1;
+							sk[2]=rng(MAX_SKILLS)+1;
 							break;
 						case EM_PURPLEKOO:
 							(*type)=IT_GOLDENPARKA;
@@ -1922,7 +1922,7 @@ void SmithItems(equip_t *e1,equip_t *e2)
 
 	newitem.skill[0]=e1->skill[0];
 	newitem.skill[1]=e2->skill[0];
-	newitem.skill[2]=PickSkillToBoost(0);
+	newitem.skill[2]=PickSkillToBoost(0, MGL_random);
 	newitem.count=1;
 	newitem.sharpened=(byte)(e1->sharpened>0 || e2->sharpened>0);	// can't resharpen if it was already
 

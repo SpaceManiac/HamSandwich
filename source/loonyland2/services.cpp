@@ -572,10 +572,21 @@ byte AddJunk(byte type)
 	return 0;
 }
 
+static uint32_t seed;
+
+// Simple linear congruential generator with RAND_MAX=32767 as implemented by
+// the MSVC version used in retail Loonyland 2 circa 2007.
+// For example, 4 Gears should make an Elder Amulet.
+static int JunksmithRandom(int max)
+{
+	seed = seed * 214013L + 2531011L;
+	return ((seed >> 16) & 0x7fff) % max;
+}
+
 void JunksmithItem(void)
 {
-	int seed,lvl,i;
-	word seedVal[]={
+	int lvl,i;
+	static const word seedVal[]={
 		1,	// log
 		2,	// gear
 		4,	// can
@@ -583,16 +594,16 @@ void JunksmithItem(void)
 		16,	// sock
 		32,	// ice cube
 		64, // seed
-		128, // junk2
-		256, // junk3
-		512, // junk4
+		128, // stone
+		256, // ectoplasm
+		512, // claw
 		1024, // silver
 		2048, // gold
 		4096, // ruby
 		8192, // emerald
 		16384, // diamond
 	};
-	byte lvlVal[]={
+	static const byte lvlVal[]={
 		1,	// log
 		1,	// gear
 		1,	// can
@@ -630,11 +641,11 @@ void JunksmithItem(void)
 		return;
 	}
 	TalentPoint(TLT_JUNKSMITH,1);
-	srand((dword)seed);
+	seed = seed & 0xfffffff; // Begin use of seeded randomness.
 	type=0;
 	while(type<IT_AXE || type>IT_GOLDENPARKA)
 	{
-		EquipCreateItem((byte)lvl,&type,&val1,&val2);
+		EquipCreateItem((byte)lvl,&type,&val1,&val2,JunksmithRandom);
 	}
 	if((type==IT_MAGICAXE || type==IT_MAGICPARKA || type==IT_MAGICAMULET) && player.talentLevel[TLT_JUNKSMITH]<4)
 	{
@@ -657,7 +668,7 @@ void JunksmithItem(void)
 			return;
 		}
 	}
-	srand(timeGetTime());
+	// End use of seeded randomness.
 	b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*20,MGL_random(256),BLT_ITEM,0);
 	if(b)
 	{

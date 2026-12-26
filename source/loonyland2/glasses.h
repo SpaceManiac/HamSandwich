@@ -38,7 +38,7 @@ void DescribeGlasses(int x,int y);
 char *LensName(byte lens);
 byte GlassAmount(void);
 byte GlassEffect(void);
-void GuyDropLens(byte level, byte *type, unaligned_int *val1, unaligned_int *val2);
+void GuyDropLens(byte level, byte *type, unaligned_int *val1, unaligned_int *val2, int (*rng)(int));
 byte AddLens(byte type);
 
 #endif
