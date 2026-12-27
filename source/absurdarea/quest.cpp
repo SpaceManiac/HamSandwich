@@ -1169,7 +1169,7 @@ static const Convo talk[]={
 	 "I'll scrounge up as much as I can and hope I don't starve.",
 	 58,0},
 	 // 159 quest undone
-	{"What am I paying you for?!",
+	{"Why are you here? The evil toys are outside. Do you need directions? See that door? Go walk through it.",
 	 0,0},
 	 // 160 killed enough
 	{"Alright, I guess you did what you could. Here, take this. That's all I can spare for you!",
