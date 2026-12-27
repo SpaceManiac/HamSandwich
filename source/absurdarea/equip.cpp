@@ -1903,9 +1903,9 @@ void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int 
 							(*type)=IT_GOLDENAXE;
 							spd=10;
 							val=10;
-							sk[0]=Random(MAX_SKILLS)+1;
-							sk[1]=Random(MAX_SKILLS)+1;
-							sk[2]=Random(MAX_SKILLS)+1;
+							sk[0]=MGL_random(MAX_SKILLS)+1;
+							sk[1]=MGL_random(MAX_SKILLS)+1;
+							sk[2]=MGL_random(MAX_SKILLS)+1;
 							break;
 						case EM_PURPLEKOO:
 							(*type)=IT_GOLDENPARKA;
