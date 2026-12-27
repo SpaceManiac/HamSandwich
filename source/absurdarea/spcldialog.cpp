@@ -71,10 +71,10 @@ void RenderSpclDialog(int msx,int msy,MGLDraw *mgl)
 	RenderCheckbox(220,68,spcl->trigger&TRG_VAROFF,"Var N != N2");
 	RenderCheckbox(220,82,spcl->trigger&TRG_GETITEM,"Get Item");
 	RenderCheckbox(220,96,spcl->trigger&TRG_DELAYCHAIN,"Delayed Chain");
-	RenderCheckbox(300,110,spcl->trigger&TRG_ITEMHERE,"Item Here");
-	RenderCheckbox(260, 110, spcl->trigger&TRG_HASITEMYM, "Have Item Inc. Stash");
-	RenderCheckbox(260, 124, spcl->trigger&TRG_HASITEMNM, "Have Item In Hand");
-	RenderCheckbox(260, 138, spcl->trigger & TRG_SKILLGREQ, "Skill Level At Least");
+	RenderCheckbox(260,110,spcl->trigger&TRG_ITEMHERE,"Item Here");
+	RenderCheckbox(260, 124, spcl->trigger&TRG_HASITEMYM, "Have Item Inc. Stash");
+	RenderCheckbox(260, 138, spcl->trigger&TRG_HASITEMNM, "Have Item In Hand");
+	RenderCheckbox(260, 152, spcl->trigger & TRG_SKILLGREQ, "Skill Level At Least");
 
 	RenderCheckbox(62,148,spcl->trigger&TRG_REPEATABLE,"Multiple use");
 	RenderCheckbox(62,162,spcl->trigger&TRG_MESSAGE,"Show message");
@@ -229,14 +229,14 @@ byte SpclDialogClick(int msx,int msy)
 	if(msx>219 && msx<230 && msy>95 && msy<96+14)
 		spcl->trigger^=TRG_DELAYCHAIN;
 
-	if(msx>299 && msx<310 && msy>109 && msy<110+14)
+	if(msx>259 && msx<270 && msy>109 && msy<110+14)
 		spcl->trigger^=TRG_ITEMHERE;
 	//Absurd Area
-	if (msx>259 && msx<270 && msy>109 && msy<110+14)
-		spcl->trigger^=TRG_HASITEMYM;
 	if (msx>259 && msx<270 && msy>123 && msy<124+14)
+		spcl->trigger^=TRG_HASITEMYM;
+	if (msx>259 && msx<270 && msy>137 && msy<138+14)
 		spcl->trigger^=TRG_HASITEMNM;
-	if (msx > 259 && msx < 270 && msy>137 && msy < 138 + 14)
+	if (msx>259 && msx<270 && msy>151 && msy<152+14)
 		spcl->trigger^=TRG_SKILLGREQ;
 
 	// effect choices
