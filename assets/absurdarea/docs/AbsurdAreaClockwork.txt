@@ -139,7 +139,7 @@ If you have 2+ of all these items, it will zero out Stuffing.
 Lastly! If you get Clockwork to Level 10, and can therefore put in 20 items, you have an extra fun option.
 If you put in 1 of every junk items as normal, and then fill the remaining 10 slots all with the same item,
 you will upgrade your bot to one of 15 Superbots!
-(So, you could put in 11 Logs and 1 of ther other Junk items, or you could put in 10 Silver and 1 of each Junk.)
+(So, you could put in 11 Logs and 1 of the other Junk items, or you could put in 10 Silver and 1 of each Junk.)
 The superbots have powerful and unique stat blocks, which are based around the item you maxed out.
 
 Logs: Very high HP, mild regen, slow but powerful attack
@@ -150,10 +150,10 @@ Socks: Slow attack, not very sturdy, but very high damage.
 Ice Cubes: High defense, high power but very slow attack, sprays 5 fireballs with a very long freeze. Watch it freeze a whole room.
 Seeds: High HP and low defense, but very high regen. Fast, medium power attack and mild stun.
 Rocks: Low HP, but very high defense. Vampiric healing and regen. Gold-explosions when hit. Very slow, very low power attack, with high poison, freeze, and shards.
-Ectoplasms: Poor defense and moderate HP, slow attack of 5 fireballs with very low damage but logn poison and stun.
+Ectoplasms: Poor defense and moderate HP, slow attack of 5 fireballs with very low damage but long poison and stun.
 Claws: Tough, very fast attack that does very little direct damage but sprays a LOT of shards.
 Silver: Tough, fast moderately powerful attack with very long stun.
 Gold: Not very sturdy, and very little direct damage, but explodes for massive damage when struck. Decent regen.
-Rubies: Low defense, decent HP, and a very slow attack that sprays 30 fireballs all over the room. Does very little damage, but influces a lot of poison, stun, and freeze.
+Rubies: Low defense, decent HP, and a very slow attack that sprays 30 fireballs all over the room. Does very little damage, but inflicts a lot of poison, stun, and freeze.
 Emeralds: Sturdy and decent defense, max shock rate, attack does very little damage but has a very long stun to hold them in place for the shock damage.
 Diamonds: High HP, tough, very slow attack that does decent damage over a huge area, also explodes when struck, moderate shock damage.

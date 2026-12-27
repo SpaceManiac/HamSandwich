@@ -565,6 +565,45 @@ AA adds a number of other variables!
 #define VAA_BRUTAL		910 // 910: stored bonus damage for the Brutal modifier
 #define VAA_COMBOOM		911 // 911: combo for explosivo. wow... did not plan the variable number like that
 #define VAA_SKILLBONUS	912 // 912: overflow for skill points!
+// Steam version achievement nonsense
+#define VAA_ENERGYTIME	913 // 913: time counter for energy achievement
+#define VAA_ENERGYMP	914 // 914: MP spend for energy achievement
+#define VAA_ENERGYACH	915 // 915: Energy achieve get
+#define VAA_PLAGUERAT	916 // 916: Number of plaguerats
+#define VAA_IFRAMEWHY	917 // 917: Why do you have iframes? 1=Dodge, 2=Restoration
+#define VAA_NUMDODGED	918 // 918: Number of attacks dodged
+#define VAA_NUMAVOID	919 // 919-210: Amount of damage avoided with Restoration invincibility, two bytes
+#define VAA_HEATSHKILL	921 // 921: Number killed by Heat Shield retaliation
+#define VAA_MAGICSOLD	922 // 922: Number of magic items sold or broken
+#define VAA_NUMSLURP	923 // 923-924: Number of hp absorbed by Vampirism, two bytes
+#define VAA_ENEMYLIFEB	925 // 925: Number of Lifeberries fed to enemies
+#define VAA_COLDWAVEID	926 // 926: "pierces" ID of the most recently cast Cold Wave
+#define VAA_COLDWAVEHIT	927 // 927: number hit with the most recently cast Cold Wave
+#define VAA_SURVIVAL	928 // 928: are you healing with only Survival? 1 bit = healing from 10%, 2 bit = HealGoodguy was called from Survival skill.
+#define VAA_GALEBULLET	929 // 929: number of bullets galed away
+#define VAA_BERSERKOMBO	930 // 930: number axe killed in berserk combo
+#define VAA_EXTRABARS	931 // 931-938: extra indicator bars, storing max value
+#define BAR_RESTORE		0	// 931-932: restoration timer
+#define BAR_HEATSHIELD	2	// 933-934: heat shield timer
+#define BAR_BERSERK		4	// 935-936: berserk timer
+#define BAR_PLAGUE		6	// 937-938: plague timer
+#define VAA_FLAMETIMER	939 // 939: flame acheivement 1 second timer
+#define VAA_FLAMECOMBO	940 // 940: flame damage combo counter
+#define VAA_BONEHEADACH	941 // 941: just summoned a 15th bonehead, should achieve
+#define VAA_DRAINACH	942 // 942: just drained a 10th enemy, should achieve
+#define VAA_BONEDAMAGE	943 // 943-944: damage inflicted by boneheads
+#define VAA_AXESPEEDACH	945 // 945: just got axe speed achievement. 1=melee, 2=throw
+#define VAA_JUMPSHOT	946 // 946: number oneshotted with jump attacks
+#define VAA_CRYOKILL	947 // 947: number killed by Cryozoids
+#define VAA_SHOCKACH	948 // 948: just got shock orb achievement
+#define VAA_AIRSTRIKE	949 // 949: kills in a single airstrike
+#define VAA_WHIRLCOMBO	950 // 950: number of hits in a whirl chain, 255 when not whirling
+#define VAA_BRAMBLESTUN	951 // 951-952: number of enemy attacks interrupted by Brambles
+#define VAA_TOASTYCOMBO	953 // 953: number killed with just toasties
+#define VAA_TRIPLETIMER	954 // 954: timer for triple combo
+#define VAA_TRIPLECOMBO 955 // 955: number of miniaxe hits this second
+#define VAA_STATICTIMER 956 // 956: timer for static combo
+#define VAA_STATICCOMBO 957 // 957: number of static hits this second
 
 
 Some of those should obviously never be messed with (do NOT touch the VAR_CONTROLS stuff!).  There are also tons more variables you may use for your own purposes.  They're saved and kept throughout the adventure.  These are variables numbered from 516 to 900.  A variable can hold values from 0 to 255, though almost always they are just either 0 or 1.  Setting some variables has a side effect.  For example, if you set a QUESTASSIGN variable, it makes the "NEW QUEST" box pop down and the sound play.  If you set a QUESTDONE variable, it not only pops up the "QUEST COMPLETE" box and makes the sound, but also automatically marks the quest assigned and gives you 100xp (1000xp in madcap).

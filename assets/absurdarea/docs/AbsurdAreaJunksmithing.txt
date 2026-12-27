@@ -1,5 +1,7 @@
 Junksmithing works exactly the same as in Loonyland 2, except you earn double the talent XP.
-However, for your convenience, I will explain some of the unexplained details of how it works.
+Also, Junksmithing in Absurd Area uses a slightly different RNG formula, so it will give different items!
+
+For your convenience, I will explain some of the unexplained details of how Junksmithing works.
 
 To Junksmith, you must add at least 4 items. If you are just trying to level up Junksmithing, you might want to stick with 4 items, since the XP for junksmithing is per item that you smith.
 
@@ -19,7 +21,7 @@ By item:
 2,	// ice cube
 2,  	// seed
 3,  	// rock
-2,  	// ecto
+2,  	// ectoplasm
 3,  	// claw
 1,  	// silver
 2,  	// gold

@@ -334,7 +334,7 @@
 #define VAA_BRUTAL		910 // 910: stored bonus damage for the Brutal modifier
 #define VAA_COMBOOM		911 // 911: combo for explosivo. wow... did not plan the variable number like that
 #define VAA_SKILLBONUS	912 // 912: overflow for skill points!
-// Steam achievement nonsense
+// Steam version achievement nonsense
 #define VAA_ENERGYTIME	913 // 913: time counter for energy achievement
 #define VAA_ENERGYMP	914 // 914: MP spend for energy achievement
 #define VAA_ENERGYACH	915 // 915: Energy achieve get

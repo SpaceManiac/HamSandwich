@@ -112,26 +112,21 @@ Note that 3 of them were modifiers in Loonyland 2; the behavior has been changed
 Added Modifiers
 Four modifiers have been added, one of which was mentioned above ("Nerd"). The other three need to be unlocked through achievements.
 Brutal: Jump melee attacks will always consume ALL your stamina, converting the extra stamina into bonus damage.
-Glaucoma: When monsters drop lenses, they are slightly more likely to drop higher quality lenses. There is even a very small chance something special...
+Glaucoma: When monsters drop lenses, they are slightly more likely to drop higher quality lenses. There is even a very small chance of something special...
 Greaser: When you are Junksmithing, you will know ahead of time which item you are about to smith.
 
 
-Skip Grindy Achievements
-An optional config file has been included, "absurd_achieve.cfg" which has 80 achievements already marked off. Specifically, the achievements for getting each Talent to level 10 and for getting each Skill to level 15.
-Should you wish to "cheat" and skip them all, you can copy this file and rename it to "absurd.cfg".
-If you have already opened the program, "absurd.cfg" will already exist. If so, you cannot use this patch without deleting absurd.cfg and thus erasing all of your achievement and Gallery Goal progress. Decide for yourself.
-
-
 New Achievements
-16 of the achievements were redone.
-All of the skill and talent achievements were left unchanged. Also, 3 of the others (Win the game, Win with 100%, and Win on Madcap Mode) are unchanged.
-The others are new.
+66 of the achievements were completely redone.
+The talent achievements had the level criterion reduced to 5. The Get Any Skill to Level 18 was changed to level 15. Also, 3 of the others (Win the game, Win with 100%, and Win on Madcap Mode) are unchanged.
+The others are new. Well, except the Steam rerelease copied my Madcap Crystals achievement.
 I don't want to spoil them all, but I will explain two of them. 
 One of them is for a challenge run - instead of winning in under 4 hours, the achievement requires you to win with 15 or fewer Upgrades purchased.
 This will require you to plan ahead! Look at the upgrade tree and plan which upgrades you will purchase, and which you will leave out.
 Some upgrades will be almost certainly necessary if you want to have a good time.
 Another achievement is for a Super Secret that the game hints at a few times. I am sure that nobody will get it on their first playthrough!
 Feel free to work together to figure out the Super Secret. I'm certainly not going to tell you.
+Also, the 50 Skill to X Level achievements have been replaced with something themed after each skill. They usually require you to be effective with that skill somehow... they vary a lot though. Have fun finding them all!
 Lastly, a few Modifiers have been moved around, but they're mostly in the same rows or columns. I moved a few to make room for the new modifiers.
 Gangsta, Knight, and Toy are no longer unlocked through achievements.
 Row 1 unlocks Glaucoma,
