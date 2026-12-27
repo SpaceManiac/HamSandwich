@@ -744,10 +744,20 @@ void Guy::SeqFinished(void)
 		if(player.levelNum==LVL_ARMSCAVE && player.var[VAR_SNUGGLY]==1 && player.var[VAR_QUESTASSIGN+QUEST_SHAKEDOWN] && player.var[VAR_SHAKEDOWN]==0 && !TaggedMonsterExists(2))
 			PlayerSetVar(VAR_SHAKEDOWN,1);
 	}
-	seq=ANIM_IDLE;
-	frm=0;
-	frmAdvance=128;
-	action=ACTION_IDLE;
+	if (seq == ANIM_MOVE && (type == MONS_BUNNYTROOP || type == MONS_BUNNYMAJOR || type == MONS_PLAYBUNNY))
+	{
+		// The Bunny Knight graphics have an idle sprite of standing at attention,
+		// which would otherwise flash for one frame after the movement animation completes.
+		frm = 0;
+		frmAdvance = 128;
+	}
+	else
+	{
+		seq=ANIM_IDLE;
+		frm=0;
+		frmAdvance=128;
+		action=ACTION_IDLE;
+	}
 }
 
 void Guy::AttackThem(void)
