@@ -3143,9 +3143,9 @@ void BeginChatting(byte tag)
 			{
 				if(player.var[VAR_QUESTASSIGN+QUEST_LEADER])
 				{
-					if(player.var[VAR_TEMP+4]==0)
+					if(player.var[VAR_TEMP+10]==0)
 					{
-						player.var[VAR_TEMP+4]=1;
+						player.var[VAR_TEMP+10]=1;
 						curChat=261;
 					}
 					else
