@@ -2059,16 +2059,13 @@ void HitBadguys(bullet_t *me,Map *map,world_t *world)
 				if(me->type==BLT_IGNITER)
 				{
 					GetGuy(i-1)->ignited=(word)SpecificSkillVal(0,SKILL_IGNITE);
+					if (GetGuy(i-1)->type==MONS_SPICEMICE && GetGuy(i-1)->team==EVIL)
+						AchieveNow(20);
 				}
 				if (me->type==BLT_BADIGNITE)
 				{
 					if (!goodguy || !(GetGuy(i-1)->type == goodguy->type && player.invinc))	// can't be ignited while invincible
 						GetGuy(i-1)->ignited=3300; // AA added, 3000+ means evil ignite
-				}
-				if (me->type==BLT_IGNITER || me->type==BLT_BADIGNITE)
-				{
-					if (GetGuy(i-1)->type==MONS_SPICEMICE && GetGuy(i-1)->team==EVIL)
-						AchieveNow(20);
 				}
 				if(me->type==BLT_DRAIN)
 					HealGoodguy((byte)(1.0f*SpellDamageBoost(SC_DEATH)/100.0f));	// heal you on impact
