@@ -970,7 +970,7 @@ static const Convo talk[]={
 	 "Sigh. Hey, aren't these ice skates shiny? Jingle jingle!",
 	 0,0},
 	 // 111 got enough cubes
-	{"Sweet! Give me a sec to run some tests. WIZARD tests. "
+	{"Sweet! Give me a sec to run some tests on these ice cubes. WIZARD tests. "
 	 "Here, you can have these ice skates. I don't need them at my age.",
 	 40,0},
 	 // 112 quests are done, results + assign next quest
