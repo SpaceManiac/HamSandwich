@@ -641,7 +641,7 @@ void JunksmithItem(void)
 		return;
 	}
 	TalentPoint(TLT_JUNKSMITH,1);
-	seed = seed & 0xfffffff; // Begin use of seeded randomness.
+	seed = seed & 0xffffffff; // Begin use of seeded randomness.
 	type=0;
 	while(type<IT_AXE || type>IT_GOLDENPARKA)
 	{

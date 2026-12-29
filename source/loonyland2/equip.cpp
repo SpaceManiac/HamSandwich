@@ -11,7 +11,7 @@
 #include "appdata.h"
 #include "string_extras.h"
 
-char magicNames[MAX_EQMAGIC][16]={
+static const char magicNames[MAX_EQMAGIC][16]={
 	"Normal",
 	// axe
 	"Handy",
@@ -111,7 +111,7 @@ char magicNames[MAX_EQMAGIC][16]={
 #endif
 };
 
-char magicDesc[MAX_EQMAGIC][48]={
+static const char magicDesc[MAX_EQMAGIC][48]={
 	// axe
 	"Nothing.",
 	"Attacks cost 1 less Stamina.",
@@ -217,7 +217,7 @@ typedef struct itemDesc_t
 	char desc[2][64];
 } itemDesc_t;
 
-itemDesc_t itemDesc[]={
+static const itemDesc_t itemDesc[]={
 	{IT_LOG,
 		{"It's big, it's heavy, it's wood.",
 		 "",
@@ -755,7 +755,7 @@ byte HaveArtifact(byte magic)
 
 	for(i=0;i<MAX_EQUIP;i++)
 	{
-		if(player.items[i].magic==magic)
+		if(player.items[i].type != IT_NONE && player.items[i].magic==magic)
 			return 1;
 	}
 	// also can't find one that's in one of the shops
@@ -776,7 +776,7 @@ byte HaveArtifact(byte magic)
 char *EquipName(equip_t *eq)
 {
 	// axe prefix is defined by (speed/2)*5+(damage/2)
-	char axePrefix[25][16]={
+	static const char axePrefix[25][16]={
 		"Ruined",	// speed 1-2, damage 1-2
 		"Rusted",	// speed 1-2, damage 3-4
 		"Plodding",	// speed 1-2, damage 5-6
@@ -804,7 +804,7 @@ char *EquipName(equip_t *eq)
 		"Ultimate",	// speed 9-10, damage 9-10
 	};
 	// parka is (defense/2)*5+(stamina/2)
-	char parkaPrefix[25][16]={
+	static const char parkaPrefix[25][16]={
 		"Decrepit", // defense 1-2, stamina 1-2
 		"Torn", // defense 1-2, stamina 3-4
 		"Ripped", // defense 1-2, stamina 5-6
@@ -832,7 +832,7 @@ char *EquipName(equip_t *eq)
 		"Inconceivable", // defense 9-10, stamina 9-10
 	};
 	// amulet is (magic/2)*5+(power boost/2)
-	char amuletPrefix[25][16]={
+	static const char amuletPrefix[25][16]={
 		"Rusty", // magic 1-2, power 1-2
 		"Plain", // magic 1-2, power 3-4
 		"Zirconium", // magic 1-2, power 5-6
