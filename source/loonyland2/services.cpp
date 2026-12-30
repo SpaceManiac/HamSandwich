@@ -10,6 +10,7 @@
 #include "leveldef.h"
 #include "allusionary.h"
 #include "achieve.h"
+#include "vsrand.h"
 
 static byte cursor=0;
 static byte shopType,shopMode,arenaPage=0;
@@ -572,20 +573,16 @@ byte AddJunk(byte type)
 	return 0;
 }
 
-static uint32_t seed;
+static VsRand junksmithRandom;
 
-// Simple linear congruential generator with RAND_MAX=32767 as implemented by
-// the MSVC version used in retail Loonyland 2 circa 2007.
-// For example, 4 Gears should make an Elder Amulet.
 static int JunksmithRandom(int max)
 {
-	seed = seed * 214013L + 2531011L;
-	return ((seed >> 16) & 0x7fff) % max;
+	return junksmithRandom(max);
 }
 
 void JunksmithItem(void)
 {
-	int lvl,i;
+	int seed,lvl,i;
 	static const word seedVal[]={
 		1,	// log
 		2,	// gear
@@ -641,7 +638,7 @@ void JunksmithItem(void)
 		return;
 	}
 	TalentPoint(TLT_JUNKSMITH,1);
-	seed = seed & 0xffffffff; // Begin use of seeded randomness.
+	junksmithRandom.seed = seed & 0xffffffff; // Begin use of seeded randomness.
 	type=0;
 	while(type<IT_AXE || type>IT_GOLDENPARKA)
 	{
