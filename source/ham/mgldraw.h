@@ -148,11 +148,10 @@ protected:
 
 HAM_API void FatalError(const char *msg);
 
-HAM_API void SeedRNG(void);
+HAM_API void SeedRNG();
 HAM_API dword Random(dword range);
 HAM_API int MGL_random(int range);
 HAM_API long MGL_randoml(long range);
-HAM_API void MGL_srand(int seed);
 
 HAM_API bool GetGameIdle();
 

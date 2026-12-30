@@ -38,7 +38,7 @@ void CentipedeInit(MGLDraw *mgl)
 	InitPlayer();
 	InitGuys();
 	InitBackgd();
-	SeedRand();
+	SeedRNG();
 	InitParticles();
 	gameMode=GAMEMODE_PLAY;
 	InitOptions();

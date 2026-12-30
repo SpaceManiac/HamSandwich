@@ -1334,7 +1334,7 @@ void FatalError(const char *msg)
 
 std::mt19937_64 mersenne;
 
-void SeedRNG(void)
+void SeedRNG()
 {
 	mersenne.seed(timeGetTime());
 }
@@ -1355,9 +1355,4 @@ long MGL_randoml(long range)
 {
 	if (range < 1) range = 1;
 	return std::uniform_int_distribution<long>(0, range - 1)(mersenne);
-}
-
-void MGL_srand(int seed)
-{
-	mersenne.seed(seed);
 }
