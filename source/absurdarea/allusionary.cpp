@@ -218,7 +218,7 @@ allusion_t allusion[NUM_ALLUSIONS]={
 	 "I don't really know why he's Texan. Maybe because you have to duel him at some point. I grabbed a motif and ran with it."
 	},
 	{"Your Creator, Obey!",
-	 "This quest name is a reference to the old trope where a robot turns on its creator. The quest is such a obvious use of this "
+	 "This quest name is a reference to the old trope where a robot turns on its creator. The quest is such an obvious use of this "
 	 "trope, I felt compelled. While I was at it, I threw in a bunch of other cliches. Robot Revolts are basically a giant pile of "
 	 "cliches anyway. Maybe the clockbots are mad that he kept kicking them when they didn't do what he wanted the first time? Who "
 	 "knows."
@@ -295,7 +295,7 @@ allusion_t allusion[NUM_ALLUSIONS]={
 	 "In the castle, I had to make sure to place the Toymonger a bit further up from the entrance so he appears off screen. This is "
 	 "because of a complication in how specials work with NPCs when you start a level... if you SUMMON a villager as the level "
 	 "loads, it will appear with the default sprite for villagers - Kinyova. It won't change to the correct sprite until the "
-	 "villager's AI function takes over. But AI functions are disabled when the level is fading in! So you'd see Kinyova standing "
+	 "villager's AI function takes over. But AI functions are disabled while the level is fading in! So you'd see Kinyova standing "
 	 "there for a second before turning into the Toymonger. I had the same issue with the Guru."
 	},
 	{"Puppet Pals",
@@ -303,13 +303,13 @@ allusion_t allusion[NUM_ALLUSIONS]={
 	 "them."
 	},
 	{"Have fun storming!",
-	 "Jamul mentioned he was going to have the Toymonger quote this line from \"The Princes Bride,\" \"Bye-bye, boys! Have fun "
+	 "Jamul mentioned he was going to have the Toymonger quote this line from \"The Princess Bride,\" \"Bye-bye, boys! Have fun "
 	 "storming the castle!\" But, he decided not to. So, I did!"
 	},
 	{"Forbidden Secrets",
 	 "I wanted the Baron's library to be a little more colorful, so I spent some time thinking up what an evil mastermind might have "
 	 "in his library. Took me forever! But that means I had to settle for some very silly examples, which fits. I just grabbed "
-	 "anything that would be forbidden from some reason or another. My favorite is the My Little Pony lore."
+	 "anything that would be forbidden for some reason or another. My favorite is the My Little Pony lore."
 	},
 	{"Wing Boots",
 	 "This was cut content from LL2, which I thought was a cool idea. So I stole it! I really like the effect where you fall through "
@@ -441,7 +441,7 @@ allusion_t allusion[NUM_ALLUSIONS]={
 	 "of them before you even finish the Toy Factory. And yet, unless you have maxed out one of the skill paths, it will simply be "
 	 "an ominous gate... And even if you DO max out a skill path, it might just be too hard for you! They are also deliberately not "
 	 "the same difficulty... the two Mage trials give MUCH better rewards, so they are way harder! You don't get potions because "
-	 "they could make it too easy. They are supposed to be a challenge, not a keyhole!"
+	 "they could make it too easy. The Trials are supposed to be a challenge, not a keyhole!"
 	},
 	{"Duelist's Trial",
 	 "This one is just supposed to be a boss rush against a bunch of really tough monsters all in a room. It's mostly just a power "
