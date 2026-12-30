@@ -20,9 +20,9 @@ You must get Clockwork to Level 4 first, so you can put in 10 items.
 After making your bot, walk up to the Clockmaker and he will perform the upgrade.
 
 If you put in more junk items than the required 1 of each, the bot will be upgraded further.
-For the items that the upgrade changes, NEVER put in more than 5 extras.
-(No more than 6 for a junk item, no more than 5 for a mining item.)
-The specials will not count that high, and you will waste the items.
+You can put in up to 5 extra (6 total for junk, 5 total for minerals) for each item that the Upgrading affects.
+Any more than that will be wasted.
+Upgrading does not affect some items; for those, you can put in as many as you want.
 
 I will explain what the upgrade does.
 
@@ -32,7 +32,7 @@ Logs:	(Remember, a bot's HP is 20 + 5 per log)
 3->14
 4->18
 5->22
-6->26
+6+->26
 
 Gears:	(Gears increase a bot's attack speed. Maxes out at 10 gears, but each ruby is -1 gear.)
 1->3
@@ -40,18 +40,18 @@ Gears:	(Gears increase a bot's attack speed. Maxes out at 10 gears, but each rub
 3->7
 4->8
 5->9
-6->13	(This means, if you upgraded a bot with 6 Gears, you can also add 3 rubies and still have max attack speed)
+6+->13	(This means, if you upgraded a bot with 6 Gears, you can also add 3 rubies and still have max attack speed)
 
 Cans:	(Cans heal 1 HP every time a bot kills an enemy.)
 Unchanged. Put in as many as you like, since the specials don't affect them.
 
 Stuffing:	(Stuffing adds knockback to every hit.)
-1->0*	(See below!)
+1->3
 2->6
 3->9
 4->12
 5->16
-6->20
+6+->20
 
 Socks:	(Attack damage is 2 + 1 per sock)
 1->8
@@ -59,7 +59,7 @@ Socks:	(Attack damage is 2 + 1 per sock)
 3->12
 4->14
 5->16
-6->18
+6+->18
 
 Cubes:	(Freezes for 1/2 second per ice cube)
 1->2
@@ -67,7 +67,7 @@ Cubes:	(Freezes for 1/2 second per ice cube)
 3->6
 4->9
 5->12
-6->15
+6+->15
 
 Seeds:	(Every 8 seconds, recover 1 HP per seed)
 Unchanged.
@@ -78,7 +78,7 @@ Rocks:	(Bot's defense is 2 + 2 per Rock.)
 3->6
 4->7
 5->8
-6->9
+6+->9
 
 Ectoplasms:	(Poisons 1 second per ectoplasm)
 1->2
@@ -86,7 +86,7 @@ Ectoplasms:	(Poisons 1 second per ectoplasm)
 3->4
 4->6
 5->8
-6->10
+6+->10
 
 Claws:	(Bot attacks spray 1 shard per claw)
 1->2
@@ -94,14 +94,14 @@ Claws:	(Bot attacks spray 1 shard per claw)
 3->6
 4->9
 5->12
-6->15
+6+->15
 
 Silver:	(Bot attacks stun for 1/4 second per Silver)
 1->2
 2->4
 3->6
 4->8
-5->10
+5+->10
 
 Gold: (When bot is attacked, it explodes for 2 damage per gold)
 Unchanged.
@@ -117,23 +117,10 @@ Now, there's a much smoother curve, where each emerald actually increases the za
 2->4
 3->6
 4->8
-5->10
+5+->10
 
 Diamonds:	(Bot attacks explode, more diamonds means larger area)
 Unchanged.
-
-After the upgrade, one of your Junk items will be set to 0, so you can't keep upgrading a bot multiple times.
-If you only put 1 Stuffing, it will set the Stuffing to 0. Otherwise, it will scan down the following list,
-look for a junk item that you only put in 1, and zero it out.
-
-Stuffing
-Cans
-Claws
-Ice Cubes
-Seeds
-Ectoplasms
-
-If you have 2+ of all these items, it will zero out Stuffing.
 
 
 Lastly! If you get Clockwork to Level 10, and can therefore put in 20 items, you have an extra fun option.

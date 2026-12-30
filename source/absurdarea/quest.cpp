@@ -12,6 +12,7 @@
 #include "help.h"
 #include "leveldef.h"
 #include "achieve.h"
+#include <algorithm>
 
 static const char questName[NUM_QUESTS][32]={
 	"Help Yourself",
@@ -1481,11 +1482,11 @@ static const Convo talk[]={
 	// 238 all done
 	{"Drop by anytime with a Clockbot containing every Junk item, and I'll upgrade it for you. "
 	 "More Junk than that and I'll upgrade it further!",
-	 0,0},
+	 91,0},
 	 // 239 you are his enemy
 	{"Sigh... Bring me a Clockbot with one of every Junk item and I'll upgrade it for you... "
 	 "If I have to. More junk items than that, and I'll upgrade it further.",
-	 0,0},
+	 91,0},
 	 // MAJOR FISHBUG
 	 // 240 assign supplies quest
 	{"Bah. Look at this ridiculous getup. You think I'd be wearing this if I had a choice? "
@@ -2599,6 +2600,262 @@ void PrintQuestInfo(byte quest,int x,int y)
 	Print(x+208,y+352+48,QuestReport(quest,1),0,1);
 }
 
+byte& ClockSlot(byte it)
+{
+	return player.var[VAR_CLOCKBOT-IT_LOG+it];
+}
+
+bool CanUpgradeClockbot()
+{
+	if (player.var[VAR_CLOCKLIFE]==0 && player.var[VAR_CLOCKLIFE2]==0)
+		return false;
+
+	int c=0;
+	bool z=false;
+	for(byte i=IT_LOG;i<=IT_DIAMOND;++i)
+	{
+		if(i<=IT_CLAW && ClockSlot(i)==0)
+			z=true;
+		c+=ClockSlot(i);
+	}
+	return (c<=20 && !z);	// all clockbot upgrades result in a bot with at least 20 items
+}
+
+void UpgradeClockbot()
+{
+	if(!CanUpgradeClockbot())
+		return;
+
+	PlayerSetVar(VAA_CLOCKGRADE,1);
+
+	byte which=0;
+	for(byte i=IT_LOG;i<=IT_DIAMOND;++i)
+		if(ClockSlot(i) == (i<=IT_CLAW)?11:10)
+			which=i-IT_LOG+1;
+
+	switch(which)
+	{
+	default:
+		// logs: 6,10,14,18,22,26
+		ClockSlot(IT_LOG) = 2+4*std::min(byte(6),ClockSlot(IT_LOG));
+		// gears: 3,5,7,8,9,13
+		switch(ClockSlot(IT_GEAR))
+		{
+		case 1:	 ClockSlot(IT_GEAR)=3; break;
+		case 2:	 ClockSlot(IT_GEAR)=5; break;
+		case 3:	 ClockSlot(IT_GEAR)=7; break;
+		case 4:	 ClockSlot(IT_GEAR)=8; break;
+		case 5:	 ClockSlot(IT_GEAR)=9; break;
+		default: ClockSlot(IT_GEAR)=13; break;
+		}
+		// cans unchanged
+		// stuffing: 3,6,9,12,16,20
+		ClockSlot(IT_STUFFING) = std::min(byte(6),ClockSlot(IT_STUFFING))*3 +
+													(ClockSlot(IT_STUFFING)==5)*1 +
+													(ClockSlot(IT_STUFFING)>=6)*2;
+		// socks: 8,10,12,14,16,18
+		ClockSlot(IT_SOCK)=6+2*std::min(byte(6),ClockSlot(IT_SOCK));
+		// cubes: 2,4,6,9,12,15
+		ClockSlot(IT_ICECUBE) = std::min(byte(6),ClockSlot(IT_ICECUBE))*2+
+								(ClockSlot(IT_ICECUBE)==4)*1 +
+								(ClockSlot(IT_ICECUBE)==5)*2 +
+								(ClockSlot(IT_ICECUBE)>=6)*3;
+		// seeds unchanged
+		// rocks: 4,5,6,7,8,9
+		ClockSlot(IT_STONE)=std::min(byte(6),ClockSlot(IT_STONE))+3;
+		// plasms: 2,3,4,6,8,10
+		switch(ClockSlot(IT_ECTO))
+		{
+		case 1:  ClockSlot(IT_ECTO)=2; break;
+		case 2:  ClockSlot(IT_ECTO)=3; break;
+		default: ClockSlot(IT_ECTO)=2*std::min(byte(6),ClockSlot(IT_ECTO))-2;
+		}
+		// claws: 2,4,6,9,12,15
+		ClockSlot(IT_CLAW) = std::min(byte(6),ClockSlot(IT_CLAW))*2 +
+							(ClockSlot(IT_CLAW)==4)*1 +
+							(ClockSlot(IT_CLAW)==5)*2 +
+							(ClockSlot(IT_CLAW)>=6)*3;
+		// silver: 0,2,4,6,8,10
+		ClockSlot(IT_SILVER)=2*std::min(byte(5),ClockSlot(IT_SILVER));
+		// gold unchanged
+		// ruby unchanged
+		// emerald: 0,2,4,6,8,10
+		ClockSlot(IT_EMERALD)=2*std::min(byte(5),ClockSlot(IT_EMERALD));
+		// diamond unchanged
+		NewMessage("Clockbot Upgraded!",0);
+		break;
+	case 1:
+		// Logs: Sturdy Sam
+		ClockSlot(IT_LOG)=		36;
+		ClockSlot(IT_GEAR)=		3;
+		ClockSlot(IT_CAN)=		0;
+		ClockSlot(IT_SOCK)=		15;
+		ClockSlot(IT_SEED)=		5;
+		ClockSlot(IT_STONE)=	6;
+		NewMessage("Superbot: Sturdy Sam",0);
+		break;
+	case 2:
+		// Gears: Rapid-Fire Robbie
+		ClockSlot(IT_LOG)=		16;
+		ClockSlot(IT_CAN)=		0;
+		ClockSlot(IT_SOCK)=		10;
+		ClockSlot(IT_STONE)=	4;
+		ClockSlot(IT_SILVER)=	4;
+		ClockSlot(IT_RUBY)=		1;
+		NewMessage("Superbot: Rapid-Fire Robbie",0);
+		break;
+	case 3:
+		// cans: Vampiric Vlad
+		ClockSlot(IT_GEAR)=		2;
+		ClockSlot(IT_CAN)=		25;
+		ClockSlot(IT_SOCK)=		18;
+		ClockSlot(IT_SEED)=		0;
+		ClockSlot(IT_STONE)=	9;
+		NewMessage("Superbot: Vampiric Vlad",0);
+		break;
+	case 4:
+		// stuffing: Springy Steve
+		ClockSlot(IT_LOG)=		11;
+		ClockSlot(IT_GEAR)=		11;
+		ClockSlot(IT_STUFFING)=	50;
+		ClockSlot(IT_SOCK)=		8;
+		ClockSlot(IT_STONE)=	5;
+		ClockSlot(IT_ECTO)=		7;
+		ClockSlot(IT_CLAW)=		0;
+		ClockSlot(IT_SILVER)=	4;
+		NewMessage("Superbot: Springy Steve",0);
+		break;
+	case 5:
+		// socks: Punchout Phil
+		ClockSlot(IT_LOG)=		21;
+		ClockSlot(IT_SOCK)=		28;
+		ClockSlot(IT_STONE)=	4;
+		ClockSlot(IT_ECTO)=		0;
+		ClockSlot(IT_SILVER)=	2;
+		NewMessage("Superbot: Punchout Phil",0);
+		break;
+	case 6:
+		// icecube: Freezy Felix
+		ClockSlot(IT_LOG)=		16;
+		ClockSlot(IT_GEAR)=		0;
+		ClockSlot(IT_SOCK)=		13;
+		ClockSlot(IT_ICECUBE)=	20;
+		ClockSlot(IT_STONE)=	7;
+		ClockSlot(IT_RUBY)=		5;
+		NewMessage("Superbot: Freezy Felix",0);
+		break;
+	case 7:
+		// seed: Regenerating Ralph
+		ClockSlot(IT_LOG)=		26;
+		ClockSlot(IT_GEAR)=		7;
+		ClockSlot(IT_CAN)=		0;
+		ClockSlot(IT_SOCK)=		11;
+		ClockSlot(IT_SEED)=		25;
+		ClockSlot(IT_STONE)=	4;
+		ClockSlot(IT_SILVER)=	4;
+		NewMessage("Superbot: Regenerating Ralph",0);
+		break;
+	case 8:
+		// stone: Tough Timothy
+		ClockSlot(IT_LOG)=		6;
+		ClockSlot(IT_CAN)=		3;
+		ClockSlot(IT_SOCK)=		0;
+		ClockSlot(IT_ICECUBE)=	10;
+		ClockSlot(IT_SEED)=		3;
+		ClockSlot(IT_STONE)=	13;
+		ClockSlot(IT_ECTO)=		7;
+		ClockSlot(IT_CLAW)=		5;
+		ClockSlot(IT_GOLD)=		3;
+		NewMessage("Superbot: Tough Timothy",0);
+		break;
+	case 9:
+		// ecto: Sneezy Simon
+		ClockSlot(IT_LOG)=		21;
+		ClockSlot(IT_GEAR)=		5;
+		ClockSlot(IT_SOCK)=		0;
+		ClockSlot(IT_STONE)=	5;
+		ClockSlot(IT_ECTO)=		20;
+		ClockSlot(IT_SILVER)=	4;
+		ClockSlot(IT_RUBY)=		5;
+		NewMessage("Superbot: Sneezy Simon",0);
+		break;
+	case 10:
+		// claw: Jagged James
+		ClockSlot(IT_LOG)=		21;
+		ClockSlot(IT_GEAR)=		11;
+		ClockSlot(IT_SOCK)=		0;
+		ClockSlot(IT_STONE)=	7;
+		ClockSlot(IT_CLAW)=		20;
+		NewMessage("Superbot: Jagged James",0);
+		break;
+	case 11:
+		// silver: Knockout Kevin
+		ClockSlot(IT_LOG)=		21;
+		ClockSlot(IT_GEAR)=		7;
+		ClockSlot(IT_STUFFING)=	10;
+		ClockSlot(IT_SOCK)=		13;
+		ClockSlot(IT_ICECUBE)=	0;
+		ClockSlot(IT_STONE)=	7;
+		ClockSlot(IT_SILVER)=	20;
+		NewMessage("Superbot: Knockout Kevin",0);
+		break;
+	case 12:
+		// gold: Vengeful Victor
+		ClockSlot(IT_LOG)=		11;
+		ClockSlot(IT_CAN)=		0;
+		ClockSlot(IT_SOCK)=		0;
+		ClockSlot(IT_SEED)=		5;
+		ClockSlot(IT_STONE)=	5;
+		ClockSlot(IT_GOLD)=		12;
+		NewMessage("Superbot: Vengeful Victor",0);
+		break;
+	case 13:
+		// Ruby: Spraying Scott
+		ClockSlot(IT_LOG)=		21;
+		ClockSlot(IT_GEAR)=		20;
+		ClockSlot(IT_SOCK)=		0;
+		ClockSlot(IT_ICECUBE)=	5;
+		ClockSlot(IT_STONE)=	4;
+		ClockSlot(IT_ECTO)=		5;
+		ClockSlot(IT_SILVER)=	8;
+		ClockSlot(IT_RUBY)=		20;
+		NewMessage("Superbot: Spraying Scott",0);
+		break;
+	case 14:
+		// Emerald: Jolting Jonathan
+		ClockSlot(IT_LOG)=		26;
+		ClockSlot(IT_GEAR)=		3;
+		ClockSlot(IT_SOCK)=		0;
+		ClockSlot(IT_STONE)=	6;
+		ClockSlot(IT_SILVER)=	12;
+		ClockSlot(IT_EMERALD)=	11;
+		NewMessage("Superbot: Jolting Jonathan",0);
+		break;
+	case 15:
+		// Diamond: Explosive Edward
+		ClockSlot(IT_LOG)=		26;
+		ClockSlot(IT_GEAR)=		0;
+		ClockSlot(IT_SOCK)=		13;
+		ClockSlot(IT_STONE)=	8;
+		ClockSlot(IT_SILVER)=	6;
+		ClockSlot(IT_GOLD)=		5;
+		ClockSlot(IT_EMERALD)=	5;
+		ClockSlot(IT_DIAMOND)=	15;
+		NewMessage("Superbot: Explosive Edward",0);
+		break;
+	}
+
+	// copied from Services::MakeClockBot()
+	PlayerCalcStats();
+	DeleteMonsterByType(MONS_YOURBOT);
+	AddGuy(goodguy->x,goodguy->y,goodguy->z,MONS_YOURBOT);
+	int i=MonsterHP(MONS_YOURBOT,GOOD);
+	player.var[VAR_CLOCKLIFE]=(i&0xFF);
+	player.var[VAR_CLOCKLIFE2]=(i>>8);
+	MakeNormalSound(SND_SMITH);
+	MakeNormalSound(SND_PUPPETHAT);
+}
+
 // --------------------------------
 // CHATTING
 
@@ -3366,7 +3623,7 @@ void BeginChatting(byte tag)
 						curChat=238;
 					else if(player.var[VAR_QUESTASSIGN+QUEST_EASYMINER])
 					{
-						if(player.var[VAA_CLOCKGRADE]) // AA changed requirement
+						if(CanUpgradeClockbot()) // AA changed requirement
 							curChat=251;
 						else
 							curChat=250;
@@ -4290,7 +4547,12 @@ void DoChatAction(byte a)
 			PlayerSetVar(VAR_QUESTDONE+QUEST_CLOCKJUNK,1);
 			break;
 		case 91:	// complete miner quest
-			PlayerSetVar(VAR_QUESTDONE+QUEST_EASYMINER,1);
+			if(CanUpgradeClockbot())
+			{
+				UpgradeClockbot();
+				if(player.var[VAR_SNUGGLY])
+					PlayerSetVar(VAR_QUESTDONE+QUEST_EASYMINER,1);
+			}
 			// AA doesn't remove diamond
 			// AA doesn't give spike
 			break;
