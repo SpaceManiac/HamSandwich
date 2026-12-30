@@ -2630,7 +2630,7 @@ void UpgradeClockbot()
 
 	byte which=0;
 	for(byte i=IT_LOG;i<=IT_DIAMOND;++i)
-		if(ClockSlot(i) == (i<=IT_CLAW)?11:10)
+		if(ClockSlot(i) == ((i<=IT_CLAW)?11:10))
 			which=i-IT_LOG+1;
 
 	switch(which)
@@ -2679,6 +2679,7 @@ void UpgradeClockbot()
 		ClockSlot(IT_SILVER)=2*std::min(byte(5),ClockSlot(IT_SILVER));
 		// gold unchanged
 		// ruby unchanged
+
 		// emerald: 0,2,4,6,8,10
 		ClockSlot(IT_EMERALD)=2*std::min(byte(5),ClockSlot(IT_EMERALD));
 		// diamond unchanged
@@ -2766,6 +2767,7 @@ void UpgradeClockbot()
 		ClockSlot(IT_ECTO)=		7;
 		ClockSlot(IT_CLAW)=		5;
 		ClockSlot(IT_GOLD)=		3;
+		ClockSlot(IT_DIAMOND)=	1;
 		NewMessage("Superbot: Tough Timothy",0);
 		break;
 	case 9:
