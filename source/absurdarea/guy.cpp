@@ -2102,7 +2102,7 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 		if (ignited >= 3000)	// AA addition
 			armor /= 2;
 		else
-			armor = armor * (int)((100.0f - SpecificSkillVal(1, SKILL_IGNITE)) / 100.0f);
+			armor = (int)(armor*(100.0f-SpecificSkillVal(1,SKILL_IGNITE))/100.0f);
 	}
 
 	if(type==player.monsType && player.parka.magic==EM_OLDLACE && poison)
