@@ -2027,7 +2027,7 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 		armor=(armor*(100+10*player.var[VAR_MADGEM+MC_SHIELD])/100);
 
 	if(ignited)	// ignited enemies have reduced armor
-		armor=armor*(int)((100.0f-SpecificSkillVal(1,SKILL_IGNITE))/100.0f);
+		armor=(int)(armor*(100.0f-SpecificSkillVal(1,SKILL_IGNITE))/100.0f);
 
 	if(type==player.monsType && player.parka.magic==EM_OLDLACE && poison)
 		armor+=5;
