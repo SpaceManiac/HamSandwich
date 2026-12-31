@@ -1149,20 +1149,20 @@ static byte ButtonPressedArena(byte btn)
 			MakeNormalSound(SND_MENUCLICK);
 			break;
 		case CONTROL_B1:
-			int w;
+			if(cursor==5)	// exit
+			{
+				MakeNormalSound(SND_MENUCANCEL);
+				return 0;
+			}
 
+			int w;
 			w=arenaMatch[cursor+arenaPage*5].cost;
 			if(ModifierOn(MOD_ARENA))
 				w*=5;
 			if(player.var[VAR_MADCAP])
 				w*=2;
 
-			if(cursor==5)	// exit
-			{
-				MakeNormalSound(SND_MENUCANCEL);
-				return 0;
-			}
-			else if(player.money>=w &&
+			if(player.money>=w &&
 					(arenaMatch[cursor+arenaPage*5].var==0 || player.var[arenaMatch[cursor+arenaPage*5].var]))
 			{
 				MakeNormalSound(SND_MENUSELECT);
