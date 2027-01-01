@@ -858,6 +858,12 @@ void PlayerCalcStats(void)
 		player.maxHearts+=5;
 	if(GlassEffect()==GE_LIFE)
 		player.maxHearts+=GlassAmount();
+	if(player.parka.magic==EM_SICKENING)
+	{
+		player.maxHearts-=10;
+		if(player.maxHearts<5 || player.maxHearts>65520)
+			player.maxHearts=5;
+	}
 
 	player.maxHearts=(player.maxHearts*(100+player.var[VAR_MADGEM+MC_LIFE]*10)/100);
 
@@ -894,12 +900,6 @@ void PlayerCalcStats(void)
 		if(player.armor>250)
 			player.armor=0;
 		player.damage+=3;
-	}
-	if(player.parka.magic==EM_SICKENING)
-	{
-		player.maxHearts-=10;
-		if(player.maxHearts<5 || player.maxHearts>65520)
-			player.maxHearts=5;
 	}
 	if(player.parka.magic==EM_ITCHY)
 	{
