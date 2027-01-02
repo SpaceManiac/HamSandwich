@@ -10,6 +10,7 @@
 #include "leveldef.h"
 #include "allusionary.h"
 #include "achieve.h"
+#include "vsrand.h"
 
 static byte cursor=0;
 static byte shopType,shopMode,arenaPage=0;
@@ -268,7 +269,7 @@ void RenderClockJunkStuff(MGLDraw *mgl)
 				RenderInvItem(7+i*43,38+j*43,svcStuff[i+j*SHOP_WID],1,(cursor==(i+j*4+100)));
 		}
 
-	if(cursor>=100)
+	if(100 <= cursor && cursor < 100 + SHOP_WID*SHOP_HEI)
 	{
 		if(svcStuff[cursor-100]!=IT_NONE)
 		{
@@ -643,24 +644,18 @@ byte AddJunk(byte type)
 	return 0;
 }
 
-static uint32_t seed;
+static VsRand junksmithRandom;
 
-// Simple linear congruential generator with RAND_MAX=32767
-// Based on the original MSVC version used in retail Loonyland 2
-// But I changed the seed to be different, ripped off Google when I searched
-// "what is a linear congruential generator"
 static int JunksmithRandom(int max)
 {
-	//seed=seed * 214013L + 2531011L;
-	seed=seed * 1664525L + 1013904223L;
-	return ((seed>>16) & 0x7fff) % max;
+	return junksmithRandom(max);
 }
 
 void JunksmithItem(bool makeItem = true);	// AA add; if you pass False, it will update the Greaser text instead
 
 void JunksmithItem(bool makeItem)
 {
-	int lvl,i,c;
+	int seed,lvl,i,c;
 	static const word seedVal[]={
 		1,	// log
 		2,	// gear
@@ -730,7 +725,7 @@ void JunksmithItem(bool makeItem)
 	}
 	if(makeItem)
 		TalentPoint(TLT_JUNKSMITH,2); // AA double junk XP
-	seed = seed & 0xffffffff; // Begin use of seeded randomness
+	junksmithRandom.seed = seed & 0xffffffff; // Begin use of seeded randomness.
 	type=0;
 	while(type<IT_AXE || type>IT_GOLDENPARKA)
 	{
@@ -1352,20 +1347,20 @@ static byte ButtonPressedArena(byte btn)
 			MakeNormalSound(SND_MENUCLICK);
 			break;
 		case CONTROL_B1:
-			int w;
+			if(cursor==5)	// exit
+			{
+				MakeNormalSound(SND_MENUCANCEL);
+				return 0;
+			}
 
+			int w;
 			w=arenaMatch[cursor+arenaPage*5].cost;
 			if(ModifierOn(MOD_ARENA))
 				w*=5;
 			if(player.var[VAR_MADCAP])
 				w*=2;
 
-			if(cursor==5)	// exit
-			{
-				MakeNormalSound(SND_MENUCANCEL);
-				return 0;
-			}
-			else if(player.money>=w &&
+			if(player.money>=w &&
 					(arenaMatch[cursor+arenaPage*5].var==0 || player.var[arenaMatch[cursor+arenaPage*5].var]))
 			{
 				MakeNormalSound(SND_MENUSELECT);

@@ -11,7 +11,7 @@
 #include "appdata.h"
 #include "string_extras.h"
 
-char magicNames[MAX_EQMAGIC][16]={
+static const char magicNames[MAX_EQMAGIC][16]={
 	"Normal",
 	// axe
 	"Handy",
@@ -111,7 +111,7 @@ char magicNames[MAX_EQMAGIC][16]={
 #endif
 };
 
-char magicDesc[MAX_EQMAGIC][48]={
+static const char magicDesc[MAX_EQMAGIC][48]={
 	// axe
 	"Nothing.",
 	"Attacks cost 1 less Stamina.",
@@ -217,7 +217,7 @@ typedef struct itemDesc_t
 	char desc[2][64];
 } itemDesc_t;
 
-itemDesc_t itemDesc[]={
+static const itemDesc_t itemDesc[]={
 	{IT_LOG,
 		{"It's big, it's heavy, it's wood.",
 		 "",
@@ -755,7 +755,7 @@ byte HaveArtifact(byte magic)
 
 	for(i=0;i<MAX_EQUIP;i++)
 	{
-		if(player.items[i].magic==magic)
+		if(player.items[i].type != IT_NONE && player.items[i].magic==magic)
 			return 1;
 	}
 	// also can't find one that's in one of the shops
@@ -776,7 +776,7 @@ byte HaveArtifact(byte magic)
 char *EquipName(equip_t *eq)
 {
 	// axe prefix is defined by (speed/2)*5+(damage/2)
-	char axePrefix[25][16]={
+	static const char axePrefix[25][16]={
 		"Ruined",	// speed 1-2, damage 1-2
 		"Rusted",	// speed 1-2, damage 3-4
 		"Plodding",	// speed 1-2, damage 5-6
@@ -804,7 +804,7 @@ char *EquipName(equip_t *eq)
 		"Ultimate",	// speed 9-10, damage 9-10
 	};
 	// parka is (defense/2)*5+(stamina/2)
-	char parkaPrefix[25][16]={
+	static const char parkaPrefix[25][16]={
 		"Decrepit", // defense 1-2, stamina 1-2
 		"Torn", // defense 1-2, stamina 3-4
 		"Ripped", // defense 1-2, stamina 5-6
@@ -832,7 +832,7 @@ char *EquipName(equip_t *eq)
 		"Inconceivable", // defense 9-10, stamina 9-10
 	};
 	// amulet is (magic/2)*5+(power boost/2)
-	char amuletPrefix[25][16]={
+	static const char amuletPrefix[25][16]={
 		"Rusty", // magic 1-2, power 1-2
 		"Plain", // magic 1-2, power 3-4
 		"Zirconium", // magic 1-2, power 5-6
@@ -1811,11 +1811,11 @@ void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int 
 	}
 	else
 	{
-		sk[0]=PickSkillToBoost(*type,rng);
+		sk[0]=PickSkillToBoost(*type, rng);
 		if((*type)==IT_GOLDENAXE || (*type)==IT_GOLDENAMULET || (*type)==IT_GOLDENPARKA)
 		{
-			sk[1]=PickSkillToBoost(0,rng);
-			sk[2]=PickSkillToBoost(0,rng);
+			sk[1]=PickSkillToBoost(0, rng);
+			sk[2]=PickSkillToBoost(0, rng);
 			// if golden, 2% chance to be artifact
 			if(rng(100)<2)
 			{
@@ -1903,9 +1903,9 @@ void EquipCreateItem(byte level, byte *type, unaligned_int *val1, unaligned_int 
 							(*type)=IT_GOLDENAXE;
 							spd=10;
 							val=10;
-							sk[0]=MGL_random(MAX_SKILLS)+1;
-							sk[1]=MGL_random(MAX_SKILLS)+1;
-							sk[2]=MGL_random(MAX_SKILLS)+1;
+							sk[0]=rng(MAX_SKILLS)+1;
+							sk[1]=rng(MAX_SKILLS)+1;
+							sk[2]=rng(MAX_SKILLS)+1;
 							break;
 						case EM_PURPLEKOO:
 							(*type)=IT_GOLDENPARKA;
@@ -2358,7 +2358,7 @@ void SmithItems(equip_t *e1,equip_t *e2)
 
 	newitem.skill[0]=e1->skill[0];
 	newitem.skill[1]=e2->skill[0];
-	newitem.skill[2]=PickSkillToBoost(0,MGL_random);
+	newitem.skill[2]=PickSkillToBoost(0, MGL_random);
 	newitem.count=1;
 	newitem.sharpened = 0; // (byte)(e1->sharpened > 0 || e2->sharpened > 0);	// can't resharpen if it was already // AA different fix
 

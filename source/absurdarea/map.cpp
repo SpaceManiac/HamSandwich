@@ -1141,6 +1141,7 @@ void Map::ShowSpawns(const world_t *world, int camX, int camY)
 			if(i>=0 && i<width && j>=0 && j<height)
 			{
 				mapTile_t *m = &map[i+j*width];
+				mapTile_t *left = i > 0 ? &map[(i-1)+j*width] : nullptr;
 
 				// like guy.cpp Walkable
 				Recolor::Hue hue;
@@ -1150,12 +1151,12 @@ void Map::ShowSpawns(const world_t *world, int camX, int camY)
 					hue = Recolor::Hue::Blue;
 				else if (world->terrain[m->floor].flags&TF_SOLID)
 					hue = Recolor::Hue::Gray;
+				else if (m->wall || (ItemFlags(m->item)&IF_TALL) || (m->item == IT_NONE && left && (left->item == IT_ROCK2 || left->item == IT_CAVEROCK || left->item == IT_CAVEROCK2)))
+					hue = Recolor::Hue::Brown;
+				else if (ItemFlags(m->item)&IF_OBSTACLE)
+					hue = Recolor::Hue::Purple;
 				else if (m->tag==255 || m->tag==254)
 					hue = Recolor::Hue::Red;
-				else if (m->wall || (ItemFlags(m->item)&IF_OBSTACLE))
-					hue = Recolor::Hue::Brown;
-				else if (m->wall || (ItemFlags(m->item)&IF_TALL))
-					hue = Recolor::Hue::Purple;
 				else if (m->tag)
 					hue = Recolor::Hue::Yellow;
 				else
