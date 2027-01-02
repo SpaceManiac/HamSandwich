@@ -1,11 +1,11 @@
 #ifndef RANDOM_H
 #define RANDOM_H
 
-#include "jamultypes.h"
+#include "clock.h"
+#include "mgldraw.h"
 
-void SeedRand(void);
-int	 GetRand(int range);
-dword GetLRand(dword range);
-dword GetTime(void);
+#define GetRand MGL_random
+#define GetLRand MGL_randoml
+#define GetTime timeGetTime
 
 #endif

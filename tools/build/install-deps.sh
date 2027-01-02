@@ -26,6 +26,8 @@ elif command -v pacman >/dev/null 2>&1; then
 	SYS=arch
 elif command -v apk >/dev/null 2>&1; then
 	SYS=alpine
+else
+	SYS=unknown
 fi
 
 # Helper functions
@@ -150,6 +152,10 @@ deps_alpine() {
 		echo_and sudo apk add -t hamsandwich-deps "${wanted[@]}"
 	fi
 	# Use `sudo apk del hamsandwich-deps` to revert.
+}
+
+deps_unknown() {
+	echo "Unrecognized system. Dependencies must be installed manually."
 }
 
 # Install dependencies for the correct system
