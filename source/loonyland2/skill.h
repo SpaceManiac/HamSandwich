@@ -158,7 +158,7 @@ byte MagicCost(void);
 
 char *GetSkillName(byte n,byte longName);
 skill_t *GetSkill(byte n);
-byte PickSkillToBoost(byte type);
+byte PickSkillToBoost(byte type, int (*rng)(int));
 
 bool LearnSkill(byte s);
 byte SkillDodgeRate(void);

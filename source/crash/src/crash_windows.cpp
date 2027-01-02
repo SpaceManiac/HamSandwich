@@ -487,6 +487,8 @@ static constexpr DWORD EXC_PURE_CALL = 10003;
 
 static void __cdecl OnAbort(int code)
 {
+	(void)code;
+
 	// Reinstall in case another thread also aborts, or similar.
 	signal(SIGABRT, OnAbort);
 	RaiseException(EXC_SIGNAL_ABORT, 0, 0, 0);
@@ -506,6 +508,8 @@ int __cdecl _purecall()
 
 void Crash_Init(const char *argv0, SDL_IOStream *log_file)
 {
+	(void)argv0;
+
 	// Connect to log file.
 	log_handle = SDL_GetPointerProperty(SDL_GetIOProperties(log_file), SDL_PROP_IOSTREAM_WINDOWS_HANDLE_POINTER, nullptr);
 

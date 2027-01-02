@@ -3,6 +3,7 @@
 # Use rootless Podman to avoid permission conflicts with the host.
 # Make it interactive and use an init to allow input and ^C to terminate.
 # Remove the container afterwards to avoid accruing garbage.
+# Mount with `:z` for compatibility with SELinux systems: https://docs.podman.io/en/v4.4/markdown/options/volume.html#:~:text=The%20z%20option
 set -euo pipefail
 ttyopts=()
 steamopts=()
@@ -10,12 +11,12 @@ if test -t 0; then
 	ttyopts=(--interactive --tty)
 fi
 if test -L external/steamworks_sdk; then
-	steamopts=(--volume "$(readlink -f external/steamworks_sdk):$(readlink external/steamworks_sdk)")
+	steamopts=(--volume "$(readlink -f external/steamworks_sdk):$(readlink external/steamworks_sdk):z")
 fi
 id="$(podman build --format=docker --quiet "$(dirname "$0")")"
 exec podman run \
 	--rm \
-	--volume "$PWD":"$PWD" \
+	--volume "$PWD:$PWD:z" \
 	"${steamopts[@]}" \
 	--workdir "$PWD" \
 	--network host \

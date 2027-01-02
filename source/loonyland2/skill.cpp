@@ -1300,14 +1300,14 @@ skill_t *GetSkill(byte n)
 	return &skills[n];
 }
 
-byte PickSkillToBoost(byte type)
+byte PickSkillToBoost(byte type, int (*rng)(int))
 {
 	byte ok[4];
 	word cnt;
 
 	if(type==0)
 	{
-		return 1 + MGL_random(MAX_SKILLS);
+		return 1 + rng(MAX_SKILLS);
 	}
 
 	ok[0]=ok[1]=ok[2]=ok[3]=255;
@@ -1331,7 +1331,7 @@ byte PickSkillToBoost(byte type)
 	cnt=0;
 	while((cnt++)<1000)
 	{
-		int s = 1 + MGL_random(MAX_SKILLS);
+		int s = 1 + rng(MAX_SKILLS);
 		if(skills[s].type==ok[0] || skills[s].type==ok[1] ||
 		   skills[s].type==ok[2] || skills[s].type==ok[3])
 		   return s;

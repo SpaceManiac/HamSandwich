@@ -5,6 +5,7 @@
 #include "options.h"
 #include "palettes.h"
 #include "appdata.h"
+#include "vsrand.h"
 
 #define VERSION "Version 3.0"
 #define COPYRIGHT "Copyright 1998-2011, Hamumu Software"
@@ -431,11 +432,11 @@ void PickerDraw(MGLDraw *mgl)
 
 	mgl->ClearScreen();
 
-	MGL_srand(123);
+	VsRand rand{123};
 	scrn = mgl->GetScreen();
 
 	for (i = 0; i < 221; i++)
-		scrn[MGL_random(640) + MGL_random(480)*640] = starColorTable[MGL_random(9)];
+		scrn[rand(640) + rand(480)*640] = starColorTable[rand(9)];
 
 	if (offsetdir == 0)
 	{

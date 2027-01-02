@@ -414,6 +414,7 @@ TASK(void) MGLDraw::FinishFlip(void)
 	};
 
 	SDL_UpdateTexture(texture, NULL, buffer.get(), pitch * sizeof(RGB));
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
 	SDL_RenderClear(renderer);
 	SDL_RenderTexture(renderer, texture, NULL, &dest);
 	bool enableTouchMouse = true;
@@ -617,8 +618,6 @@ TASK(void) MGLDraw::FinishFlip(void)
 			// On some platforms (Linux i3) we don't get SIZE_CHANGED when
 			// we go fullscreen, but we do get an EXPOSED, and this works.
 			SDL_GetWindowSize(window, &winWidth, &winHeight);
-			SDL_Rect rect = { 0, 0, winWidth, winHeight };
-			SDL_SetRenderViewport(renderer, &rect);
 		}
 
 		if (softJoystick)
@@ -1335,7 +1334,7 @@ void FatalError(const char *msg)
 
 std::mt19937_64 mersenne;
 
-void SeedRNG(void)
+void SeedRNG()
 {
 	mersenne.seed(timeGetTime());
 }
@@ -1356,9 +1355,4 @@ long MGL_randoml(long range)
 {
 	if (range < 1) range = 1;
 	return std::uniform_int_distribution<long>(0, range - 1)(mersenne);
-}
-
-void MGL_srand(int seed)
-{
-	mersenne.seed(seed);
 }
