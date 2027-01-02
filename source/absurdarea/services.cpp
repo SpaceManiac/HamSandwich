@@ -644,7 +644,7 @@ byte AddJunk(byte type)
 	return 0;
 }
 
-static VsRand junksmithRandom;
+static VsRand<1664525L,1013904223L> junksmithRandom;
 
 static int JunksmithRandom(int max)
 {
