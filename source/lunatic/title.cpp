@@ -432,7 +432,8 @@ void PickerDraw(MGLDraw *mgl)
 
 	mgl->ClearScreen();
 
-	VsRand rand{123};
+	VsRand rand;
+	rand.seed = 123;
 	scrn = mgl->GetScreen();
 
 	for (i = 0; i < 221; i++)
