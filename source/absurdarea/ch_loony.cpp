@@ -1260,7 +1260,7 @@ void LoonyControlMe(Guy *me,mapTile_t *mapTile,world_t *world)
 						return;
 					}
 				}
-				if(player.axeMode==0 && (me->frm==3 || me->frm==4) && player.reload==0)
+				if(player.axeMode==0 && me->frm >= 3 && player.reload==0)
 				{
 					x=me->x+Cosine(me->facing*32)*32;
 					y=me->y+Sine(me->facing*32)*24;

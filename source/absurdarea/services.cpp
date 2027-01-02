@@ -10,6 +10,7 @@
 #include "leveldef.h"
 #include "allusionary.h"
 #include "achieve.h"
+#include "vsrand.h"
 
 static byte cursor=0;
 static byte shopType,shopMode,arenaPage=0;
@@ -240,7 +241,7 @@ void RenderClockJunkStuff(MGLDraw *mgl)
 				RenderInvItem(7+i*43,38+j*43,svcStuff[i+j*SHOP_WID],1,(cursor==(i+j*4+100)));
 		}
 
-	if(cursor>=100)
+	if(100 <= cursor && cursor < 100 + SHOP_WID*SHOP_HEI)
 	{
 		if(svcStuff[cursor-100]!=IT_NONE)
 		{
@@ -572,10 +573,17 @@ byte AddJunk(byte type)
 	return 0;
 }
 
+static VsRand junksmithRandom;
+
+static int JunksmithRandom(int max)
+{
+	return junksmithRandom(max);
+}
+
 void JunksmithItem(void)
 {
 	int seed,lvl,i;
-	word seedVal[]={
+	static const word seedVal[]={
 		1,	// log
 		2,	// gear
 		4,	// can
@@ -583,16 +591,16 @@ void JunksmithItem(void)
 		16,	// sock
 		32,	// ice cube
 		64, // seed
-		128, // junk2
-		256, // junk3
-		512, // junk4
+		128, // stone
+		256, // ectoplasm
+		512, // claw
 		1024, // silver
 		2048, // gold
 		4096, // ruby
 		8192, // emerald
 		16384, // diamond
 	};
-	byte lvlVal[]={
+	static const byte lvlVal[]={
 		1,	// log
 		1,	// gear
 		1,	// can
@@ -630,11 +638,11 @@ void JunksmithItem(void)
 		return;
 	}
 	TalentPoint(TLT_JUNKSMITH,1);
-	srand((dword)seed);
+	junksmithRandom.seed = seed & 0xffffffff; // Begin use of seeded randomness.
 	type=0;
 	while(type<IT_AXE || type>IT_GOLDENPARKA)
 	{
-		EquipCreateItem((byte)lvl,&type,&val1,&val2);
+		EquipCreateItem((byte)lvl,&type,&val1,&val2,JunksmithRandom);
 	}
 	if((type==IT_MAGICAXE || type==IT_MAGICPARKA || type==IT_MAGICAMULET) && player.talentLevel[TLT_JUNKSMITH]<4)
 	{
@@ -657,7 +665,7 @@ void JunksmithItem(void)
 			return;
 		}
 	}
-	srand(timeGetTime());
+	// End use of seeded randomness.
 	b=FireBullet(goodguy->ID,goodguy->x,goodguy->y,FIXAMT*20,MGL_random(256),BLT_ITEM,0);
 	if(b)
 	{
@@ -1141,20 +1149,20 @@ static byte ButtonPressedArena(byte btn)
 			MakeNormalSound(SND_MENUCLICK);
 			break;
 		case CONTROL_B1:
-			int w;
+			if(cursor==5)	// exit
+			{
+				MakeNormalSound(SND_MENUCANCEL);
+				return 0;
+			}
 
+			int w;
 			w=arenaMatch[cursor+arenaPage*5].cost;
 			if(ModifierOn(MOD_ARENA))
 				w*=5;
 			if(player.var[VAR_MADCAP])
 				w*=2;
 
-			if(cursor==5)	// exit
-			{
-				MakeNormalSound(SND_MENUCANCEL);
-				return 0;
-			}
-			else if(player.money>=w &&
+			if(player.money>=w &&
 					(arenaMatch[cursor+arenaPage*5].var==0 || player.var[arenaMatch[cursor+arenaPage*5].var]))
 			{
 				MakeNormalSound(SND_MENUSELECT);

@@ -744,10 +744,20 @@ void Guy::SeqFinished(void)
 		if(player.levelNum==LVL_ARMSCAVE && player.var[VAR_SNUGGLY]==1 && player.var[VAR_QUESTASSIGN+QUEST_SHAKEDOWN] && player.var[VAR_SHAKEDOWN]==0 && !TaggedMonsterExists(2))
 			PlayerSetVar(VAR_SHAKEDOWN,1);
 	}
-	seq=ANIM_IDLE;
-	frm=0;
-	frmAdvance=128;
-	action=ACTION_IDLE;
+	if (seq == ANIM_MOVE && (type == MONS_BUNNYTROOP || type == MONS_BUNNYMAJOR || type == MONS_PLAYBUNNY))
+	{
+		// The Bunny Knight graphics have an idle sprite of standing at attention,
+		// which would otherwise flash for one frame after the movement animation completes.
+		frm = 0;
+		frmAdvance = 128;
+	}
+	else
+	{
+		seq=ANIM_IDLE;
+		frm=0;
+		frmAdvance=128;
+		action=ACTION_IDLE;
+	}
 }
 
 void Guy::AttackThem(void)
@@ -2023,14 +2033,14 @@ byte Guy::GetShot(int dx,int dy,word damage,Map *map,world_t *world)
 		armor*=MADCAP_ARMBOOST;
 	if(team==EVIL && ModifierOn(MOD_TRAMPLE))
 		armor*=2;
+
+	if(type==player.monsType && player.parka.magic==EM_OLDLACE && poison)
+		armor+=5;
 	if(team==GOOD)
 		armor=(armor*(100+10*player.var[VAR_MADGEM+MC_SHIELD])/100);
 
 	if(ignited)	// ignited enemies have reduced armor
-		armor=armor*(int)((100.0f-SpecificSkillVal(1,SKILL_IGNITE))/100.0f);
-
-	if(type==player.monsType && player.parka.magic==EM_OLDLACE && poison)
-		armor+=5;
+		armor=(int)(armor*(100.0f-SpecificSkillVal(1,SKILL_IGNITE))/100.0f);
 
 	if(player.axe.magic==EM_PIERCING && team==EVIL && (meleeAttacker==goodguy || bulletHittingType==BLT_AXE || bulletHittingType==BLT_MINIAXE))
 		armor=(armor*80)/100;
